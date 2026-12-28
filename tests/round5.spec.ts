@@ -163,7 +163,7 @@ it('六类音源有序切换 × 声音 × 勿扰 × 音量',async()=>{
    expect(second.paused).toBe(blocked)
    expect(first.paused).toBe(a===b||b==='line'||(a==='music'&&b==='video')||(a==='video'&&b==='music'))
    const active=blocked?first:second
-   expect(active.volume).toBeCloseTo(sound&&!quiet?volume/100*((blocked?a:b)==='line'?0.55:1):0)
+   expect(active.volume).toBeCloseTo(sound&&!quiet?volume/100*((blocked?a:b)==='line'?0.55:a==='effect'&&(b==='music'||b==='video')?0.32:1):0)
    silence(second);restoreMusic()
    if(a==='music'&&b==='line')expect(first.paused).toBe(false)
    silence(first);cases++

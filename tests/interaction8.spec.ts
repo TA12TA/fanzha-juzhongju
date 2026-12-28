@@ -278,6 +278,13 @@ it('已有日程和笔记可删除，闹钟可取消',async()=>{
   for(const [tool,key]of [['时钟','alarm'],['日历','events'],['备忘录','notes']] as const){
    await w.findAll('.utility').find(b=>b.text().includes(tool))!.trigger('click')
    await w.findAll('.tools button').find(b=>['删除','取消提醒'].includes(b.text()))!.trigger('click')
+   if(key!=='alarm'){
+    const before=w.emitted('update')?.length
+    await w.get('.delete-check button').trigger('click')
+    expect(w.emitted('update')?.length).toBe(before)
+    await w.findAll('.tools button').find(b=>b.text()==='删除')!.trigger('click')
+    await w.get('.delete-check button:last-child').trigger('click')
+   }
    expect(w.emitted('update')?.slice(-1)[0]?.[0]).toMatchObject({[key]:key==='alarm'?0:[]})
    await w.get('.overlay__close').trigger('click')
   }

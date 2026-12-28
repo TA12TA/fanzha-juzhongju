@@ -403,3 +403,78 @@
   opacity: 1;
   cursor: not-allowed;
 }
+
+/* Phone surfaces share the same spacing, typography and motion in every app. */
+.phone .phone__frame {
+  --unit: 8px;
+  --gutter: calc(2 * var(--unit));
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --sheet-radius: 24px;
+  --label-size: 13px;
+  --title-size: 18px;
+  --glass-line: inset 0 1px 0 #fff4;
+  --shadow-card: 0 4px 16px #0c204010, 0 1px 3px #0c20400c;
+}
+.phone .phone__frame :is(.appbar,.statusbar,.nav) { flex-shrink:0 }
+.phone .appbar { padding-inline:var(--unit); box-shadow:0 1px 0 #7583992b }
+.phone .appbar__title { font-size:var(--title-size);font-weight:650;letter-spacing:.02em }
+.phone .phone__frame :is(.appbar__back,.appbar__action,.overlay__close,.sheet__close) {
+  min-width:44px;min-height:44px;display:inline-grid;place-items:center
+}
+.phone .lock__clock {font-weight:500;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.phone .lock__date {font-weight:500;letter-spacing:.06em}
+.phone .lockcard,.phone .home :is(.dock,.widget),.phone .banner {
+  backdrop-filter:blur(22px) saturate(1.25);
+  box-shadow:var(--glass-line),0 8px 24px #11224214;
+  border-radius:var(--sheet-radius)
+}
+.phone .home .apps {row-gap:var(--gutter);align-items:start}
+.phone .home .folder-btn { width:100%;font-size:var(--label-size);align-content:start }
+.phone .home .folder-btn span { width:min(54px,15vw);margin:auto }
+.phone .home :is(.app__glyph,.folder-btn span,.service,.utility svg) {
+  flex:none;aspect-ratio:1;box-shadow:var(--glass-line),0 3px 7px #101b3024
+}
+.phone .home .dock {padding-block:var(--unit);margin-inline:var(--unit)}
+.phone .home .home__actions button {border-radius:var(--radius-control)}
+.phone .home .home__footnote {border-radius:12px;padding:4px 8px}
+.phone .home .clock__time,.phone .wallet .balance__amount {letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.phone .controls {border-radius:var(--sheet-radius);box-shadow:var(--glass-line)}
+.phone .controls .tiles {gap:var(--unit)}
+.phone .controls .tiles button {border-radius:var(--radius-card);font-weight:500;box-shadow:var(--glass-line)}
+.phone .controls .tiles button[aria-pressed=true] {background:linear-gradient(130deg,#1769d5,#174bb2)}
+.phone .controls input[type=range] {accent-color:#8dd3ff;cursor:pointer}
+.phone .center .center__item,.phone .banner {border-radius:var(--radius-card);overflow-wrap:anywhere}
+.phone .center .center__group {margin-block:16px 8px;font-size:var(--label-size);letter-spacing:.05em}
+.phone .chat .chat__list {padding-inline:12px}
+.phone .chat .row + .row {margin-block-start:var(--unit)}
+.phone .chat .row__main {min-width:0}
+.phone .chat .msg {line-height:1.52;overflow-wrap:anywhere;border-radius:4px 16px 16px;box-shadow:0 1px 2px #112a3b10}
+.phone .chat .msg--me {border-radius:16px 4px 16px 16px}
+.phone .chat .msg--system {border-radius:var(--radius-control)}
+.phone .chat .composer {background:var(--c-surface-2);padding:8px;gap:8px}
+.phone .chat .composer input {background:var(--c-surface);color:var(--c-text);min-width:0;border-radius:12px}
+.phone .phone__frame :is(.thread,.session,.recent) {border-bottom:1px solid var(--c-line);min-height:56px}
+.phone .phone__frame :is(.recent__avatar,.thread__avatar){border-radius:14px}
+.phone .phone__frame :is(.threads,.sessions,.request,.summary,.resultcard,.gate,.balance,.goods,.pay) {
+  border-radius:var(--radius-card);box-shadow:var(--shadow-card)
+}
+.phone .phone__frame :is(.summary__text,.resultcard__reason,.gate__sms,.pay p,.af__body,.detail h2,.review p) {line-height:1.55;overflow-wrap:anywhere}
+.phone .phone__frame .balance {background:linear-gradient(120deg,#155bcb,#1249aa);padding:var(--gutter)}
+.phone .phone__frame :is(.btn,.local-search){border-radius:var(--radius-control)}
+.phone .phone__frame .incoming {background:radial-gradient(ellipse at 22% 12%,#50727e,transparent 62%),linear-gradient(#293e53,#0b1626)}
+.phone .incoming h2 {font-size:28px;letter-spacing:.025em}
+.phone .incoming div {padding-bottom:var(--safe-bottom)}
+.phone .phone__frame :is(.overlay,.af,.sheet__mask) {background:#08142b70;backdrop-filter:blur(6px)}
+.phone .phone__frame :is(.overlay__panel,.af__panel,.sheet) {box-shadow:0 18px 60px #06132a42;max-height:calc(100% - var(--safe-top) - 8px)}
+.phone .phone__frame .overlay__panel--sheet {border-radius:24px 24px 0 0}
+.phone .phone__frame .overlay__foot {padding-bottom:calc(16px + var(--safe-bottom))}
+@media (prefers-reduced-motion:no-preference) {
+  .phone :is(.overlay__panel,.af__panel,.sheet) {animation:phone-present .19s cubic-bezier(.2,.8,.3,1)}
+  .phone :is(.tiles button,.app,.utility,.btn) {transition:filter .12s,box-shadow .16s}
+  .phone :is(.tiles button,.app,.utility,.btn):active {filter:brightness(.88)}
+}
+@keyframes phone-present {from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.phone .phone__frame > [data-front] {z-index:110}
+.phone .phone__frame:has([data-front]) .banner {visibility:hidden;pointer-events:none}
+.phone .tools .delete-check {padding:16px;border-radius:16px;background:var(--c-surface);box-shadow:var(--shadow-card)}

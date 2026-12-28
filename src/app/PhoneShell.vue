@@ -345,8 +345,9 @@ const shownAntifraudDialogs = new Set<string>()
 /** 开场诈骗消息只触发一次反诈提醒；点击横幅或通知中心都算。 */
 
 /** 关闭弹窗：玩家已读完。 */
+const pendingWarnings: {body:string;countdownSeconds:number}[]=[]
 function closeAntifraudDialog(): void {
-  antifraudDialog.value = null
+  antifraudDialog.value = pendingWarnings.shift() ?? null
 }
 
 /**
@@ -372,10 +373,12 @@ function pushAntifraud(node = state.value.node, force = false): void {
     const dialogKey = `${REMINDER_TITLE}\u0000${body}`
     if (settings.value.banner && !shownAntifraudDialogs.has(dialogKey)) {
       shownAntifraudDialogs.add(dialogKey)
-      antifraudDialog.value = {
+      const warning = {
         body,
         countdownSeconds: popupCountdownFor(props.level, node),
       }
+      if(antifraudDialog.value)pendingWarnings.push(warning)
+      else antifraudDialog.value=warning
     }
     return
   }
@@ -507,7 +510,7 @@ watch(
     if (id === undefined || id === prevId) return
     const item = currentNotice.value
     if (!item || !showBanner.value || ringing.value || item.target==='clock') return
-    playSound(item.kind === 'antifraud' ? 'alert' : 'receive')
+    playSound(item.kind === 'antifraud' ? 'alert' : item.target==='sms' ? 'sms' : 'receive')
   },
 )
 
@@ -608,7 +611,7 @@ const currentAppId = computed<AppId | null>(() => asAppId(view.value))
  */
 const showBanner = computed(() => {
   const item = currentNotice.value
-  if (!item || isIntro.value || shade.value || device.quiet || caption.value || bill.value !== undefined) return false
+  if (!item || antifraudDialog.value || confirmRestart.value || confirmClearAll.value || recentsOpen.value || isIntro.value || shade.value || device.quiet || caption.value || bill.value !== undefined) return false
   if (!notices.visible.value) return false
   return settings.value.banner
 })
@@ -768,6 +771,7 @@ function goHome(): void {
  * 这里不退出，避免玩家误触丢进度）。
  */
 function goBack(): void {
+  if(ringing.value || (antifraudDialog.value && bill.value===undefined && !confirmRestart.value && !confirmClearAll.value))return
   if(shade.value){shade.value=false;return}
   if (bill.value!==undefined) {bill.value=undefined;return}
   if (recentsOpen.value) {
@@ -831,6 +835,8 @@ function doRestart(): void {
   bill.value=undefined
   resumeReady.value = false
   shownDeferredPopups.clear()
+  pendingWarnings.length=0
+  antifraudDialog.value=null
   shownAntifraudDialogs.clear()
   // 新的一局应当重新逐条播放每个会话，清掉这一关「看过哪些消息」的记忆
   resetChatReveal(props.level.meta.id)
@@ -1052,7 +1058,8 @@ onBeforeUnmount(() => {
       模态、必须点一下才能继续 —— 这一步是「真的可能正在被骗」的分水岭。
     -->
     <AntiFraudDialog
-      v-if="antifraudDialog"
+      v-if="antifraudDialog && !ringing && bill===undefined && !confirmRestart && !confirmClearAll"
+      :key="antifraudDialog.body"
       :title="REMINDER_TITLE"
       :headline="REMINDER_HEADLINE"
       :body="antifraudDialog.body"

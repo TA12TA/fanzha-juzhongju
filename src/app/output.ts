@@ -10,7 +10,9 @@ let videoOpen = false
 function sync() {
   for (const [bus, el] of playing) {
     el.muted = !settings.value.sound || device.quiet || !gain[bus]
-    el.volume = el.muted ? 0 : (device.volume / 100) * gain[bus] * (device.bluetooth ? 0.8 : 1)
+    const fx=playing.get('effect')
+    const duck = (bus==='music'||bus==='video') && fx && !/(tap|type|return|toggle|delete)\.wav$/.test(fx.src) ? 0.32 : 1
+    el.volume = el.muted ? 0 : (device.volume / 100) * gain[bus] * duck * (device.bluetooth ? 0.8 : 1)
   }
 }
 watch(() => [settings.value.sound, device.quiet, device.volume, device.bluetooth], sync, { flush: 'sync' })
@@ -22,6 +24,8 @@ function detach(bus: Bus, el: HTMLMediaElement) {
   if (playing.get(bus) !== el) return
   playing.delete(bus)
   el.removeEventListener('ended', finish)
+  el.removeEventListener('error', finish)
+  if(bus==='effect')sync()
 }
 function finish(this: HTMLMediaElement) {
   for (const [key, active] of playing) if (active === this) detach(key, this)
@@ -67,6 +71,7 @@ export function output(bus: Bus, el: HTMLMediaElement) {
   playing.set(bus, el)
   sync()
   el.addEventListener('ended', finish)
+  el.addEventListener('error', finish)
   let result: Promise<void>
   try {
     result = el.play()

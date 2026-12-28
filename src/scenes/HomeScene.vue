@@ -225,6 +225,7 @@ function badgeAria(id: string, badge: string): string {
             </span>
           </button>
         </li>
+        <li><button class="folder-btn" @click="emit('launch','directory')"><span><i v-for="color in ['#00abff','#fa709c','#ffc027','#ff482d']" :key="color" :style="{background:color}"></i></span>校园生活</button></li>
       </ul>
 
       <ul v-else class="apps">
@@ -247,7 +248,7 @@ function badgeAria(id: string, badge: string): string {
           <span class="app__label">{{item.title}}</span></button></li>
         <Utilities ref="tools" :state="state" @update="emit('update',$event)" @buy="emit('buy',$event)" @album="emit('open-app','photos')" />
       </ul>
-      <button v-if="!page" class="folder-btn" @click="emit('launch','directory')"><span><i v-for="color in ['#00abff','#fa709c','#ffc027','#ff482d']" :key="color" :style="{background:color}"></i></span>校园生活</button>
+
       <button :inert="(!!tools?.tool) || undefined" class="switch"   @click="page=1-page">{{page?'○ ●　返回主页':'● ○　生活服务'}}</button>
       <!-- 重新开始 / 返回大厅：低存在感的幽灵按钮（挪到底部，不抢戏） -->
       <div :inert="(!!tools?.tool) || undefined" class="home__foot">

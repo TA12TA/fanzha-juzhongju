@@ -2,6 +2,7 @@
 /** 底部弹层：用于资料、确认等；遮罩存在时不点透，关闭后回到原位置。 */
 defineProps<{
   title: string
+  persistent?: boolean
   /** 弹层尺寸。 */
   size?: 'sheet' | 'dialog'
 }>()
@@ -10,7 +11,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 </script>
 
 <template>
-  <div class="overlay" role="presentation" @click.self="emit('close')">
+  <div class="overlay" role="presentation" @click.self="!persistent && size!=='dialog' && emit('close')">
     <section
       class="overlay__panel"
       :class="`overlay__panel--${size ?? 'sheet'}`"

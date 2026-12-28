@@ -115,7 +115,16 @@ function add() {
   else emit('update', { notes: [note.value.trim(), ...data.value.notes] })
   note.value = ''
 }
+const deletion = ref<{kind:'notes'|'events'; index:number}>()
+function removeItem(){
+  const selected=deletion.value
+  if(!selected)return
+  deletion.value=undefined
+  if(selected.kind==='notes')emit('update',{notes:data.value.notes.filter((_,i)=>i!==selected.index)})
+  else emit('update',{events:data.value.events.filter((_,i)=>i!==selected.index)})
+}
 function handleBack() {
+  if(deletion.value){deletion.value=undefined;return true}
   if (!tool.value) return false
   tool.value = ''
   return true
@@ -168,7 +177,13 @@ defineExpose({
   <Teleport to=".phone__viewport" defer>
     <OverlaySheet v-if="tool" :title="tool" @close="handleBack">
       <div class="tools">
-        <template v-if="tool === '时钟'">
+        <section v-if="deletion" class="delete-check" role="alertdialog" aria-label="删除确认">
+          <h3>删除这条{{ deletion.kind==='events'?'日程':'备忘录' }}？</h3>
+          <p>删除后无法恢复。</p>
+          <button @click="deletion=undefined">取消</button>
+          <button @click="removeItem">确认删除</button>
+        </section>
+        <template v-else-if="tool === '时钟'">
           <h2>{{ clock.toLocaleTimeString('zh-CN',{timeZone:BEIJING_TIME_ZONE,hour12:false}) }}</h2>
           <details class="stopwatch">
             <summary>秒表</summary>
@@ -219,7 +234,7 @@ defineExpose({
           <template v-if="tool === '备忘录'">
             <p v-for="(n, i) in data.notes" :key="i">
               {{ n }}
-              <button @click="emit('update', { notes: data.notes.filter((_, j) => i !== j) })">
+              <button @click="deletion={kind:'notes',index:i}">
                 删除
               </button>
             </p>
@@ -227,7 +242,7 @@ defineExpose({
           <template v-else>
             <p v-for="(n, i) in data.events" :key="i">
               {{ n.date }} {{ n.text }}
-              <button @click="emit('update', { events: data.events.filter((_, j) => i !== j) })">
+              <button @click="deletion={kind:'events',index:i}">
                 删除
               </button>
             </p>

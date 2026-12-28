@@ -25,6 +25,10 @@ export const audioURL = (file: string) => import.meta.env.BASE_URL + 'audio/' + 
 export const keyFile = (digit: string) => 'key' + '123456789*0#'.indexOf(digit) + '.wav'
 export const effects = {
   tap: 'tap',
+  return: 'return',
+  delete: 'delete',
+  type: 'type',
+  sms: 'sms',
   toggle: 'toggle',
   send: 'send',
   receive: 'receive',

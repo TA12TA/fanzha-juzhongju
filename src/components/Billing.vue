@@ -49,7 +49,7 @@ function pay() {
 }
 </script>
 <template>
-  <OverlaySheet :title="offer ? '确认付款' : '账单与订单'" @close="emit('close')">
+  <OverlaySheet :persistent="!!offer" :title="offer ? '确认付款' : '账单与订单'" @close="emit('close')">
     <div v-if="!online" class="pay" role="alert">无网络连接，无法办理交易<button class="btn btn--secondary" @click="emit('close')">取消</button></div>
     <div v-else-if="purchase" class="pay">
       <select v-if="choices.length" aria-label="选择服务规格" :value="purchase.sku" @change="sku=($event.target as HTMLSelectElement).value">

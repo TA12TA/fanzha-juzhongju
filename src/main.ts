@@ -1,3 +1,5 @@
+import {installFeedback} from './app/sound'
+import {installDialogs} from './app/dialogs'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { setRandomSeed } from './app/random'
@@ -14,3 +16,8 @@ import './styles/system.css'
 setRandomSeed(Date.now())
 
 createApp(App).mount('#app')
+
+const root = document.getElementById('app')!
+const stopDialogs = installDialogs(root)
+const stopFeedback = installFeedback(root)
+if (import.meta.hot) import.meta.hot.dispose(()=>{stopFeedback();stopDialogs()})
