@@ -1,0 +1,405 @@
+/* Shared mobile palette. UI components inherit their app's accent. */
+.phone .phone__frame {
+  --font-display: var(--font-sans);
+  --c-surface: #fff;
+  --c-surface-2: #f2f4f8;
+  --c-line: #e1e5ec;
+  --c-text: #17202f;
+  --c-text-soft: #526077;
+  --c-text-tertiary: #596b85;
+  --c-primary: #1262d7;
+  --c-primary-fill: #105fcf;
+  --c-primary-soft: #e6f0ff;
+  --c-text-invert: #fff;
+  --c-chat-bg: #ededed;
+  --c-manual-bg: #eff5ff;
+  --c-wallet-bg: #f2f5fa;
+  --c-accent: #2164d4;
+  --c-danger: #b52639;
+  --c-danger-fill: #b52639;
+  --c-warn-bg: #fff4e5;
+  --c-warn-text: #8e4213;
+  --c-warn-line: #ffd59d;
+  --c-banner-bg: #fffffff5;
+  --shadow-card: 0 2px 10px #17213d0b;
+  --c-wall-dock: #ffffff8a;
+  --c-on-wall: #15234a;
+  --c-on-wall-soft: #233458;
+  --c-on-wall-dim: #334260;
+  --c-on-wall-accent: #153986;
+  --c-wall-surface: #ffffffb5;
+  --c-wall-border: #fff8;
+  --c-wall-dock-border: #fff8;
+}
+[data-theme='night'] .phone .phone__frame {
+  --c-surface: #1d222d;
+  --c-surface-2: #10141d;
+  --c-line: #333b4b;
+  --c-text: #f6f8ff;
+  --c-text-soft: #b7c3d7;
+  --c-primary: #91bdff;
+  --c-chat-bg: #11151c;
+  --c-primary-soft: #24395a;
+  --c-wallet-bg: #0c1522;
+  --c-manual-bg: #101929;
+  --c-banner-bg: #1d222df5;
+  --c-wall-dock: #14214299;
+  --c-wall-surface: #14214299;
+  --c-on-wall: white;
+  --c-on-wall-soft: #e2ecff;
+  --c-on-wall-dim: #c9ddff;
+  --c-on-wall-accent: #c6edff;
+}
+.phone .phone__frame .wall {
+  background:
+    radial-gradient(ellipse 90% 55% at 90% 76%, #dcc2ff, transparent 85%),
+    radial-gradient(ellipse 110% 55% at 10% 52%, #94edf2, transparent 75%),
+    linear-gradient(145deg, #a7cfff, #d9ebff 46%, #8eaeff);
+}
+.phone .phone__frame .wall > * {
+  display: none;
+}
+[data-theme='night'] .phone .phone__frame .wall {
+  background:
+    radial-gradient(ellipse at 80% 75%, #493992, transparent 65%),
+    linear-gradient(155deg, #06254d, #175887 55%, #0a1534);
+}
+.phone .phone__frame .home .home__scroll {
+  gap: 14px;
+}
+.phone .home .widget {
+  border-radius: 21px;
+  box-shadow: 0 7px 22px #1e3c6a14;
+}
+.phone .home .home__foot {
+  margin-top: 0;
+}
+.phone .home .app__label {
+  font-weight: 550;
+  text-shadow: none;
+}
+.phone .home .home__actions button {
+  color: var(--c-on-wall);
+  background: #ffffff25;
+}
+.phone .home .switch {
+  background: #243f68;
+  margin: 0 auto;
+}
+.phone .app__glyph--phone {
+  --glyph-top: #4ce477;
+  --glyph-bottom: #10b952;
+}
+.phone .app__glyph--sms {
+  --glyph-top: #51baff;
+  --glyph-bottom: #1a62f2;
+}
+.phone .app__glyph--settings {
+  --glyph-top: #98a2b1;
+  --glyph-bottom: #475566;
+}
+.phone .app__glyph--notifications {
+  --glyph-top: #ff9679;
+  --glyph-bottom: #ef4055;
+}
+.phone .app__glyph--photos {
+  --glyph-top: #b685fa;
+  --glyph-bottom: #604af2;
+}
+.phone .phone__frame .appbar {
+  box-shadow: none;
+  border-bottom: 1px solid var(--c-line);
+}
+.phone .chat {
+  --c-primary-fill: #007239;
+  --c-primary: #007438;
+  --c-primary-soft: #95ec69;
+}
+.phone .chat .msg {
+  border-radius: 7px;
+  box-shadow: none;
+  border: 0;
+  padding: 10px 12px;
+}
+.phone .chat .msg--me {
+  color: #101c12;
+  background: #95ec69;
+}
+.phone .chat .msg--transfer {
+  background: linear-gradient(120deg, #ffad46, #f38c25);
+  color: white;
+}
+.phone .chat .composer button {
+  background: #00763c;
+  color: white;
+}
+.phone .chat .chat__actions {
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-line);
+}
+.phone .chat .chat__actions-label {
+  display: none;
+}
+.phone .wallet .balance {
+  background: linear-gradient(120deg, #1677ff, #1553d0);
+  color: white;
+  border-radius: 19px;
+  padding: 21px;
+}
+.phone .wallet .balance * {
+  color: white;
+}
+.phone .wallet .request {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  text-align: center;
+}
+.phone .wallet .request__amount {
+  color: var(--c-text);
+  font-size: 36px;
+}
+.phone .shop {
+  --c-primary: #bc3800;
+  --c-primary-fill: #c43b00;
+  --c-primary-soft: #ffeadf;
+}
+.phone .shop .product {
+  border-radius: 15px;
+  box-shadow: var(--shadow-card);
+}
+.phone .shop .product__price {
+  color: #fa4e11;
+  font-size: 20px;
+}
+.phone .shop .shop__search {
+  border: 2px solid #ff6300;
+  border-radius: 30px;
+}
+.phone .shop .detail__foot button {
+  border-radius: 24px;
+  font-size: 14px;
+}
+.phone .music {
+  --c-primary: #bf2033;
+  --c-primary-fill: #e62240;
+  --c-primary-soft: #ffe7ea;
+}
+.phone .music .hero {
+  background: linear-gradient(135deg, #501128, #d92543);
+  color: #fff;
+}
+.phone .music .hero :is(h2, p, .hero__play) {
+  color: white;
+}
+.phone .phone__frame .phone .dialbtn {
+  background: #19b968;
+}
+.phone .sms .bubble-row--me .bubble {
+  background: #167bff;
+  color: white;
+}
+.phone .settings .groupcard,
+.phone .manual .groupcard {
+  border-radius: 18px;
+  overflow: hidden;
+}
+.phone .phone__frame .manual .appbrand {
+  background: linear-gradient(120deg, #0f4595, #187ede);
+  padding: 18px;
+  border-radius: 16px;
+}
+.phone .phone__frame .manual .appbrand :is(h2, p, span) {
+  color: white;
+}
+.phone .album .album__grid {
+  gap: 4px;
+}
+.phone .phone__frame .center {
+  background: #16294bd9 !important;
+  color: white;
+}
+.phone .center .center__head {
+  background: transparent;
+  color: white;
+}
+.phone .center .center__back,
+.phone .center .center__group,
+.phone .center .center__empty {
+  color: white;
+}
+.phone .center .center__item {
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-radius: 18px;
+  padding: 14px;
+  border: 0;
+}
+.phone .center .entry {
+  align-items: center;
+}
+.phone .center .entry > button:last-child {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: #fff2;
+  border-radius: 50%;
+  padding: 0;
+}
+.phone .center .center__body > * {
+  flex: none;
+}
+.phone .phone__frame .controls {
+  background: linear-gradient(135deg, #354c6a, #24334e);
+  border: 1px solid #ffffff29;
+}
+.phone .phone__frame .tiles button[aria-pressed='true'] {
+  background: #135dc6;
+  box-shadow: inset 0 1px 1px #ffffff66;
+}
+.phone .phone__frame .tools :is(input, textarea, select) {
+  background: var(--c-surface-2);
+  color: var(--c-text);
+}
+.phone .phone__frame .tools button {
+  border-radius: 24px;
+}
+.phone .phone__frame .sharelist__avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: #257ef1;
+}
+.phone .phone__frame .sharelist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.phone .local-search {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  margin: 8px 12px;
+  padding: 9px 14px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-text);
+  border-radius: 14px;
+  flex: none;
+}
+.phone .local-tab {
+  padding: 11px 15px;
+  border-radius: 12px;
+  color: var(--c-primary);
+  background: var(--c-primary-soft);
+  border: none;
+  margin: 5px;
+}
+.phone .shop .filters {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+}
+.phone .phone__frame .app__glyph--photos {
+  background: #fff;
+}
+.phone .phone__frame .app__glyph--photos svg,
+.phone .phone__frame .app__glyph--shop svg {
+  width: 82%;
+  height: 82%;
+}
+.phone .notice-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.phone .notice-name .app__glyph {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+.phone .attachments .note-icon {
+  width: 54px;
+  height: 54px;
+  display: block;
+  margin: auto;
+}
+.phone .phone__frame .tools:has(.camera-mode) {
+  background: #101115;
+  color: #fff;
+  border-radius: 16px;
+  padding: 16px;
+}
+.phone .phone__frame .tools:has(.camera-mode) button {
+  background: #35363a;
+  color: #fff;
+}
+.phone .phone__frame .tools:has(.camera-mode) .shutter {
+  border: 3px solid #fff;
+  padding: 12px;
+}
+.phone .tools .stopwatch {
+  padding: 14px;
+  background: var(--c-surface-2);
+  border-radius: 14px;
+}
+.phone .tools .stopwatch summary {
+  cursor: pointer;
+}
+.phone .directory nav button[aria-pressed=true]:disabled{opacity:1}
+[data-theme=night] .phone .directory nav button[aria-pressed=true]{color:#fff;background:color-mix(in srgb,var(--tint) 42%,transparent)}
+
+/* Keep the phone usable when the browser keyboard reduces the viewport. */
+@media (max-height: 600px) {
+  .viewport__page :is(input,textarea,select) {scroll-margin-block: 52px}
+  .viewport__page :is(button,input,textarea,select) {min-height: 24px}
+  .viewport__page :is(p,h2,h3,li) {overflow-wrap:anywhere}
+}
+.phone .screen-ocean .wall {filter:hue-rotate(95deg) saturate(1.5)}
+.phone .screen-torch .tools img[alt="模拟取景"] {filter:brightness(1.5)}
+.phone .screen-torch {box-shadow:inset 0 0 28px #fff9}
+.phone .screen-large :is(.viewport__page button,label,p,input,textarea,select,.bubble,.thread__preview,.app__label,.card) {
+  font-size: max(17px, 1em) !important;
+  overflow-wrap:anywhere;
+}
+.phone .phone__frame input[type="range"] { min-height: 28px; }
+.phone .booking input[type="radio"] { min-height: 24px; min-width: 24px; flex-shrink:0; }
+.phone .booking label:has(input[type="radio"]) { min-height:44px; }
+
+/* Reserve touch space in layout so adjacent controls never share a hit slop. */
+.phone :is(button,input,select,textarea,summary,a[href],[role="button"]) {
+  box-sizing:border-box;
+  min-width:44px !important;
+  min-height:44px !important;
+}
+.phone .phone__frame input:is([type="range"],[type="radio"]) {
+  min-width:44px;
+  min-height:44px;
+}
+.phone input[type="radio"] { appearance:none; margin:0; background:radial-gradient(circle,transparent 7px,#828997 8px 9px,transparent 10px); }
+.phone input[type="radio"]:checked { background:radial-gradient(circle,#1677ff 5px,transparent 6px 7px,#1677ff 8px 9px,transparent 10px); }
+
+/* Keep small labels legible over variable wallpaper and album gradients. */
+.phone .home .home__footnote {
+  color: white;
+  background: #152643d9;
+  border-radius: 8px;
+}
+.phone .directory main.weather > p {
+  background: #174879;
+  border-radius: 8px;
+}
+.phone .music .player__art > span {
+  color: white;
+  background: #192342d9;
+  border-radius: 50%;
+  width: 1.35em;
+  text-align: center;
+}
+.phone .directory button.primary:disabled {
+  background: #566377;
+  color: white;
+  opacity: 1;
+  cursor: not-allowed;
+}

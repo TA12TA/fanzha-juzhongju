@@ -1,0 +1,303 @@
+<script setup lang="ts">
+import {ref} from 'vue'
+const devicePage=ref(0)
+defineExpose({handleBack(){if(!devicePage.value)return false;devicePage.value--;return true}})
+import Controls from '@/components/Controls.vue'
+import AppHeader from '@/components/AppHeader.vue'
+import { playSound } from '@/app/sound'
+import { useSettings, THEME_MODES, type ThemeMode } from '@/app/settings'
+import { getLevel } from '@/data/levels'
+import type { LevelId } from '@/game/types'
+
+/**
+ * 设置：真实可用的开关（音效、顶部提醒、壁纸主题）+ 本局操作。
+ *
+ * 列表统一使用全项目共用的 `.rows` / `.row` 样式，
+ * 不再让每个页面各写一套行样式（真机上同一个系统里的列表长得一样）。
+ */
+const props = defineProps<{
+  /** 当前在玩的关卡（用于显示关名与「重新开始本关」）。 */
+  levelId: LevelId
+}>()
+
+const emit = defineEmits<{
+  (e: 'back'): void
+  (e: 'request-restart'): void
+  (e: 'request-clear-all'): void
+}>()
+
+const { settings, setSound, setBanner, setTheme } = useSettings()
+
+/** 当前关卡的显示名（找不到时退回 id，不显示空白）。 */
+const currentLevelTitle = getLevel(props.levelId)?.meta.title ?? props.levelId
+
+/** 主题三档的中文名（分段控件用）。 */
+const THEME_LABELS: Record<ThemeMode, string> = {
+  auto: '自动',
+  day: '白天',
+  night: '夜间',
+}
+
+function toggleSound(): void {
+  const next = !settings.value.sound
+  setSound(next)
+  // 打开时给一次即时反馈，让玩家确认声音确实生效。
+  if (next) playSound('toggle')
+}
+
+function toggleBanner(): void {
+  setBanner(!settings.value.banner)
+  playSound('toggle')
+}
+
+/** 切换壁纸主题：点了立刻生效（写到 html[data-theme]）。 */
+function chooseTheme(mode: ThemeMode): void {
+  if (settings.value.theme === mode) return
+  setTheme(mode)
+  playSound('toggle')
+}
+
+/** 重新开始本关：这里只发请求，二次确认与清档由 AppShell 统一处理。 */
+function requestRestart(): void {
+  playSound('tap')
+  emit('request-restart')
+}
+
+/** 清空全部关卡进度：同样先走二次确认。 */
+function requestClearAll(): void {
+  playSound('tap')
+  emit('request-clear-all')
+}
+function storageBytes(){
+ try{return new Blob([localStorage.getItem('fj-juzhongju:save:v2:'+props.levelId)??'']).size}catch{return '不可用'}
+}
+</script>
+
+<template>
+  <section class="settings" aria-label="设置">
+    <AppHeader title="设置" show-back @back="emit('back')" />
+
+    <div v-if="devicePage" class="settings__body"><h2>{{devicePage===1?'关于本机':'存储空间'}}</h2>
+<template v-if="devicePage===1"><p>设备名称　我的手机</p><button class="local-tab" @click="devicePage=2">本机存储　›</button></template>
+<template v-else><p>本关存档占用　{{storageBytes()}} 字节</p><p>照片、账单和消息保存在此浏览器。</p></template></div>
+<div v-else class="settings__body"><button class="local-tab" @click="devicePage=1">通用　›</button><Controls/>
+      <section aria-label="声音">
+        <h2 class="groupcard__title">声音</h2>
+        <ul class="rows">
+          <li>
+            <div class="row">
+              <span class="row__main">
+                <span class="row__label">音效</span>
+                <span class="row__hint">点击、消息、提醒的提示音</span>
+              </span>
+              <button
+                type="button"
+                class="switch"
+                role="switch"
+                :aria-checked="settings.sound ? 'true' : 'false'"
+                aria-label="音效"
+                :class="{ 'switch--on': settings.sound }"
+                @click="toggleSound"
+              >
+                <span class="switch__knob" aria-hidden="true"></span>
+                <span class="sr-only">{{ settings.sound ? '已开启' : '已关闭' }}</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-label="提醒">
+        <h2 class="groupcard__title">提醒</h2>
+        <ul class="rows">
+          <li>
+            <div class="row">
+              <span class="row__main">
+                <span class="row__label">顶部弹出通知</span>
+                <span class="row__hint">关闭后不再弹出横幅，通知仍会收进通知中心</span>
+              </span>
+              <button
+                type="button"
+                class="switch"
+                role="switch"
+                :aria-checked="settings.banner ? 'true' : 'false'"
+                aria-label="顶部弹出通知"
+                :class="{ 'switch--on': settings.banner }"
+                @click="toggleBanner"
+              >
+                <span class="switch__knob" aria-hidden="true"></span>
+                <span class="sr-only">{{ settings.banner ? '已开启' : '已关闭' }}</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-label="外观">
+        <h2 class="groupcard__title">外观</h2>
+        <ul class="rows">
+          <li>
+            <div class="row">
+              <span class="row__main">
+                <span class="row__label">壁纸</span>
+              </span>
+              <span class="seg" role="group" aria-label="壁纸主题">
+                <button
+                  v-for="mode in THEME_MODES"
+                  :key="mode"
+                  type="button"
+                  class="seg__btn"
+                  :class="{ 'seg__btn--on': settings.theme === mode }"
+                  :aria-pressed="settings.theme === mode ? 'true' : 'false'"
+                  :aria-label="`壁纸：${THEME_LABELS[mode]}`"
+                  :disabled="settings.theme === mode"
+                  @click="chooseTheme(mode)"
+                >
+                  {{ THEME_LABELS[mode] }}
+                </button>
+              </span>
+            </div>
+          </li>
+        </ul>
+        <!--
+          说明放在卡片下方占满整行。
+          两个考虑：一是分段控件自带高亮，再写一行「当前：自动」是重复信息（已删）；
+          二是放在行内会被右侧控件挤成两三行，反而不好读。
+        -->
+        <p class="settings__note">自动按北京时间切换，7:00–19:00 为白天</p>
+      </section>
+
+      <section aria-label="关卡">
+        <h2 class="groupcard__title">关卡</h2>
+        <ul class="rows">
+          <li>
+            <button type="button" class="row row--action" @click="requestRestart">
+              <span class="row__main">
+                <span class="row__label row__label--danger">重新开始本局</span>
+                <span class="row__hint">只清掉「{{ currentLevelTitle }}」的进度和余额</span>
+              </span>
+              <span class="row__chev" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="row row--action" @click="requestClearAll">
+              <span class="row__main">
+                <span class="row__label row__label--danger">清空全部关卡进度</span>
+                <span class="row__hint">所有关卡都回到没玩过的状态</span>
+              </span>
+              <span class="row__chev" aria-hidden="true"></span>
+            </button>
+          </li>
+        </ul>
+        <p class="settings__note">闲置 25 分钟后返回大厅，保留进度。</p>
+      </section>
+
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.settings {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--c-surface-2);
+}
+
+.settings__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 可点击的整行（右侧带箭头） */
+.row--action:active {
+  background: var(--c-surface-2);
+}
+
+.row__label--danger {
+  color: var(--c-danger);
+}
+
+.settings__note {
+  margin-top: var(--space-2);
+  padding: 0 var(--space-1);
+  font-size: var(--font-xs);
+  font-weight: 400;
+  color: var(--c-text-tertiary);
+}
+
+/* 主题分段控件：三档，当前档位高亮（真机的「浅色/深色/自动」就是这个样子） */
+.seg {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-2);
+}
+
+.seg__btn {
+  min-width: 46px;
+  min-height: 30px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-text-secondary);
+  font-size: var(--font-xs);
+  font-weight: 500;
+}
+
+.seg__btn--on {
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+/* 开关：44px 热区，键盘可达 */
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-line);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.switch--on {
+  background: var(--c-accent);
+}
+
+.switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(9 18 14 / 28%);
+  transition: transform var(--dur-fast) ease;
+}
+
+.switch--on .switch__knob {
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch__knob {
+    transition: none;
+  }
+}
+</style>

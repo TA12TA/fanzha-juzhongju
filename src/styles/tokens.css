@@ -1,0 +1,206 @@
+:root {
+  /* 尺寸与安全区 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --phone-max-width: 430px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+  --tap-min: 44px;
+  /* 列表行最小高度（共用 .row 样式用） */
+  --row-min: 52px;
+
+  /* 字体：正文用系统无衬线，标题用中文宋体，做「纸与墨」的编辑感 */
+  --font-sans:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'Noto Sans SC',
+    sans-serif;
+  --font-display:
+    'Songti SC',
+    'STSong',
+    'Noto Serif CJK SC',
+    'Source Han Serif SC',
+    'SimSun',
+    serif;
+
+  /* 字号 */
+  --font-xs: 12px;
+  --font-sm: 13px;
+  --font-base: 15px;
+  --font-md: 16px;
+  --font-lg: 19px;
+  --font-xl: 24px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+
+  /*
+   * 颜色：青屏 · 墨与灯。
+   * 深墨绿是手机外部的夜色，米纸是应用内部的纸面；主色取青玉，
+   * 朱砂只留给危险/警示，黄铜只做细节，不再使用 SaaS 蓝。
+   */
+  --c-bg-outer: #080d0b;
+  --c-desktop-1: #122019;
+  --c-desktop-2: #08120f;
+  --c-surface: #faf5eb;
+  --c-surface-2: #f0e7d8;
+  --c-chat-bg: #ece3d4;
+  --c-wallet-bg: var(--c-surface-2);
+  --c-manual-bg: var(--c-surface);
+  --c-line: #d7c9b4;
+  --c-text: #1d2a25;
+  --c-text-soft: #58645b;
+  --c-text-invert: #f7f0e2;
+  --c-primary: #245b4a;
+  --c-primary-fill: #245b4a;
+  --c-primary-soft: #dbe8df;
+  --c-accent: #a57b43;
+  --c-danger: #a83c2c;
+  --c-danger-fill: #a83c2c;
+  --c-danger-soft: #f7e2dd;
+  --c-danger-line: #d9a79b;
+  --c-danger-text: #74291e;
+  --c-warn-bg: #f7ead2;
+  --c-warn-line: #d9b67f;
+  --c-warn-text: #6f4819;
+  --c-transfer-a: #ead2a3;
+  --c-transfer-b: #d6b273;
+  --c-transfer-text: #2b2113;
+  --c-banner-bg: rgb(250 245 235 / 94%);
+  color-scheme: light;
+  /* 原 --c-sim-bg / --c-sim-text 是「剧情模拟」标记用的，随标记一起删除 */
+  /*
+   * 文字层级（2026-10-14 新增，同日修正过一次）。
+   *
+   * 三档，用途与实测对比度（对白底 #fff）：
+   * - `--c-text`      #16202e  主内容：消息正文、金额、列表标题        约 13.6:1
+   * - `--c-text-soft` #55637a  次要信息：发言人名、行副标题、时间、提示  约 6.0:1
+   * - `--c-text-tertiary` #8494a8 辅助说明：列表摘要、时间戳、成员数    约 3.1:1
+   *
+   * 诚实说明：最浅一档**不满足正文 4.5:1**，所以它只用在
+   * 「同一信息在别处已有完整表达」的地方（会话摘要 → 点进去就是完整消息；
+   * 时间戳 → 不承载判断信息）。**不要**把唯一的关键内容放成这一档。
+   * 可交互控件（按钮文字）一律用前两档。
+   *
+   * 注意：不要再新增第四档。此前一度同时存在 `--c-text-soft` 与一个
+   * 颜色几乎相同的 `--c-text-secondary`，那不是层级而是重复 —— 已合并为
+   * 下面的别名，全项目只保留一档「次要信息」。
+   */
+  --c-text-secondary: var(--c-text-soft);
+  --c-text-tertiary: #8a9189;
+
+  /*
+   * 「壁纸上的内容」用色（2026-10-14 新增）。
+   *
+   * 桌面与锁屏的内容直接压在壁纸上，所以它们的颜色必须跟着壁纸走：
+   * 夜间壁纸深 → 文字浅；白天壁纸浅 → 文字深。
+   * 下面这组默认值对应夜间，白天主题在 data-theme=day 的覆盖段里处理。
+   */
+  --c-on-wall: #f8f1e4;
+  --c-on-wall-soft: #d3c6b4;
+  --c-on-wall-dim: #a99b89;
+  /* 强调色（「继续当前事项」里的待付金额）：黄铜 */
+  --c-on-wall-accent: #e6c087;
+  /* 上滑解锁提示条：轨道（填充用 --c-on-wall） */
+  --c-wall-hint-track: rgb(248 241 228 / 26%);
+  --c-wall-surface: rgb(248 241 228 / 9%);
+  --c-wall-border: rgb(248 241 228 / 17%);
+  --c-wall-dock: rgb(9 18 14 / 54%);
+  --c-wall-dock-border: rgb(226 201 163 / 20%);
+  --shadow-on-wall: 0 4px 14px rgb(3 8 5 / 38%);
+  --shadow-dock: 0 10px 30px rgb(3 8 5 / 40%);
+  --wall-vignette: rgb(3 8 5 / 38%);
+  --c-wall-chip: rgb(168 60 44 / 24%);
+  --c-wall-chip-border: rgb(206 108 82 / 46%);
+
+  --shadow-card: 0 0 0 1px rgb(29 42 37 / 6%), 0 1px 2px rgb(29 42 37 / 5%);
+  --shadow-sheet: 0 -10px 30px rgb(9 18 14 / 22%);
+  --blur-glass: 20px;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
+
+/*
+ * 白天壁纸上的内容用色：壁纸变浅，压在它上面的文字/组件随之转深色。
+ * 只影响桌面与锁屏（`--c-on-wall*` 与 `--c-wall-*`），应用内部页面本来
+ * 就是浅色底，不参与这套切换。
+ *
+ * 三档都按「压在浅蓝天空上仍能读」来取值，实测（对最亮处 #eef7fd）：
+ * 主 ~15:1、次 ~8.4:1、辅 ~5.8:1。白天这组的对比度比夜间那组更保守，
+ * 因为浅色壁纸的局部亮度比深色壁纸更难预测。
+ */
+
+/*
+ * 夜间应用界面：壁纸暗下来之后，纸面、卡片、状态栏也一起转深。
+ * 这组只覆盖应用内部用色，不碰 --c-on-wall*；壁纸上的文字仍由
+ * 默认夜间令牌与 day 选择器负责。
+ */
+[data-theme='night'] {
+  color-scheme: dark;
+  --c-surface: #12211a;
+  --c-surface-2: #0c1813;
+  --c-chat-bg: #0c1914;
+  --c-wallet-bg: var(--c-surface-2);
+  --c-manual-bg: var(--c-surface);
+  --c-line: #2b4035;
+  --c-text: #f0ebdf;
+  --c-text-soft: #b6c4b8;
+  --c-text-tertiary: #8b9b90;
+  --c-primary: #78b99a;
+  --c-primary-fill: #2e6f57;
+  --c-primary-soft: #1d3a2f;
+  --c-accent: #d3a86a;
+  --c-danger: #d76b57;
+  --c-danger-fill: #9d3f31;
+  --c-danger-soft: #3a211d;
+  --c-danger-line: #704137;
+  --c-danger-text: #f0b3a5;
+  --c-warn-bg: #392a19;
+  --c-warn-line: #6e5433;
+  --c-warn-text: #eccb96;
+  --c-transfer-a: #3a2b18;
+  --c-transfer-b: #211810;
+  --c-transfer-text: #f2d7a8;
+  --c-banner-bg: rgb(18 33 27 / 94%);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 6%), 0 2px 8px rgb(0 0 0 / 28%);
+  --shadow-sheet: 0 -8px 30px rgb(0 0 0 / 48%);
+}
+
+[data-theme='day'] {
+  --c-on-wall: #15231f;
+  --c-on-wall-soft: #3f544b;
+  --c-on-wall-dim: #5d7268;
+  --c-on-wall-accent: #7d4a12;
+  --c-wall-hint-track: rgb(21 35 31 / 20%);
+  --c-wall-surface: rgb(250 245 235 / 82%);
+  --c-wall-border: rgb(21 35 31 / 14%);
+  --c-wall-dock: rgb(250 245 235 / 78%);
+  --c-wall-dock-border: rgb(21 35 31 / 12%);
+  --shadow-on-wall: 0 3px 12px rgb(60 48 30 / 18%);
+  --shadow-dock: 0 10px 26px rgb(60 48 30 / 20%);
+  --wall-vignette: rgb(255 250 240 / 20%);
+  --c-wall-chip: rgb(168 60 44 / 14%);
+  --c-wall-chip-border: rgb(168 60 44 / 36%);
+}

@@ -1,0 +1,260 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  touch-action: manipulation;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /*
+   * 整个 H5 是一个固定的手机视口：页面本身不滚动，滚动发生在应用内部。
+   * `overscroll-behavior: none` 关掉移动端的滚动链与下拉刷新，避免玩家
+   * 在聊天/列表顶部继续下拉时把整页刷新掉。
+   */
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--c-bg-outer);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  /* iOS 上同时用 fixed 锁住视口，减少顶部/底部橡皮筋触发刷新的机会 */
+  position: fixed;
+  inset: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  height: 100%;
+  min-height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+:where(p, h1, h2, h3, h4, ul, ol) {
+  margin: 0;
+}
+
+:where(ul, ol) {
+  padding-left: 1.15em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * 模拟手机不显示滚动条：真机的滚动条只在滚动瞬间出现，
+ * 常驻的白色轨道会立刻暴露“这是网页”。
+ */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 10px var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--font-base);
+  font-weight: 600;
+  text-align: center;
+  transition:
+    transform var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  border-color: rgb(12 39 31 / 18%);
+  background: var(--c-primary-fill);
+  color: #fffaf0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+.btn--secondary {
+  background: var(--c-surface);
+  border-color: var(--c-line);
+  color: var(--c-text);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: currentcolor;
+  color: inherit;
+}
+
+.btn--danger {
+  background: var(--c-danger-fill);
+  color: #fff;
+}
+
+.card {
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  padding: var(--space-4);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+
+/*
+ * 共用列表样式（设置、通知中心、最近任务等都用这一套）。
+ * 目的：同一个 OS 里的列表长得一样，不要再各写一份。
+ */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--row-min);
+  padding: var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--c-line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.rows > li:last-child .row {
+  border-bottom: 0;
+}
+
+.row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.row__label {
+  font-size: var(--font-base);
+  font-weight: 600;
+}
+
+.row__hint {
+  font-size: var(--font-xs);
+  color: var(--c-text-soft);
+  line-height: 1.5;
+}
+
+.row__value {
+  flex: none;
+  font-size: var(--font-sm);
+  color: var(--c-text-soft);
+}
+
+.row__chev {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--c-text-soft);
+  border-right: 2px solid var(--c-text-soft);
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+/* 分组卡片标题（列表上方的小标题） */
+.groupcard__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--c-text-soft);
+}
+
+/*
+ * 文字层级工具类（2026-10-14 新增）。
+ *
+ * 一个页面上通常有三档信息：主内容、次要信息、辅助说明。
+ * 统一用这三个类，避免「这里 13px 灰、那里 12px 浅灰」的随机感。
+ *
+ * 用法约束（见 tokens.css 里的对比度实测）：
+ * - `.t-primary` / `.t-secondary`：可用在任何地方，包括按钮；
+ * - `.t-tertiary`：**只用于「同一信息在别处已有完整表达」的辅助文字**
+ *   （列表摘要、时间戳、成员数），不要用在按钮或唯一关键信息上 ——
+ *   它对白底只有约 3.1:1，达不到正文 4.5:1。
+ */
+.t-primary {
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.t-secondary {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--c-text-secondary);
+}
+
+.t-tertiary {
+  font-size: var(--font-xs);
+  font-weight: 400;
+  color: var(--c-text-tertiary);
+}
+
+/* 数字（金额、时间）：等宽数字，避免跳动 */
+.t-num {
+  font-variant-numeric: tabular-nums;
+}
