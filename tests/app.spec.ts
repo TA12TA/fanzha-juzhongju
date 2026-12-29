@@ -1,3 +1,5 @@
+// These legacy flows start at arrival. arrival.spec.ts covers the production wait.
+vi.mock("@/app/arrivalTiming",()=>({EXPLORATION_MS:0,CHAT_BEAT_MS:260}))
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AppShell from '@/app/AppShell.vue'
@@ -398,8 +400,9 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     expect(viaResume.find('.resume').exists(), '还没进入剧情前不应显示「继续当前事项」').toBe(false)
     await clickDesktopApp(viaResume, '微信')
     await click(viaResume, '桌面')
+    await viaResume.get('.statusbar__right').trigger('click')
     expect(viaResume.find('.resume').exists(), '进入剧情再回桌面后才显示「继续当前事项」').toBe(true)
-    await click(viaResume, '继续当前事项')
+    await resumeFromShade(viaResume)
     expect(viaResume.text()).toContain('拒绝并举报')
   })
 
@@ -418,7 +421,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     // 回桌面：邀请提示靠图标角标与入口保留，仍能找到
     await click(wrapper, '桌面')
     expect(wrapper.find('.app__badge').exists(), '微信角标应仍在').toBe(true)
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(wrapper.text()).toContain('拒绝并举报')
     expect(wrapper.text()).not.toContain('你已付款')
   })
@@ -442,7 +445,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     await click(wrapper, '返回群聊')
 
     // 群消息默认逐条出现；先跳到全部消息，成员 A 的头像才会在 DOM 里
-    if (findButton(wrapper, '显示全部')) await click(wrapper, '显示全部')
+    if (findButton(wrapper, '条新消息')) await click(wrapper, '条新消息')
 
     // 群成员 A 的头像也要打开自己的资料，而不是群主资料
     const memberAvatar = wrapper
@@ -476,7 +479,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
 
     await click(wrapper, '国家反诈中心')
     await click(wrapper, '桌面')
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(wrapper.text()).toContain('确认垫付 100 元')
 
     await click(wrapper, '确认垫付 100 元')
@@ -553,7 +556,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     expect(wrapper.find('.banner__queued').exists(), '不应自动排入反诈提醒').toBe(false)
 
     // 消息记录在通知中心（不丢档）
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.text()).toContain('一位学姐邀请你加入兼职群')
 
     // 点开这条诈骗消息之后，才弹反诈提醒
@@ -581,7 +584,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
       // 桌面上没有邀请卡片
       expect(wrapper.find('.notice').exists()).toBe(false)
       // 但通知中心留存了这条邀请，且可点击进入会话
-      await clickDesktopApp(wrapper, '通知')
+      await wrapper.get('.statusbar__right').trigger('click')
       expect(wrapper.text()).toContain('一位学姐邀请你加入兼职群')
       await click(wrapper, '一位学姐邀请你加入兼职群')
       expect(wrapper.text()).toContain('拒绝并举报')
@@ -648,12 +651,12 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     await swipeUnlock(wrapper)
     await new Promise((r) => setTimeout(r, 50))
 
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     // 反诈提醒现在要点击诈骗消息后才生成
     await click(wrapper, '一位学姐邀请你加入兼职群')
     await flush()
     await click(wrapper, '桌面')
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
 
     expect(wrapper.text()).toContain('国家反诈中心')
     expect(wrapper.text()).toContain('消息')
@@ -687,7 +690,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
 
     // 但通知中心仍能看到预警
     await click(wrapper, '桌面')
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.text()).toContain('国家反诈中心提醒您')
   })
   it('B13 结局与复盘都可离开并从桌面/手册再次进入', async () => {
@@ -699,16 +702,17 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     const risky = wrapper.findAll('button').find((b) => b.text().trim() === '进群看看')
     expect(safe?.classes(), '安全选项应是主按钮').toContain('btn--primary')
     expect(risky?.classes(), '骗局选项应是次要按钮').toContain('btn--secondary')
-    expect(wrapper.find('.chat__actions-label').text()).toBe('你想怎么回？')
+    expect(wrapper.find('#chat-choice-label').text()).toBe('快捷回复')
 
     await click(wrapper, '拒绝并举报')
     await flush()
     expect(wrapper.text()).toContain('提前识破')
 
     await click(wrapper, '桌面')
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.text()).toContain('看本局结果与复盘')
 
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(wrapper.text()).toContain('提前识破')
 
     // 从结局回到桌面，再经桌面图标进入反诈应用（底部导航已改为三大金刚键，
@@ -745,11 +749,12 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     await flush()
 
     await click(wrapper, '桌面')
+    await clickDesktopApp(wrapper, '设置')
     await click(wrapper, '重新开始本局')
     expect(wrapper.text()).toContain('重来一次？')
 
     await click(wrapper, '算了，接着玩')
-    expect(wrapper.text()).toContain('700')
+    expect(readSave()?.balance).toBe(700)
     expect(readSave()).not.toBeNull()
 
     await click(wrapper, '重新开始本局')
@@ -779,7 +784,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     await startAndReachPayment(wrapper)
     await click(wrapper, '确认垫付 100 元')
     await flush()
-    await click(wrapper, '继续查看任务')
+    await click(wrapper, '查看任务详情')
     await dismissAntifraud(wrapper)
     await click(wrapper, '查看追加垫付')
     await dismissAntifraud(wrapper)
@@ -814,8 +819,9 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     saveGame(paid)
     const wrapper = await mountApp({ keepSave: true })
 
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.text()).toContain('提现出了点问题')
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(wrapper.text()).toContain('停止操作并保留证据')
     // 已确认的首次垫付按钮不复现
     expect(findButton(wrapper, '确认垫付 100 元')).toBeUndefined()
@@ -869,7 +875,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     // ② 付完 100 → 返利 → 提现异常：又要交钱，再弹一次
     await click(wrapper, '确认垫付 100 元')
     await flush()
-    await click(wrapper, '继续查看任务')
+    await click(wrapper, '查看任务详情')
     const freezeDialog = wrapper.find('.af')
     expect(freezeDialog.exists(), '要求交解冻费时应再弹一次警告').toBe(true)
     expect(freezeDialog.text()).toContain('解冻费')
@@ -902,7 +908,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     await click(wrapper, '桌面')
 
     // 桌面「通知」图标进入同一个界面
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.find('.center').exists()).toBe(true)
     await click(wrapper, '返回')
 
@@ -917,7 +923,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     expect(wrapper.find('.banner').exists(), '延迟后应有横幅').toBe(true)
 
     // 切到通知中心后横幅必须收起，避免盖住分组标题
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.banner').exists(), '进通知中心后横幅应已收起').toBe(false)
   })
@@ -957,7 +963,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     // 跳过消息动画后立即可看到选项
     await click(wrapper, '微信')
     await click(wrapper, '进群看看')
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
     // 跳过动画后能看到群聊里的风险提示
     expect(wrapper.text()).toContain('群里说「到账」的')
     // 选项都是真实 button，可聚焦
@@ -985,7 +991,7 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     expect(after?.balance).toBe(800)
     expect(after?.paidCount).toBe(0)
 
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(wrapper.text()).toContain('确认垫付 100 元')
   })
 
@@ -1078,7 +1084,7 @@ describe('P. 底部导航键与最近任务', () => {
     expect(keys.length, '底部应有三个导航键').toBe(3)
 
     const labels = keys.map((k) => k.attributes('aria-label'))
-    expect(labels).toEqual(['返回上一层', '回到桌面', '最近任务'])
+    expect(labels).toEqual(['最近任务', '回到桌面', '返回上一层'])
 
     // 三个键都必须可点（真机主页键不会变灰）
     for (const key of keys) {
@@ -1129,7 +1135,7 @@ describe('P. 底部导航键与最近任务', () => {
  *
  * 起因：用户报「反诈图标点击没声音」，查下来 `openManual()` 漏调 playSound。
  * 顺着同一类缺陷往下查，又发现 7 处按钮静音：横幅「×」、继续当前事项、
- * 清空通知、清掉重来、算了接着玩、关闭资料（两个按钮）、显示全部。
+ * 清空通知、清掉重来、算了接着玩、关闭资料（两个按钮）、条新消息。
  *
  * 这些用例刻意逐个按钮断言，不写「随便点一下有声音就算过」的宽松断言 ——
  * 否则新增按钮再漏音效时，测试依然全绿。
@@ -1168,8 +1174,8 @@ describe('M. 音效覆盖：没有静音按钮', () => {
     expect(audio.count(), '解锁应出声').toBeGreaterThan(before)
   })
 
-  it('M02 桌面十一个入口每一个都有音效', async () => {
-    // 十一个入口点击后都会切视图，因此每个都用全新挂载，避免互相影响
+  it('M02 桌面十个入口每一个都有音效', async () => {
+    // 十个入口点击后都会切视图，因此每个都用全新挂载，避免互相影响
     for (const label of [
       '微信',
       '支付宝',
@@ -1180,7 +1186,6 @@ describe('M. 音效覆盖：没有静音按钮', () => {
       '网易云音乐',
       '抖音',
       '相册',
-      '通知',
       '设置',
     ]) {
       const wrapper = await mountApp()
@@ -1202,7 +1207,7 @@ describe('M. 音效覆盖：没有静音按钮', () => {
     await click(wrapper, '桌面')
 
     const before = audio.count()
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(audio.count(), '「继续当前事项」应出声').toBeGreaterThan(before)
   })
 
@@ -1217,7 +1222,7 @@ describe('M. 音效覆盖：没有静音按钮', () => {
   it('M05 通知中心「清空通知」有音效', async () => {
     const wrapper = await mountApp()
     await swipeUnlockAndWaitNotices(wrapper)
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
 
     expect(await soundDelta(wrapper, '.center__clear', '清空通知'), '「清空通知」应出声').toBeGreaterThan(0)
   })
@@ -1226,6 +1231,7 @@ describe('M. 音效覆盖：没有静音按钮', () => {
     // 取消分支
     const a = await mountApp()
     await swipeUnlock(a)
+    await clickDesktopApp(a, '设置')
     await click(a, '重新开始本局')
     expect(await soundDelta(a, '.overlay__close', '遮罩关闭'), '关闭确认框应出声').toBeGreaterThan(0)
 
@@ -1246,18 +1252,18 @@ describe('M. 音效覆盖：没有静音按钮', () => {
     expect(audio.count(), '「清掉，重来」应出声').toBeGreaterThan(beforeWipe)
   })
 
-  it('M07 微信「显示全部」与关闭资料弹层都有音效', async () => {
+  it('M07 微信「条新消息」与关闭资料弹层都有音效', async () => {
     const wrapper = await mountApp()
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    // 必须进群：邀请会话消息条数少，不会出现「显示全部」
+    // 必须进群：邀请会话消息条数少，不会出现「条新消息」
     await click(wrapper, '进群看看')
 
-    const skip = wrapper.findAll('button').find((b) => b.text().includes('显示全部'))
-    expect(skip, '群聊里应有「显示全部」').toBeTruthy()
+    const skip = wrapper.findAll('button').find((b) => b.text().includes('条新消息'))
+    expect(skip, '群聊里应有「条新消息」').toBeTruthy()
     const beforeSkip = audio.count()
     await skip?.trigger('click')
-    expect(audio.count(), '「显示全部」应出声').toBeGreaterThan(beforeSkip)
+    expect(audio.count(), '「条新消息」应出声').toBeGreaterThan(beforeSkip)
 
     // 打开资料弹层 → 关闭
     await click(wrapper, '群主资料')
@@ -1288,18 +1294,18 @@ describe('M. 音效覆盖：没有静音按钮', () => {
  */
 describe('N. 桌面外观（真实手机样式）', () => {
   const dockLabels = ['电话', '短信', '微信', '支付宝']
-  const gridLabels = ['淘宝', '网易云音乐', '抖音', '相册', '通知', '设置', '国家反诈中心']
+  const gridLabels = ['淘宝', '网易云音乐', '抖音', '相册', '设置', '国家反诈中心']
 
-  it('N01 图标分布在程序坞与网格区，十一个入口一个不少', async () => {
+  it('N01 图标分布在程序坞与网格区，十个入口一个不少', async () => {
     const wrapper = await mountApp()
     await swipeUnlock(wrapper)
 
     const dock = wrapper.findAll('.dock .app')
     const grid = wrapper.findAll('.apps .app')
     expect(dock.length, '程序坞应有 4 个应用').toBe(4)
-    expect(grid.length, '网格区应有 7 个入口').toBe(7)
+    expect(grid.length, '网格区应有 6 个入口').toBe(6)
 
-    // 十一个入口恰好各出现一次，没有重复也没有遗漏
+    // 十个入口恰好各出现一次，没有重复也没有遗漏
     const labels = [...dock, ...grid].map((b) => b.text().replace(/\s+/g, ''))
     for (const label of [...dockLabels, ...gridLabels]) {
       expect(labels.filter((l) => l.includes(label)), `「${label}」应恰好出现一次`).toHaveLength(1)
@@ -1312,7 +1318,7 @@ describe('N. 桌面外观（真实手机样式）', () => {
     await swipeUnlock(wrapper)
 
     const buttons = wrapper.findAll('.home .app')
-    expect(buttons.length).toBe(11)
+    expect(buttons.length).toBe(10)
     for (const btn of buttons) {
       // 图标容器只包含「图标 + 标签（+ 角标）」，不应再有卡片式的额外结构
       const classes = btn.classes()
@@ -1350,6 +1356,7 @@ describe('N. 桌面外观（真实手机样式）', () => {
     await clickDesktopApp(wrapper, '微信')
     await click(wrapper, '进群看看')
     await click(wrapper, '桌面')
+    await wrapper.get('.statusbar__right').trigger('click')
     const resume = wrapper.find('.resume')
     expect(resume.exists(), '应有「继续当前事项」组件').toBe(true)
     await resume.trigger('click')
@@ -1411,7 +1418,7 @@ describe('Q. 微信：会话列表 / 群聊与私聊 / 妈妈转账', () => {
       await click(wrapper, '返回上一层')
       await click(wrapper, '群聊：班级通知群')
       // 「逐条出现」的进度会被记住，第二次进来可能已经没有这个按钮了
-      if (findButton(wrapper, '显示全部')) await click(wrapper, '显示全部')
+      if (findButton(wrapper, '条新消息')) await click(wrapper, '条新消息')
     }
 
     await openClassGroup()
@@ -1452,7 +1459,7 @@ describe('Q. 微信：会话列表 / 群聊与私聊 / 妈妈转账', () => {
 
     // 打开妈妈会话：应有转账卡片，金额与钱包初始余额一致
     await click(wrapper, '私聊：妈妈')
-    await click(wrapper, '显示全部') // 消息逐条出现，先跳过动画
+    await click(wrapper, '条新消息') // 消息逐条出现，先跳过动画
     const card = wrapper.find('.msg--transfer')
     expect(card.exists(), '妈妈会话里应有转账卡片').toBe(true)
     expect(card.text()).toContain('800')
@@ -1465,7 +1472,7 @@ describe('Q. 微信：会话列表 / 群聊与私聊 / 妈妈转账', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await click(wrapper, '进群看看')
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
 
     // 群聊：他人消息上方有发言人昵称
     const groupNames = wrapper.findAll('.row__name').map((n) => n.text())
@@ -1577,7 +1584,7 @@ describe('S. 沉浸感（去说明文字 / 解锁过渡 / 设置页重开）', (
     await swipeUnlockAndWaitNotices(wrapper)
 
     // 通知中心：可点的通知行右侧改为箭头，不再写「点击查看」
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.find('.center__item--message').exists(), '应有可点的消息通知').toBe(true)
     expect(wrapper.text(), '不应再提示「点击查看」').not.toContain('点击查看')
     await click(wrapper, '返回')
@@ -1721,14 +1728,14 @@ describe('T. 壁纸主题与应用打开逻辑', () => {
     await clickDesktopApp(wrapper, '微信')
 
     const body = wrapper.find('.chat__body')
-    // 「显示全部」应出现在消息列表之后（DOM 顺序上晚于 .chat__list）
+    // 「条新消息」应出现在消息列表之后（DOM 顺序上晚于 .chat__list）
     const list = body.find('.chat__list')
     const skip = body.find('.chat__skiprow')
     expect(skip.exists(), '应有跳过动画的入口').toBe(true)
     const children = [...body.element.children].map((el) => el.className)
     expect(
       children.indexOf('chat__skiprow'),
-      '「显示全部」应排在消息列表之后',
+      '「条新消息」应排在消息列表之后',
     ).toBeGreaterThan(children.indexOf('chat__list'))
     expect(list.exists()).toBe(true)
   })
@@ -1749,16 +1756,18 @@ describe('U. 文案不重复', () => {
     await startAndReachPayment(wrapper)
     await click(wrapper, '回到桌面')
 
-    const note = wrapper.find('.walletcard__note')
+    const note = wrapper.get('.widget--wallet')
+    expect(note.text()).toContain('100 元待确认')
     expect(note.text()).toContain('生活费 800 元')
     expect(note.text(), '没垫付时不必显示「已垫付 0 元」').not.toContain('已垫付')
 
     // 垫付一笔后，这条信息才有意义
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     await click(wrapper, '确认垫付 100 元')
     await flush()
     await click(wrapper, '回到桌面')
-    const after = wrapper.find('.walletcard__note')
+    const after = wrapper.get('.widget--wallet')
+    expect(after.text()).not.toContain('100 元待确认')
     expect(after.text(), '垫付后应显示已垫付金额').toContain('已垫付 100 元')
   })
 
@@ -1767,7 +1776,7 @@ describe('U. 文案不重复', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await click(wrapper, '进群看看')
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
 
     // 群里有多条自称到账的消息，但标注只应出现一次
     const claims = wrapper.findAll('.msg--claim')
@@ -1825,7 +1834,7 @@ describe('W. 会话逐条出现只播一次', () => {
       wrapper.findAll('.chat__list .row').length,
       '第一次进入时消息是逐条出现的，不是一次全出来',
     ).toBeLessThan(GROUP_MESSAGES.length)
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
     expect(wrapper.findAll('.chat__list .row').length).toBe(GROUP_MESSAGES.length)
 
     // 退回会话列表，再点进同一个会话：应当立刻全部可见
@@ -1839,7 +1848,7 @@ describe('W. 会话逐条出现只播一次', () => {
     ).toBe(GROUP_MESSAGES.length)
     expect(
       wrapper.find('.chat__skiprow').exists(),
-      '已经没有要跳过的内容，不该再出现「显示全部」',
+      '已经没有要跳过的内容，不该再出现「条新消息」',
     ).toBe(false)
   })
 
@@ -1847,7 +1856,7 @@ describe('W. 会话逐条出现只播一次', () => {
     const wrapper = await mountApp()
     await startAndEnterGroup(wrapper)
     // 先看完群聊，已看过的记为 GROUP_MESSAGES.length
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
     expect(wrapper.findAll('.chat__list .row').length).toBe(GROUP_MESSAGES.length)
 
     // 推进到返利节点：群里会多出返利卡片
@@ -1855,7 +1864,7 @@ describe('W. 会话逐条出现只播一次', () => {
     await dismissAntifraud(wrapper)
     await flush()
     await click(wrapper, '回到桌面')
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     await click(wrapper, '确认垫付 100 元')
     await flush()
 
@@ -1867,9 +1876,9 @@ describe('W. 会话逐条出现只播一次', () => {
     const now = wrapper.findAll('.chat__list .row').length
     expect(now, '看过的部分应当立刻出现').toBeGreaterThanOrEqual(GROUP_MESSAGES.length)
     expect(now, '新卡片还没到时间，不应一次全出').toBeLessThan(total)
-    expect(wrapper.find('.chat__skiprow').exists(), '有新内容时仍应提供「显示全部」').toBe(true)
+    expect(wrapper.find('.chat__skiprow').exists(), '有新内容时仍应提供「条新消息」').toBe(true)
 
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
     expect(wrapper.findAll('.chat__list .row').length, '跳过动画后应看到全部').toBe(total)
   })
 
@@ -1889,7 +1898,7 @@ describe('W. 会话逐条出现只播一次', () => {
     await clickDesktopApp(wrapper, '微信')
     await click(wrapper, '返回上一层')
     await click(wrapper, '私聊：妈妈')
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
     const l1Count = wrapper.findAll('.chat__list .row').length
     expect(l1Count, '第一关妈妈会话应有消息').toBeGreaterThan(0)
 
@@ -1908,7 +1917,7 @@ describe('W. 会话逐条出现只播一次', () => {
     ).toBeLessThan(l1Count)
     expect(
       wrapper.find('.chat__skiprow').exists(),
-      '第二关的妈妈会话应当还能「显示全部」',
+      '第二关的妈妈会话应当还能「条新消息」',
     ).toBe(true)
   })
 })
@@ -2088,7 +2097,7 @@ describe('P. 常用生活应用', () => {
     await tapPhone(wrapper, 1)
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await flush()
     await click(wrapper, '确认转出 200 元')
     await flush()
@@ -2345,7 +2354,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     expect(wrapper.find('.af').text(), '进入来电会话后才弹冒充公检法预警').toContain('冒充公检法诈骗')
     await dismissAntifraud(wrapper)
     // 第三关的 preferredSession 会直接把微信定位到“陈警官”会话。
-    await click(wrapper, '挂断，自己去核实')
+    await click(wrapper, '我会去派出所核实')
     await flush()
 
     expect(wrapper.text()).toContain('提前识破')
@@ -2359,14 +2368,14 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    await click(wrapper, '显示全部')
+    await click(wrapper, '条新消息')
     await flush()
 
     expect(wrapper.text(), '应看到对方发来的协查通知').toContain('协查通知（对方发来的文件）')
     expect(wrapper.text(), '通知里应写出可疑要求').toContain('安全账户')
 
-    await click(wrapper, '继续听他说')
-    await click(wrapper, '按他说的共享屏幕')
+    await click(wrapper, '您具体要核查什么？')
+    await click(wrapper, '共享屏幕')
     expect(wrapper.find('.af__countdown').exists(), '不再显示重复的秒数提示').toBe(false)
     expect(wrapper.find('.af__ok').text(), '按钮本身显示倒计时').toContain('请稍等')
     expect(wrapper.find('.af__ok').attributes('disabled'), '倒计时结束前不能关闭').toBeDefined()
@@ -2389,15 +2398,15 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
 
-    await click(wrapper, '继续听他说')
-    await click(wrapper, '按他说的共享屏幕')
+    await click(wrapper, '您具体要核查什么？')
+    await click(wrapper, '共享屏幕')
     await dismissAntifraud(wrapper)
     expect(wrapper.text(), '第一笔应是 500 元待确认').toContain('确认转出 500 元')
     await click(wrapper, '确认转出 500 元')
     await flush()
     expect(readSave('level-03' as LevelId)?.balance, '第一笔后余额应为 300').toBe(300)
 
-    await click(wrapper, '继续听他说')
+    await click(wrapper, '钱已经转了，还要什么？')
     await click(wrapper, '查看这笔保证金')
     await dismissAntifraud(wrapper)
     expect(wrapper.text(), '第二笔应是 300 元待确认').toContain('确认转出 300 元')
@@ -2416,13 +2425,13 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    expect(wrapper.text(), '第一次进入应有第三关选项').toContain('挂断，自己去核实')
+    expect(wrapper.text(), '第一次进入应有第三关选项').toContain('我会去派出所核实')
 
     wrapper = await remountAtDesk(wrapper)
     await tapPhone(wrapper, 2)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    expect(wrapper.text(), '二次进入仍应显示第三关选项').toContain('挂断，自己去核实')
+    expect(wrapper.text(), '二次进入仍应显示第三关选项').toContain('我会去派出所核实')
   })
 
   it('Y09e 第三关在屏幕共享节点退出再进入仍显示选择按钮', async () => {
@@ -2431,14 +2440,14 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    await click(wrapper, '继续听他说')
-    expect(wrapper.text(), '第一次进入应有屏幕共享选项').toContain('按他说的共享屏幕')
+    await click(wrapper, '您具体要核查什么？')
+    expect(wrapper.text(), '第一次进入应有屏幕共享选项').toContain('共享屏幕')
 
     await click(wrapper, '回到桌面')
     wrapper = await remountAtDesk(wrapper)
     await tapPhone(wrapper, 2)
     await clickDesktopApp(wrapper, '微信')
-    expect(wrapper.text(), '二次进入仍应显示屏幕共享选项').toContain('按他说的共享屏幕')
+    expect(wrapper.text(), '二次进入仍应显示屏幕共享选项').toContain('共享屏幕')
   })
 
   it('Y09f 第三关在待转账节点退出再进入仍显示钱包按钮', async () => {
@@ -2447,8 +2456,8 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    await click(wrapper, '继续听他说')
-    await click(wrapper, '按他说的共享屏幕')
+    await click(wrapper, '您具体要核查什么？')
+    await click(wrapper, '共享屏幕')
     await dismissAntifraud(wrapper)
     expect(wrapper.text(), '第一次进入钱包应有待确认按钮').toContain('确认转出 500 元')
 
@@ -2465,7 +2474,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    await click(wrapper, '挂断，自己去核实')
+    await click(wrapper, '我会去派出所核实')
     await flush()
     expect(wrapper.text(), '第一次进入应到结局').toContain('提前识破')
 
@@ -2534,7 +2543,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
 
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await flush()
 
     // 第一笔：账户验证金 200
@@ -2574,7 +2583,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await tapPhone(wrapper, 1)
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await click(wrapper, '确认转出 200 元')
     await flush()
     await dismissAntifraud(wrapper)
@@ -2590,8 +2599,9 @@ describe('Y. 关卡大厅（书桌选关）', () => {
       '已有进度的关卡应直接回到桌面，不重新走一遍锁屏',
     ).toBe(false)
     expect(wrapper.find('.home').exists(), '应回到第一关的桌面').toBe(true)
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.text(), '第一关应恢复「看看任务结果」的入口').toContain('看看任务结果')
-    await click(wrapper, '继续当前事项')
+    await resumeFromShade(wrapper)
     expect(wrapper.text(), '第一关余额仍是 700').toContain('700')
     expect(readSave('level-02')?.balance, '第二关的进度也不该被覆盖').toBe(600)
   })
@@ -2660,18 +2670,18 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     expect(readSave('level-01'), '取消后存档应还在').not.toBeNull()
   })
 
-  it('Y16b 桌面提供返回关卡大厅，并提示会重置所有关卡进度', async () => {
+  it('Y16b 桌面不摆清档按钮，从设置取消清档后仍在设置', async () => {
     const wrapper = await mountApp()
     await startAndEnterGroup(wrapper)
     await click(wrapper, '回到桌面')
 
-    expect(wrapper.text()).toContain('返回关卡大厅')
-    expect(wrapper.text()).toContain('返回关卡大厅会重置所有关卡进度')
+    expect(wrapper.find('.home__restart').exists()).toBe(false)
+    await clickDesktopApp(wrapper, '设置')
 
-    await click(wrapper, '返回关卡大厅')
+    await click(wrapper, '清空全部关卡进度')
     expect(wrapper.text()).toContain('清空全部关卡？')
     await click(wrapper, '算了，留着')
-    expect(wrapper.find('.home').exists(), '取消后仍停留在桌面').toBe(true)
+    expect(wrapper.find('.settings').exists()).toBe(true)
   })
 
   it('Y17 清空全部关卡：所有存档清掉并回到大厅', async () => {
@@ -2685,7 +2695,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await tapPhone(wrapper, 1)
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await click(wrapper, '确认转出 200 元')
     await flush()
     await dismissAntifraud(wrapper)
@@ -2728,12 +2738,12 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await tapPhone(wrapper, 1)
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await flush()
     await click(wrapper, '确认转出 200 元')
     await flush()
 
-    // 到了索要验证码这一步：出现输入框，且「继续按他说的做」不再渲染成按钮
+    // 到了索要验证码这一步：出现输入框，且「查看退款要求」不再渲染成按钮
     expect(wrapper.find('.gate__input').exists(), '应出现验证码输入框').toBe(true)
 
     /*
@@ -2742,7 +2752,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
      */
     expect(await dismissAntifraud(wrapper), '索要验证码时应弹出国家反诈中心弹窗').toBe(true)
     expect(
-      findButton(wrapper, '继续按他说的做'),
+      findButton(wrapper, '查看退款要求'),
       '这一步不能再用一个「继续」按钮糊过去，必须真的填码',
     ).toBeUndefined()
     // 中止的退路还在（不能只剩填码这一条路）
@@ -2770,7 +2780,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await tapPhone(wrapper, 1)
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await flush()
     await click(wrapper, '确认转出 200 元')
     await flush()
@@ -2796,7 +2806,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await tapPhone(wrapper, 1)
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
-    await click(wrapper, '按他说的做')
+    await click(wrapper, '查看退款申请')
     await flush()
     await click(wrapper, '确认转出 200 元')
     await flush()
@@ -2820,7 +2830,7 @@ describe('Y. 关卡大厅（书桌选关）', () => {
 
     // 内容仍记进通知中心，可回看
     await click(wrapper, '桌面')
-    await clickDesktopApp(wrapper, '通知')
+    await wrapper.get('.statusbar__right').trigger('click')
     expect(wrapper.text(), '通知中心应保留这条预警').toContain('验证码给出去')
   })
 })
@@ -2961,3 +2971,9 @@ describe('付款隔离和浏览器提交', () => {
     }
   })
 })
+async function resumeFromShade(w:VueWrapper){
+ if(!w.find('.center').exists())await w.get('.statusbar__right').trigger('click')
+ expect(w.find('.home .resume').exists()).toBe(false)
+ await w.get('.center .resume').trigger('click')
+ expect(w.find('.center').exists()).toBe(false)
+}

@@ -14,6 +14,7 @@ import { useBeijingClock } from '@/app/clock'
  */
 const props = defineProps<{
   /** 是否可点击打开只读通知面板。 */
+  busy?: boolean
   clickable?: boolean
   /** 通知面板是否已展开。 */
   expanded?: boolean
@@ -35,7 +36,7 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
 </script>
 
 <template>
-  <div class="statusbar" :class="`statusbar--${tone ?? 'dark'}`">
+  <div class="statusbar" :data-call="busy||undefined" :class="`statusbar--${tone ?? 'dark'}`">
     <span class="statusbar__time">
       <span class="sr-only">{{ displayDate }}</span>
       <span aria-hidden="true">{{ displayTime }}</span>
@@ -49,7 +50,7 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
       :aria-expanded="expanded ? 'true' : 'false'"
       @click="emit('toggle-notice')"
     >
-      <RadioIndicators/><span v-if="device.quiet">勿扰</span>
+      <RadioIndicators/><svg v-if="device.quiet" width="14" height="14" viewBox="0 0 16 16" aria-label="勿扰"><path fill="currentColor" d="M9 1A7 7 0 1 0 15 10Q6 12 9 1"/></svg><span v-if="device.quiet" class="sr-only">勿扰</span>
       <svg v-if="device.bluetooth" width="11" height="15" viewBox="0 0 12 18"><path d="M1 4L10 13L6 17V1L10 5L1 14" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       <!-- 信号：四格（前三格满，第四格半亮，纯装饰） -->
       <svg v-if="device.data && !hardware.offline" class="sb-icon" viewBox="0 0 18 12" width="17" height="12" aria-hidden="true">
@@ -89,13 +90,13 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
           stroke-width="1"
           opacity="0.5"
         />
-        <rect x="2" y="2" :width="18.7*battery/100" height="8" rx="2" fill="currentColor" />
+        <rect x="2" y="2" :width="18.7*Math.round(battery)/100" height="8" rx="2" fill="currentColor" />
         <path d="M24.2 4v4c1.1-.4 1.6-1 1.6-2s-.5-1.6-1.6-2Z" fill="currentColor" opacity="0.5" />
       </svg>
-      <span>{{ batteryText }}</span>
+      <span :class="{plugged:charging}">{{ batteryText }}</span>
     </button>
     <span v-else class="statusbar__right" aria-hidden="true">
-      <RadioIndicators/>
+      <RadioIndicators/><svg v-if="device.quiet" width="14" height="14" viewBox="0 0 16 16" aria-label="勿扰"><path fill="currentColor" d="M9 1A7 7 0 1 0 15 10Q6 12 9 1"/></svg>
       <svg v-if="device.data && !hardware.offline" class="sb-icon" viewBox="0 0 18 12" width="17" height="12" aria-hidden="true">
         <rect x="0" y="7.5" width="3" height="4.5" rx="0.8" fill="currentColor" />
         <rect x="4.6" y="5" width="3" height="7" rx="0.8" fill="currentColor" />
@@ -131,10 +132,10 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
           stroke-width="1"
           opacity="0.5"
         />
-        <rect x="2" y="2" :width="18.7*battery/100" height="8" rx="2" fill="currentColor" />
+        <rect x="2" y="2" :width="18.7*Math.round(battery)/100" height="8" rx="2" fill="currentColor" />
         <path d="M24.2 4v4c1.1-.4 1.6-1 1.6-2s-.5-1.6-1.6-2Z" fill="currentColor" opacity="0.5" />
       </svg>
-      <span>{{ batteryText }}</span>
+      <span :class="{plugged:charging}">{{ batteryText }}</span>
     </span>
   </div>
 </template>

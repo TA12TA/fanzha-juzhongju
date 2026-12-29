@@ -262,7 +262,7 @@ export const level02 = defineLevel<L2Node, L2Option>({
     },
     'l2-cooperate': {
       id: 'l2-cooperate',
-      label: '按他说的做',
+      label: '查看退款申请',
       from: 'l2-contact',
       to: 'l2-verify-1',
       effect: { addTags: ['l2-cooperated'] },
@@ -304,7 +304,7 @@ export const level02 = defineLevel<L2Node, L2Option>({
     },
     'l2-continue': {
       id: 'l2-continue',
-      label: '继续按他说的做',
+      label: '查看退款要求',
       from: 'l2-refund-claim',
       to: 'l2-verify-2',
     },
@@ -470,7 +470,7 @@ export const level02 = defineLevel<L2Node, L2Option>({
     {
       id: 'l2-cooperated',
       triggers: ['l2-cooperated'],
-      title: '你答应按他说的做',
+      title: '你答应查看退款申请',
       observation: '对方把流程说得很正规：官方通道、验证完立刻退回。',
       risk: '话术越完整越像真的，但「要你先出钱」这一条就否掉了全部。',
       advice: '遇到「验证金」「保证金」「刷流水」这类名目，直接结束对话。',

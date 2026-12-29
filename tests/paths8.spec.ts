@@ -1,3 +1,5 @@
+// These legacy flows start at arrival. arrival.spec.ts covers the production wait.
+vi.mock("@/app/arrivalTiming",()=>({EXPLORATION_MS:0,CHAT_BEAT_MS:260}))
 import {it,expect,vi,afterEach} from 'vitest'
 import {mount,flushPromises} from '@vue/test-utils'
 import {nextTick} from 'vue'
@@ -36,9 +38,12 @@ for(const level of playableLevels())it(level.meta.title+' 聊天与账单、结�
  try{
   await chat.findAll('button').find(b=>b.text().includes('去支付宝处理'))!.trigger('click')
   expect(chat.emitted('open-wallet')).toHaveLength(1)
-  await chat.setProps({session:null})
+  expect(chat.find('.appbar__back').exists()).toBe(true)
   await chat.get('.appbar__back').trigger('click')
   expect(chat.emitted('back')).toHaveLength(1)
+  await chat.setProps({session:null})
+  expect(chat.find('.appbar__back').exists()).toBe(false)
+  expect(chat.findAll('.wx-tabs button')).toHaveLength(4)
  }finally{chat.unmount()}
  const loss=states.filter(s=>s.ending).sort((a,b)=>b.paidTotal-a.paidTotal)[0]!
  expect(loss.balance).toBe(800-loss.paidTotal)
@@ -167,7 +172,13 @@ for(const answer of [false,true])it('公检法来电拒接或接听后挂断，�
   await w.get('.lock__surface').trigger('click')
   await vi.waitFor(()=>expect(w.find('.incoming').exists()).toBe(true))
   await w.findAll('.incoming button')[answer?1:0]!.trigger('click')
-  if(answer)await w.get('.story-audio').trigger('click')
+  if(answer){
+    expect(w.text()).not.toContain('直接拒绝并退出')
+    await w.get('.story-line div').trigger('click')
+    expect(w.get('.story-audio').text()).toBe('挂断')
+    expect(loadSave(localStorage,'level-03')?.balance).toBe(800)
+    await w.get('.story-audio').trigger('click')
+  }
   expect(loadSave(localStorage,'level-03')).toMatchObject({node:'l3-end-clear',balance:800,paidTotal:0})
  }finally{w.unmount();localStorage.clear()}
 })

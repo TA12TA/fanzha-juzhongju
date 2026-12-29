@@ -153,8 +153,8 @@ const subtitle = computed(
       </span>
     </button>
     <button v-if="level.meta.startNotice" class="lockcard" @click="emit('direct')">
-      <b>{{level.meta.startNotice.startsWith('来电')?'电话':'微信'}}　·　现在</b>
-      {{level.meta.startNotice}}
+      <b>日历　·　今天</b>
+      {{today}} · 查看日程
     </button>
   </section>
 </template>

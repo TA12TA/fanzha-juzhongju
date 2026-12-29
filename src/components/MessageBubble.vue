@@ -214,7 +214,7 @@ defineProps<{
 
 .notice__fields dd {
   margin: 0;
-  color: var(--c-text);
+  color: var(--c-warn-text);
 }
 
 .card__label {

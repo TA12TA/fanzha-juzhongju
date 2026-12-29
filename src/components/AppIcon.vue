@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {iconFile} from '@/data/icons'
 import { computed } from 'vue'
 import antifraudLogo from '@/assets/antifraud-logo.png'
 import type { AppId } from '@/app/navigation'
@@ -84,42 +85,7 @@ const style = computed(() => ({
   >
     <img v-if="isBrand" :src="antifraudLogo" alt="" class="app__logo" />
 
-    <svg v-else-if="id==='chat'" viewBox="0 0 48 48" fill="white">
-      <path d="M8 28C-5 15 7 3 19 4Q34 5 36 18Q39 33 15 32L7 36Z"/>
-      <path d="M40 39Q53 25 36 19C18 14 9 36 26 41Q32 43 36 41L42 44Z" stroke="#08bc5c" stroke-width="2"/>
-      <g fill="#08bc5c"><circle cx="12" cy="15" r="2.2"/><circle cx="25" cy="15" r="2.2"/><circle cx="27" cy="28" r="1.8"/><circle cx="37" cy="28" r="1.8"/></g>
-    </svg>
-    <svg v-else-if="id==='shop'" viewBox="0 0 48 48" stroke="white" stroke-width="3.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M3 7L10 11M2 19L8 23M3 42L11 30M21 4Q19 11 13 16M19 10H44L41 39Q40 45 33 42M23 15L18 21M22 17H36M17 25H36M27 17V35M17 30V36L36 33L33 29"/>
-</svg>
-<svg v-else-if="id==='photos'" viewBox="0 0 48 48">
-<ellipse v-for="(c,i) in ['#ffa40a','#ff514c','#eb378a','#885be2','#329dff','#15c3b0','#90c73e','#ffd300']" :key="c" cx="24" cy="13" rx="6.8" ry="11" :fill="c" opacity=".86" :transform="'rotate('+45*i+' 24 24)'"/>
-</svg>
-<svg v-else-if="id==='wallet'" viewBox="0 0 48 48" stroke="white" stroke-width="4" fill="none">
-      <path d="M4 10H40M22 3V19M7 19H34C30 35 17 47 6 39S8 22 22 29L48 40"/>
-    </svg>
-    <svg v-else-if="id==='music'" viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="4" stroke-linecap="round">
-      <path d="M34 5C20 0 20 18 26 26C32 38 10 37 16 24C22 11 42 16 41 30C40 49 2 49 6 24Q7 14 15 10"/>
-    </svg>
-    <svg v-else-if="id==='video'" viewBox="0 0 48 48" fill="none" stroke-width="8">
-      <path v-for="(color,i) in ['#ff2460','#12f2f2','#fff']" :key="color" :stroke="color" :transform="'translate('+(i===0?2:i===1?-2:0)+' 0)'" d="M20 24A8 8 0 1026 32V5Q29 16 40 16"/>
-    </svg>
-    <svg v-else-if="id==='phone'" viewBox="0 0 48 48" fill="white">
-      <path d="M8 4Q5 5 5 11C5 25 23 43 37 43Q43 43 44 37L44 32Q44 30 41 29L33 26Q31 25 29 27L26 30Q18 26 14 19L18 15Q19 14 18 12L14 5Q13 3 8 4Z"/>
-    </svg>
-    <svg v-else-if="id==='notifications'" viewBox="0 0 48 48" fill="white">
-      <path d="M21 8a3 3 0 1 1 6 0Q38 10 38 24Q38 30 43 34Q44 37 41 37H7Q4 37 5 34Q10 30 10 24Q10 10 21 8M18 39a6 6 0 0 0 12 0"/>
-    </svg>
-    <svg v-else-if="id==='sms'" viewBox="0 0 48 48">
-      <path fill="#fff" d="M24 4C-1 4-4 29 11 36L7 44L20 40C54 43 53 4 24 4"/>
-      <circle v-for="x of [14,24,34]" :key="x" :cx="x" cy="22" r="2.4" fill="#27b950"/>
-    </svg>
-    <svg v-else-if="id==='settings'" viewBox="0 0 48 48" fill="none" stroke="white">
-      <circle cx="24" cy="24" r="18" stroke-width="4"/>
-      <circle cx="24" cy="24" r="7" stroke-width="3"/>
-      <path v-for="i in 16" :key="i" :transform="'rotate('+i*22.5+' 24 24)'" d="M24 1V9" stroke-width="3.5"/>
-      <path d="M24 7V17M9 32L18 27M39 32L30 27" stroke-width="3"/>
-    </svg>
+    <img v-else-if="id!=='levels'" :src="iconFile(id)" alt="" class="app__logo" />
     <svg v-else viewBox="0 -960 960 960" fill="currentColor">
       <path :d="iconPath" />
     </svg>

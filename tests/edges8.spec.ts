@@ -1,3 +1,5 @@
+// These legacy flows start at arrival. arrival.spec.ts covers the production wait.
+vi.mock("@/app/arrivalTiming",()=>({EXPLORATION_MS:0,CHAT_BEAT_MS:260}))
 import {it,expect,vi,afterEach} from 'vitest'
 import {nextTick} from 'vue'
 import {mount,flushPromises} from '@vue/test-utils'
@@ -90,10 +92,10 @@ it('锁屏下拉隐藏正文，点卡片解锁，再从最近任务、桌面分�
  try{
   await w.trigger('touchstart',{touches:[{clientY:10}]})
   await w.trigger('touchend',{changedTouches:[{clientY:105}]})
-  expect(w.get('.center').text()).toContain('解锁查看')
+  expect(w.get('.center').text()).toContain('解锁进入桌面')
   await w.get('.center__item').trigger('click')
-  expect(w.find('.chat').exists()).toBe(true)
-  await w.get('.nav [aria-label="回到桌面"]').trigger('click')
+  expect(w.find('.home').exists()).toBe(true)
+  expect(w.find('.chat').exists()).toBe(false)
   await w.get('.nav [aria-label="最近任务"]').trigger('click')
   expect(w.find('.recents').exists()).toBe(true)
   window.dispatchEvent(new PopStateEvent('popstate'))

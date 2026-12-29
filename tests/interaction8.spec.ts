@@ -216,7 +216,16 @@ it('从微信列表搜索到私聊，钱包、红包、转账、消息与备忘�
  state.personal.notes=['采购单']
  const w=mount(Chat,{props:{level,state,session:null,profileOpen:false,codeGate:null,codeAttempts:0,codeSms:''}})
  try{
-  for(const b of w.findAll('.cash button'))await b.trigger('click')
+  expect(w.find('.cash').exists()).toBe(false)
+  await w.get('.wx-tabs button:last-child').trigger('click')
+  await w.get('.cash button').trigger('click')
+  await w.get('.wx-tabs button').trigger('click')
+  await w.setProps({session:'mom'})
+  await w.get('.family-gift').trigger('click')
+  await w.get('[aria-label=附件]').trigger('click')
+  for(const b of w.findAll('.attachments button').slice(0,2))await b.trigger('click')
+  await w.get('[aria-label=附件]').trigger('click')
+  await w.setProps({session:null})
   expect(w.emitted('gift')).toHaveLength(1)
   expect(w.emitted('orders')).toHaveLength(1)
   expect(w.emitted('buy')).toMatchObject([[{amount:20}],[{amount:8}]])

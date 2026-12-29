@@ -76,12 +76,12 @@ function storageBytes(){
 
 <template>
   <section class="settings" aria-label="设置">
-    <AppHeader title="设置" show-back @back="emit('back')" />
+    <AppHeader :title="devicePage===2?'本机存储':devicePage===1?'关于本机':'设置'" show-back @back="devicePage?devicePage--:emit('back')" />
 
     <div v-if="devicePage" class="settings__body"><h2>{{devicePage===1?'关于本机':'存储空间'}}</h2>
 <template v-if="devicePage===1"><p>设备名称　我的手机</p><button class="local-tab" @click="devicePage=2">本机存储　›</button></template>
 <template v-else><p>本关存档占用　{{storageBytes()}} 字节</p><p>照片、账单和消息保存在此浏览器。</p></template></div>
-<div v-else class="settings__body"><button class="local-tab" @click="devicePage=1">通用　›</button><Controls/><DeviceOptions/>
+<div v-else class="settings__body"><button class="local-tab" @click="devicePage=1">通用　›</button><Controls list/><DeviceOptions/>
       <section aria-label="声音">
         <h2 class="groupcard__title">声音</h2>
         <ul class="rows">

@@ -36,6 +36,7 @@ const emit = defineEmits<{
 }>()
 
 const query=ref('')
+const composing=ref(false)
 const selectedId = ref<string | null>(props.direct?'wallet':null)
 const drafts=ref<Record<string,string>>({})
 const draft=computed({
@@ -108,6 +109,7 @@ function messagesOf(id: string): SmsMessage[] {
 watch(()=>props.direct,on=>{if(on)selectedId.value='wallet'})
 function openThread(id: string): void {
   playSound('tap')
+  composing.value=false
   selectedId.value = id
   if (!read.value.includes(id)) emit('mark-read', id)
   // 验证码到达后要单独记“这条新短信已读”，否则之前读过钱包会让新码没有红标。
@@ -123,6 +125,7 @@ function back(): void {
 
 /** 给父级手势返回用：先退出会话，再退出应用。 */
 function handleBack(): boolean {
+  if(composing.value){composing.value=false;return true}
   if (!selectedId.value) return false
   playSound('tap')
   selectedId.value = null
@@ -145,14 +148,18 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
 <template>
   <section class="sms" aria-label="短信">
     <AppHeader
-      :title="selected ? selected.name : '短信'"
+      :title="selected ? selected.name : composing?'新建短信':'短信'"
       :subtitle="selected ? '短信会话' : '收件箱'"
       show-back
       @back="back"
     />
 
     <!-- 收件箱 -->
-    <div v-if="!selected" class="sms__list">
+    <div v-if="composing" class="sms__list"><h3>选择收件人</h3>
+      <button v-for="r in threads" :key="r.id" class="recipient" @click="openThread(r.id)">{{r.name}}</button>
+    </div>
+    <div v-else-if="!selected" class="sms__list">
+      <button class="sms-new" aria-label="新建短信" @click="composing=true">＋</button>
       <input type="search" v-model="query" class="local-search" placeholder="搜索短信"/><p v-if="!filtered.length">没有相关短信</p>
       <ul class="threads">
         <li v-for="thread in filtered" :key="thread.id">

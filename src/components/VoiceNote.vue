@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import {inCall} from '@/app/output'
 import { ref, onUnmounted, computed } from 'vue'
 import { caption, speaker, playLine, stopLine, progress } from '@/app/phoneAudio'
 import { clips } from '@/data/audio'
+const active=inCall
 const text = ref(false),
   loud = ref(false)
 const playing = computed(() => caption.value === clips.mom.caption)
@@ -18,7 +20,7 @@ onUnmounted(() => {
 </script>
 <template>
   <div class="voice">
-    <button @click="toggle" :aria-label="playing ? '停止语音' : '播放语音'">
+    <button :disabled="!!active" @click="toggle" :aria-label="playing ? '停止语音' : '播放语音'">
       <svg viewBox="0 0 96 24" width="96" height="24">
         <path
           v-for="(h, i) in [4, 8, 14, 8, 5, 11, 18, 9, 13, 20, 14, 6, 11, 8, 4, 10, 17, 9, 5]"
@@ -30,7 +32,7 @@ onUnmounted(() => {
       >6″
     </button>
     <button @click="text = !text">{{ text ? '收起' : '转文字' }}</button>
-    <button
+    <button :disabled="active"
       @click="
         loud = !loud;
         speaker(loud)

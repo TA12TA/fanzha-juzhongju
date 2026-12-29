@@ -18,13 +18,13 @@ export function stopLine() {
   progress.value = 0
   restoreMusic()
 }
-export function playLine(key: keyof typeof clips, done?: () => void) {
+export function playLine(key: keyof typeof clips | {file:string;caption:string}, done?: () => void) {
   if (line) {
     line.ontimeupdate = null
     line.onended = null
     silence(line)
   }
-  const clip = clips[key]
+  const clip = typeof key==='string'?clips[key]:key
   caption.value = clip.caption
   const audio = (line = new Audio(audioURL(clip.file)))
   progress.value = 0

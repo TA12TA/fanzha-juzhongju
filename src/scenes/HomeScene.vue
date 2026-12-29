@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import {iconFile} from '@/data/icons'
 import {booking,type BookingId} from '@/data/market'
 import Utilities from '@/components/Utilities.vue'
 import {services,type Offer} from '@/data/services'
-import {nextTick,ref, computed } from 'vue'
+import {animate} from '@/app/motion'
+import {nextTick,ref, computed, onMounted, watch } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { BRAND } from '@/data/levels/shared'
-import { resumeLabel } from '@/game/engine'
 import { hasOutcome, isPendingPayment, pendingAmount } from '@/app/navigation'
 import { useBeijingClock } from '@/app/clock'
 import type { PlainAppId } from '@/app/navigation'
@@ -19,34 +20,26 @@ import type { GameState } from '@/game/types'
  * 视觉模仿真实手机桌面（2026-10 重构）：
  * - 图标不套卡片，直接浮在壁纸上（58px 图标 + 下方小字标签）；
  * - 底部有磨砂玻璃程序坞（Dock），放剧情最常用的三个应用；
- * - 钱包与「继续当前事项」以磨砂 Widget 呈现，而不是平铺的方框。
+ * - 钱包与时钟以磨砂 Widget 呈现，而不是平铺的方框。
  *
  * 邀请提示不再做成桌面卡片：改为顶部通知 + 通知中心留存 +
- * 「微信」图标角标 + 「继续当前事项」入口，避免同一件事在桌面上重复占位。
+ * 「微信」图标角标，避免同一件事在桌面上重复占位。
  */
 const props = defineProps<{
   state: GameState
   /** 当前关卡（文案与余额口径都从它读取）。 */
   level: PlayableLevel
   /** 是否有一条待处理的邀请（用于图标角标与入口文案）。 */
+  startPosition?:{page:number;scroll:number}
   showInviteNotice: boolean
-  /** 是否有未读通知（用于图标角标）。 */
-  hasUnread?: boolean
-  /** 未读通知条数（用于角标数字）。 */
-  unreadCount?: number
   /**
    * 通知是否已经真正弹出过。
    * 角标必须等横幅先出现，避免「横幅还在延迟、角标先亮」的时序倒置。
    */
   noticeShown?: boolean
-  /**
-   * 玩家是否已经进入过当前事项（点击通知或从桌面进入过剧情），
-   * 并在之后回到了桌面。「继续当前事项」只在满足这一条件后出现。
-   */
-  resumeReady?: boolean
 }>()
 
-const tools=ref<{tool:string;handleBack:()=>boolean;openClock:()=>void}>()
+const tools=ref<{tool:string;handleBack:()=>boolean;openCalendar:()=>void;openClock:()=>void}>()
 const overview=ref(false)
 function handleBack(){
   if(overview.value){overview.value=false;return true}
@@ -57,11 +50,34 @@ function handleBack(){
 defineExpose({
   toolOpen: computed(() => !!tools.value?.tool),
   toggleOverview(){if(!handleBack())overview.value=true},
+  async openCalendar(){overview.value=false;page.value=1;await nextTick();tools.value?.openCalendar()},
   async openClock(){overview.value=false;page.value=1;await nextTick();tools.value?.openClock()},
   handleBack
 })
-const page=ref(0)
-let x=0
+const page=ref(props.startPosition?.page??0)
+const slider=ref<HTMLElement>()
+onMounted(()=>{if(slider.value)slider.value.scrollTop=props.startPosition?.scroll??0})
+let x=0,y=0,offset=0
+function swipe(e:TouchEvent){
+  const t=e.touches[0]
+  if(!slider.value||!t||Math.abs(t.clientY-y)>Math.abs(t.clientX-x))return
+  offset=t.clientX-x
+  if(page.value===0?offset>0:offset<0)offset*=.18
+  slider.value.style.translate=offset+'px'
+}
+function release(cancel=false){
+  const el=slider.value
+  if(!el)return
+  el.style.translate=''
+  if(!cancel&&Math.abs(offset)>55)page.value=offset<0?1:0
+  else animate(el,[{transform:'translateX('+offset+'px)'},{transform:'none'}],260)
+  offset=0
+}
+watch(page,async(n)=>{
+  await nextTick()
+  if(slider.value)slider.value.scrollTop=0
+  animate(slider.value??null,[{transform:'translateX('+(n?75:-75)+'%)',opacity:.55},{transform:'none',opacity:1}],390)
+})
 const emit = defineEmits<{
   (e:'launch',name:BookingId|'directory'):void
   (e:'update',patch:Partial<GameState['personal']>):void
@@ -71,10 +87,6 @@ const emit = defineEmits<{
   (e: 'open-manual'): void
   (e: 'open-app', app: PlainAppId): void
   (e: 'open-settings'): void
-  (e: 'resume'): void
-  (e: 'restart'): void
-  /** 返回关卡大厅：由外层清空全部关卡进度并回到大厅。 */
-  (e: 'return-hall'): void
 }>()
 
 /**
@@ -102,7 +114,6 @@ const gridApps = [
   { id: 'music', label: BRAND.music, hint: '打开网易云音乐' },
   { id: 'video', label: BRAND.video, hint: '打开抖音' },
   { id: 'photos', label: '相册', hint: '打开相册' },
-  { id: 'notifications', label: '通知', hint: '打开通知' },
   { id: 'settings', label: '设置', hint: '打开设置' },
   { id: 'manual', label: BRAND.manual, hint: '打开国家反诈中心' },
 ] as const
@@ -119,20 +130,11 @@ function onAppClick(id: (typeof allApps)[number]['id']): void {
   else emit('open-app', id as PlainAppId)
 }
 
-/** 桌面「继续当前事项」文案；仅导航，不自动选择剧情。 */
-const resumeText = computed(() => resumeLabel(props.level, props.state.node))
-
 /**
  * 桌面时钟组件用的北京时间（与状态栏同一套时区规则）。
  * 只读展示，不参与任何剧情与金额计算。
  */
 const { time: clockTime, date: clockDate } = useBeijingClock()
-
-const showResume = computed(
-  () => props.resumeReady === true && props.state.node !== props.level.startNode,
-)
-
-const pending = computed(() => pendingAmount(props.level, props.state.node))
 
 const outcome = computed(() => hasOutcome(props.level, props.state.node))
 
@@ -149,17 +151,9 @@ const chatBadge = computed(() => {
   return ''
 })
 
-/** 通知图标角标：有未读通知时显示条数（与微信同一套样式）。 */
-const noticeBadge = computed(() => {
-  if (props.hasUnread !== true || props.noticeShown !== true) return ''
-  const n = props.unreadCount ?? 0
-  return n > 9 ? '9+' : String(Math.max(1, n))
-})
-
 /** 应用角标取值（Dock 与网格区共用同一函数，保证样式与逻辑一致）。 */
 function badgeOf(id: string): string {
   if (id === 'chat') return chatBadge.value
-  if (id === 'notifications') return noticeBadge.value
   return ''
 }
 
@@ -169,7 +163,7 @@ function badgeAria(id: string, badge: string): string {
 </script>
 
 <template>
-  <section @touchstart="x=$event.touches[0]!.clientX" @touchend="Math.abs($event.changedTouches[0]!.clientX-x)>55 && (page=$event.changedTouches[0]!.clientX<x?1:0)" class="home"  aria-label="手机桌面">
+  <section @touchstart="x=$event.touches[0]!.clientX;y=$event.touches[0]!.clientY" @touchmove="swipe" @touchend="release()" @touchcancel="release(true)" class="home"  aria-label="手机桌面">
     <!-- 壁纸：与锁屏共用同一份（styles/wallpaper.css），白天/夜间两套自动切换 -->
     <div class="wall" aria-hidden="true">
       <div class="wall__sky"></div>
@@ -182,30 +176,24 @@ function badgeAria(id: string, badge: string): string {
         <span><AppIcon v-for="id in (index ? ['wallet','phone','shop','photos'] as const : ['chat','sms','music','settings'] as const)" :id="id" :key="id" :size="36"/></span>{{name}}
       </button>
     </section>
-    <div v-show="!overview" class="home__scroll">
+    <div v-show="!overview" ref="slider" class="home__scroll">
       <!-- Widget 控件区：左侧时钟、右侧钱包（真实手机的两列组件排布） -->
       <div class="widgets" :inert="!!tools?.tool || undefined">
-        <div class="widget widget--clock">
+        <button class="widget widget--clock" aria-label="打开时钟" @click="page=1; nextTick(()=>tools?.openClock())">
           <p class="clock__time">{{ clockTime }}</p>
           <p class="clock__date">{{ clockDate }}</p>
-        </div>
+        </button>
 
-        <div class="widget widget--wallet">
+        <button class="widget widget--wallet" aria-label="查看支付宝余额" @click="emit('open-wallet')">
           <p class="walletcard__label">{{ BRAND.wallet }}</p>
           <p class="walletcard__amount">{{ state.balance }} <span>元</span></p>
+          <p v-if="pendingAmount(level,state.node)" class="walletcard__note">还有一笔 {{pendingAmount(level,state.node)}} 元待确认</p>
           <p class="walletcard__note">
             {{ level.copy.balanceLabel }} {{ level.initialBalance }} 元<span v-if="state.paidTotal > 0"> · {{ level.copy.spentLabel }} {{ state.paidTotal }} 元</span>
           </p>
-        </div>
+        </button>
       </div>
 
-      <button :inert="!!tools?.tool || undefined" v-if="showResume" type="button" class="widget resume" @click="emit('resume')">
-        <span class="resume__label">继续当前事项</span>
-        <span class="resume__text">{{ resumeText }}</span>
-        <span v-if="pending" class="resume__amount">还有一笔 {{ pending }} 元待确认</span>
-      </button>
-
-      <!-- 应用网格（相册 / 通知 / 设置） -->
       <ul v-if="!page" class="apps">
         <li v-for="app in gridApps" :key="app.id">
           <button
@@ -225,49 +213,18 @@ function badgeAria(id: string, badge: string): string {
             </span>
           </button>
         </li>
-        <li><button class="folder-btn" @click="emit('launch','directory')"><span><i v-for="color in ['#00abff','#fa709c','#ffc027','#ff482d']" :key="color" :style="{background:color}"></i></span>校园生活</button></li>
+        <li><button class="folder-btn" @click="emit('launch','directory')"><span><img v-for="n in ['QQ','哔哩哔哩','天气','文件']" :key="n" :src="iconFile(n)" alt="" style="width:100%;aspect-ratio:1"></span>校园生活</button></li>
       </ul>
 
       <ul v-else class="apps">
         <li :inert="(!!tools?.tool) || undefined" v-for="item in services" :key="item.title"><button class="app" @click="item.title in booking?emit('launch',item.title as BookingId):emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
-          <svg class="service" viewBox="-5 -5 34 34" :style="{background:item.color}"><g v-if="item.title==='美团'" fill="#181818">
-            <g fill="none" stroke="currentColor" style="color:#151515" stroke-width="1.85" stroke-linejoin="round">
-              <path d="M1 6h10M2 9h8M.5 12h11M1 15h10M3 3l1.6 3M9 3 7.5 6M6 6v6M6 13q0 5-5 7M6 15q2 4 5 5"/>
-              <path d="M13 4h10v16H13zM14 9h8M20 6v10q0 1-2 1M20 9l-6 6"/>
-            </g>
-          </g>
-          <g v-else-if="item.title==='铁路12306'">
-            <circle cx="12" cy="12" r="13.6" fill="white"/>
-            <path d="M4 16A10 10 0 1 1 20 16L18 13.4A7 7 0 1 0 6 13.4Z" fill="#ce1324"/>
-            <path d="M7 8H17V11H13.8V15.5L20 19V21H4V19L10.2 15.5V11H7Z" fill="#ce1324"/>
-          </g>
-          <g v-else-if="item.title==='滴滴出行'" fill="white">
-            <path d="M.6 5Q.6 3 2.6 3H22L18 7H5v5a7 7 0 0 0 14 0V9l4.4-4v7a11.4 11.4 0 0 1-22.8 0Z"/>
-          </g>
-          <path v-else :d="item.path" fill="none" :stroke="item.title==='美团'?'#27221a':'white'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <img class="service" :src="iconFile(item.title)" alt="">
           <span class="app__label">{{item.title}}</span></button></li>
         <Utilities ref="tools" :state="state" @update="emit('update',$event)" @buy="emit('buy',$event)" @album="emit('open-app','photos')" />
       </ul>
 
-      <button :inert="(!!tools?.tool) || undefined" class="switch"   @click="page=1-page">{{page?'○ ●　返回主页':'● ○　生活服务'}}</button>
-      <!-- 重新开始 / 返回大厅：低存在感的幽灵按钮（挪到底部，不抢戏） -->
-      <div :inert="(!!tools?.tool) || undefined" class="home__foot">
-        <div class="home__actions">
-          <button type="button" class="home__restart" @click="emit('restart')">
-            重新开始本局
-          </button>
-          <button
-            type="button"
-            class="home__restart home__restart--hall"
-            @click="emit('return-hall')"
-          >
-            返回关卡大厅
-          </button>
-        </div>
-        <p class="home__footnote">返回关卡大厅会重置所有关卡进度</p>
-      </div>
+      <button :inert="(!!tools?.tool) || undefined" class="switch" :aria-label="page?'返回主页':'生活服务'"   @click="page=1-page"><span aria-hidden="true">{{page?'○ ●':'● ○'}}</span></button>
     </div>
-
     <!-- 程序坞：磨砂玻璃，固定在滚动区之外（模仿真实手机 Dock） -->
     <nav v-show="!overview" :inert="(!!tools?.tool) || undefined" class="dock" aria-label="常用应用">
       <ul class="dock__list">

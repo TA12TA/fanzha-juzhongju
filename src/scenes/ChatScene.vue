@@ -7,6 +7,7 @@ import ChatAvatar from '@/components/ChatAvatar.vue'
 import CodeGate from '@/components/CodeGate.vue'
 import MessageBubble from '@/components/MessageBubble.vue'
 import { playSound } from '@/app/sound'
+import { CHAT_BEAT_MS } from '@/app/arrivalTiming'
 import { markRevealed, revealedCountFor } from '@/app/chatReveal'
 import { classGroupNews } from '@/app/classNews'
 import { avatarFor } from '@/data/levels/shared'
@@ -26,6 +27,7 @@ import type { GameState, OptionId } from '@/game/types'
  * 剧情推进只通过 emit('choose', optionId)；金额一分也不在这里改。
  */
 const props = defineProps<{
+  deferred?: string
   state: GameState
   level: PlayableLevel
   /** 当前会话；null 表示在会话列表。 */
@@ -46,6 +48,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e:'message',session:string,text:string,after:number):void
   (e:'orders'|'gift'):void
+  (e:'library', data:Record<string,string[]>):void
   (e:'buy',offer:import('@/data/services').Offer):void
   (e: 'choose', optionId: OptionId): void
   (e: 'open-session', id: string): void
@@ -104,6 +107,7 @@ const messages = computed<ChatMessage[]>(() =>
  */
 const sessions = computed(() =>
   spec.value.sessions
+    .filter(s=>s.id!==props.deferred)
     .filter((s) => !(spec.value.hiddenAt?.[s.id] ?? []).includes(props.state.node))
     .map((s) => ({
       ...s,
@@ -183,7 +187,7 @@ function animate(): void {
           // 看到哪记到哪：中途离开再回来，只补没看到的那几条
           markRevealed(revealKey.value, visibleCount.value)
         },
-        260 * step,
+        CHAT_BEAT_MS * step,
       ),
     )
   }
@@ -212,7 +216,25 @@ function attach(text:string){
  if(props.session)emit('message',props.session,text,visibleCount.value)
  attachments.value=false
 }
-defineExpose({handleBack(){if(!attachments.value)return false;attachments.value=false;return true}})
+const section=ref('微信')
+const groupOnly=ref(false)
+const moments=ref(false)
+const likes=computed(()=>props.state.personal.library.momentLikes??[])
+function like(id:string){
+ const momentLikes=likes.value.includes(id)?likes.value.filter(k=>k!==id):[...likes.value,id]
+ emit('library',{...props.state.personal.library,momentLikes})
+}
+function switchSection(name:string){
+  moments.value=false
+  section.value=name
+  keyword.value=''
+  groupOnly.value=false
+}
+defineExpose({handleBack(){
+ if(!active.value && moments.value){moments.value=false;return true}
+ if(!active.value && groupOnly.value){groupOnly.value=false;return true}
+ if(!active.value && section.value!=='微信'){switchSection('微信');return true}
+ if(!attachments.value)return false;attachments.value=false;return true}})
 const draft=ref('')
 const body=ref<HTMLElement>()
 function sendText(){
@@ -274,6 +296,8 @@ const options = computed<{ id: OptionId; label: string; kind: 'primary' | 'secon
   return (props.level.nodeOptions[props.state.node] ?? [])
     .filter((id) => !hidden.includes(id))
     .filter((id) => id !== viaGate)
+    // Declining belongs on the incoming-call screen, never among replies after answering.
+    .filter((id) => id !== props.level.meta.incoming?.decline)
     .map((id) => ({
       id,
       label: props.level.options[id]?.label ?? id,
@@ -377,21 +401,29 @@ const detail = computed(() => {
   if (owner && owner !== props.session) return null
   return sheet
 })
-const matched=computed(()=>sessions.value.filter(x=>(x.name+x.preview).includes(keyword.value.trim())))
+const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='group':section.value!=='通讯录'||x.kind!=='group')&&(x.name+x.preview).includes(keyword.value.trim())))
 </script>
 
 <template>
   <section class="chat" aria-label="微信消息应用">
     <!-- ================= 会话列表 ================= -->
     <template v-if="!active">
-      <AppHeader title="微信" show-back back-label="退出微信" @back="emit('back')" />
-      <div class="cash">
-        <button @click="emit('orders')">微信钱包 ¥{{state.balance}}</button>
-        <button v-if="!state.ledger.some(x=>x.id==='gift')" @click="emit('gift')">领家庭红包</button>
-        <button @click="emit('buy',{provider:'微信',title:'转账给妈妈',amount:20})">转账给妈妈</button>
-        <button @click="emit('buy',{provider:'微信',title:'家庭红包',amount:8})">发红包</button>
-      </div>
-      <input v-model="keyword" class="local-search" placeholder="搜索聊天" type="search"/><p v-if="!matched.length">没有相关聊天</p>
+      <AppHeader :title="moments?'朋友圈':groupOnly?'群聊':section" :show-back="groupOnly||moments" @back="groupOnly=false;moments=false"/>
+      <section v-if="moments" class="wx-moments">
+        <article v-for="post in PHOTOS.slice(0,3)" :key="post.id">
+          <b>妈妈</b><p>{{post.title}}</p><img :src="post.src" :alt="post.title"/>
+          <footer>{{post.date}}<button :aria-pressed="likes.includes(post.id)" @click="like(post.id)">{{likes.includes(post.id)?'已赞':'赞'}}</button></footer>
+        </article>
+      </section>
+      <section v-else-if="section==='我'" class="cash">
+        <button @click="emit('orders')">微信钱包 ¥{{state.balance}}　›</button>
+      </section>
+      <section v-else-if="section==='发现' && !groupOnly" class="cash">
+        <button @click="moments=true">朋友圈　›</button>
+      </section>
+      <template v-else>
+      <input v-model="keyword" class="local-search"  :placeholder="section==='通讯录'?'搜索联系人':'搜索聊天'" type="search"/><p v-if="!matched.length">没有相关聊天</p>
+      <button v-if="section==='通讯录'&&!groupOnly" class="recipient" @click="groupOnly=true;keyword=''">群聊　›</button>
       <ul class="sessions">
         <li v-for="s in matched" :key="s.id">
           <button
@@ -411,15 +443,21 @@ const matched=computed(()=>sessions.value.filter(x=>(x.name+x.preview).includes(
                 {{ s.name }}
                 <span v-if="s.kind === 'group'" class="session__count">（{{ s.memberCount }}）</span>
               </span>
-              <span class="session__preview">{{ s.preview }}</span>
+              <span v-if="section!=='通讯录'" class="session__preview">{{ s.preview }}</span>
             </span>
-            <span class="session__side">
+            <span v-if="section!=='通讯录'" class="session__side">
               <span class="session__time">{{ s.lastTime }}</span>
               <span v-if="s.unread" class="session__badge" aria-label="有未读消息">1</span>
             </span>
           </button>
         </li>
       </ul>
+      </template>
+      <nav v-if="!moments&&!groupOnly" class="wx-tabs" aria-label="微信导航">
+        <button v-for="(name,i) in ['微信','通讯录','发现','我']" :key="name" :aria-current="section===name?'page':undefined" @click="switchSection(name)">
+          <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path :d="['M4 18Q1 15 2 10C4 0 21 1 22 11Q22 20 9 19L4 22Z M7 10h2m5 0h2','M5 3h15v18H5z M2 7h4M2 12h4M2 17h4 M10 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M9 17q3-6 7 0','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M16 8l-3 6-6 3 3-6z','M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21v-2a8 5 0 0 1 16 0v2z'][i]"/></svg>{{name}}
+        </button>
+      </nav>
     </template>
 
     <!-- ================= 会话详情 ================= -->
@@ -498,6 +536,10 @@ const matched=computed(()=>sessions.value.filter(x=>(x.name+x.preview).includes(
           </li>
         </ol>
         <VoiceNote v-if="session==='mom'"/>
+        <template v-if="session==='mom'">
+          <p v-if="state.ledger.some(x=>x.id==='gift')">你已领取妈妈的红包 ¥8.00</p>
+          <button v-else class="family-gift" @click="emit('gift')">妈妈的红包 · 点击领取</button>
+        </template>
 
         <!--
           「显示全部」是跳过消息动画的入口（动效不能成为必要交互）。
@@ -506,12 +548,13 @@ const matched=computed(()=>sessions.value.filter(x=>(x.name+x.preview).includes(
           「后面还有」的位置，读到哪点到哪。
         -->
         <div v-if="!allShown" class="chat__skiprow">
-          <button type="button" class="chat__skip" @click="showAll">显示全部</button>
+          <button type="button" class="chat__skip" @click="showAll">↓ {{messages.length-visibleCount}} 条新消息</button>
         </div>
 
         <!-- 逐条呈现时的无障碍播报：视觉上不再显示「消息正在出现…」这类元叙述 -->
-        <p v-if="!allShown" class="sr-only" aria-live="polite">消息正在出现</p>
+        <p v-if="!allShown" class="typing-state" aria-live="polite">对方正在输入…</p>
       </div>
+
 
       <form v-if="!codeGate" class="composer" @submit.prevent="sendText">
         <button type="button" aria-label="附件" :aria-expanded="attachments" @click="attachments=!attachments">＋</button>
@@ -519,6 +562,10 @@ const matched=computed(()=>sessions.value.filter(x=>(x.name+x.preview).includes(
         <button :disabled="!draft.trim()" @mousedown.prevent>发送</button>
       </form>
       <div v-if="attachments" class="attachments">
+        <template v-if="session==='mom'">
+          <button @click="emit('buy',{provider:'微信',title:'转账给妈妈',amount:20})">转账</button>
+          <button @click="emit('buy',{provider:'微信',title:'家庭红包',amount:8})">红包</button>
+        </template>
         <button v-for="pic in PHOTOS" :key="pic.id" @click="attach('[照片] '+pic.title)"><img :src="pic.src" :alt="pic.title"/></button>
         <button v-for="(n,i) in state.personal.notes" :key="i" @click="attach(n)"><svg class="note-icon" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#ffc33b"/><path stroke="white" stroke-width="3" d="M8 11H32M8 20H32M8 29H23"/></svg>笔记 {{i+1}}</button>
       </div>
@@ -554,7 +601,7 @@ const matched=computed(()=>sessions.value.filter(x=>(x.name+x.preview).includes(
         role="group"
         aria-labelledby="chat-choice-label"
       >
-        <p id="chat-choice-label" class="chat__actions-label">你想怎么回？</p>
+        <p id="chat-choice-label" class="sr-only">快捷回复</p>
         <button
           v-for="option in options"
           :key="option.id"

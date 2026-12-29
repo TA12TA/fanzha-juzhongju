@@ -239,7 +239,7 @@ describe('X. 关卡数据守卫（所有可玩关卡）', () => {
     expect(wrong.ok).toBe(false)
     expect(wrong.state.balance, '非法选项不得改变金额').toBe(l2.balance)
 
-    // 第二关的「按他说的做」同样不该能在第一关生效
+    // 第二关的「查看退款申请」同样不该能在第一关生效
     const l1 = play(['start'], 'level-01')
     const wrong2 = choose(l1, 'l2-cooperate')
     expect(wrong2.ok).toBe(false)

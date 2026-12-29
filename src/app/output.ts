@@ -1,5 +1,5 @@
 import { keepAwake } from './native'
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useSettings } from './settings'
 import { device } from './device'
 type Bus = 'line' | 'effect' | 'music' | 'video'
@@ -8,6 +8,8 @@ const { settings } = useSettings()
 const gain: Record<Bus, number> = { line: 0.55, effect: 1, music: 1, video: 1 }
 let held: HTMLMediaElement | undefined
 let videoOpen = false
+// In a service menu the far end can be silent while the call is still connected.
+export const inCall = ref(false)
 function sync() {
   for (const [bus, el] of playing) {
     el.muted = !settings.value.sound || device.quiet || !gain[bus]
@@ -47,7 +49,7 @@ function holdMusic() {
   }
 }
 export function restoreMusic() {
-  if (!held || videoOpen || playing.has('line')) return
+  if (!held || videoOpen || inCall.value || playing.has('line')) return
   const music = held
   held = undefined
   if (music.isConnected) void output('music', music)?.catch(() => {})
@@ -62,7 +64,7 @@ export function videoSession(open: boolean) {
   }
 }
 export function output(bus: Bus, el: HTMLMediaElement) {
-  if (playing.has('line') && bus !== 'line')
+  if ((inCall.value || playing.has('line')) && bus !== 'line')
     return Promise.reject(new DOMException('通话中', 'AbortError'))
   if (bus === 'music') held = undefined
   if (bus === 'video' || bus === 'line') holdMusic()

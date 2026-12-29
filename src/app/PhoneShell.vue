@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import {onUnmounted} from 'vue'
+import {callsKey,useCalls,duration,type HistoryEvent} from './calls'
+import {onUnmounted,provide} from 'vue'
+import {inCall} from './output'
+import {resumeLabel} from '@/game/engine'
+import {useArrival} from './arrival'
+import {useMotion,exitFrame} from './motion'
 import {ring} from './native'
 import {hardware} from './device'
 import { formatBeijingTime } from '@/app/clock'
@@ -125,9 +130,13 @@ const game = useGame(props.level.meta.id)
 const { state } = game
 const { settings } = useSettings()
 const notices = useNotifications('fj:notifications:'+props.level.meta.id)
-function recordCall(number:string){
- game.personal({calls:[{number,time:Date.now()},...state.value.personal.calls].slice(0,30)})
+function recordCall(event:HistoryEvent){
+ const calls=state.value.personal.calls.filter(c=>c.time!==event.time||c.number!==event.number)
+ game.personal({calls:[event,...calls].slice(0,30)})
 }
+const lineSession=useCalls(recordCall)
+provide(callsKey,lineSession)
+const {call:outgoing,label:callLabel,finish:hangup}=lineSession
 let alarmTimer: ReturnType<typeof setTimeout>|undefined
 watch(()=>state.value.personal.alarm,time=>{
  clearTimeout(alarmTimer)
@@ -210,25 +219,66 @@ function initialView(): ViewId {
 
 const view = ref<ViewId>(initialView())
 const incoming=props.level.meta.incoming
-const ringing=computed(()=>!device.airplane && !hardware.offline && state.value.node===incoming?.node && view.value==='home')
-watch(ringing,ring,{immediate:true})
-onUnmounted(()=>ring(false))
+const {waiting,start:startArrival,reset:resetArrival}=useArrival(props.level.meta.id,view.value==='intro',()=>{
+  const text=props.level.meta.startNotice
+  if(text && (!incoming || view.value!=='home'))pushMessage(incoming?'电话':BRAND.chat,text)
+})
 const segment=computed(()=>incoming?.segments?.[state.value.node])
-const spoken=computed(()=>state.value.node===incoming?.node?incoming?.clip:segment.value?.clip)
-watch([ringing,view,()=>state.value.node],([on,screen],old)=>{
- if(!incoming)return
- if(on){speaker(true);playLine('ring');return}
- if(!device.airplane&&screen==='chat'&&spoken.value&&(old[0]||old[2]!==state.value.node)){
+const spoken=computed(()=>waiting.value?undefined:state.value.node===incoming?.node?incoming?.clip:segment.value?.clip)
+const storyStarted=ref(0),storySeconds=ref(0),missed=ref(state.value.personal.calls.some(c=>c.direction==='missed' && c.number===incoming?.name)),screenLocked=ref(false)
+watch([outgoing,storyStarted],()=>{inCall.value=!!(outgoing.value||storyStarted.value)},{flush:'sync'})
+onBeforeUnmount(()=>{inCall.value=false})
+const ringing=computed(()=>!storyStarted.value&&!missed.value&&!outgoing.value&&!waiting.value&&!device.airplane&&!hardware.offline&&state.value.node===incoming?.node&&view.value==='home')
+let missedTimer=0,storyTimer=0
+function endStory(){
+  if(!storyStarted.value)return
+  window.clearInterval(storyTimer)
+  recordCall({number:incoming!.name,time:storyStarted.value,direction:'in',seconds:storySeconds.value})
+  storyStarted.value=0
+  stopLine()
+}
+function hangStory(){
+  endStory()
+  if(incoming && spoken.value)submit(segment.value?.hangup??incoming.decline)
+}
+function markMissed(){
+  if(!incoming)return
+  missed.value=true
+  recordCall({number:incoming.name,time:Date.now(),direction:'missed'})
+  pushMessage('电话','未接来电 · '+incoming.name)
+}
+function acceptStory(){
+  if(!incoming||!spoken.value||storyStarted.value||outgoing.value)return
+  storyStarted.value=Date.now()
+  storySeconds.value=0
+  storyTimer=window.setInterval(()=>{storySeconds.value=Math.floor((Date.now()-storyStarted.value)/1000)},500)
+  recordCall({number:incoming.name,time:storyStarted.value,direction:'in'})
   speaker(true)
   playLine(spoken.value)
- }else if(screen!=='phone')stopLine()
+}
+watch(ringing,on=>{
+  ring(on)
+  window.clearTimeout(missedTimer)
+  if(on){
+    speaker(true)
+    playLine('ring')
+    missedTimer=window.setTimeout(()=>{if(ringing.value)markMissed()},35000)
+  }else if(caption.value==='来电')stopLine()
 },{immediate:true})
+watch([view,()=>state.value.node,()=>device.airplane,()=>hardware.offline],([screen,node,air,off],old)=>{
+  if(!incoming)return
+  if(!spoken.value || air || off){endStory();return}
+  if(storyStarted.value && old[1]!==node){speaker(true);playLine(spoken.value!)}
+  else if(screen==='chat' && !waiting.value && (old[0]!==screen||old[1]!==node))acceptStory()
+})
+watch([outgoing,storyStarted],()=>{if(!outgoing.value&&!storyStarted.value)screenLocked.value=false})
+onUnmounted(()=>{ring(false);window.clearTimeout(missedTimer);window.clearInterval(storyTimer)})
 const musicEl = ref<HTMLAudioElement | null>(null)
 const showMiniPlayer = computed(
   () => musicState.playing && view.value !== 'music' && view.value !== 'intro',
 )
 /** 当前场景暴露的二级返回处理（会话/详情/通话/查看器/评论面板）。 */
-const sceneRef = ref<{ toolOpen?:boolean; directoryApp?:string; toggleOverview?:()=>void; openClock?:()=>void; handleBack?: () => boolean } | null>(null)
+const sceneRef = ref<{ toolOpen?:boolean; directoryApp?:string; toggleOverview?:()=>void; openClock?:()=>void; openCalendar?:()=>void; handleBack?: () => boolean } | null>(null)
 /** 短信已读状态放在手机壳里，退出短信应用再回来仍然保留。 */
 const smsDirect=ref(false)
 watch(view,next=>{if(next!=='sms')smsDirect.value=false})
@@ -577,7 +627,7 @@ watch(view, (next) => {
     resumeReady.value = true
   }
   // 延迟弹窗节点：点开来电通知/进入对应会话后，才真正弹出反诈提醒。
-  if (next === 'chat') {
+  if (next === 'chat' && !waiting.value) {
     const node = state.value.node
     if (!seenDeferredPopup(node)) {
       shownDeferredPopups.add(node)
@@ -622,8 +672,14 @@ const showBanner = computed(() => {
 })
 
 const shade=ref(false)
+const launchPosition=useMotion(frame,view,shade,goBack)
+watch([recentsOpen,confirmRestart,confirmClearAll,bill,antifraudDialog],()=>{
+ const layer=frame.value?.querySelector<HTMLElement>('.recents[role=dialog],.overlay__panel,.af__panel')
+ if(layer && !recentsOpen.value&&!confirmRestart.value&&!confirmClearAll.value&&bill.value===undefined&&!antifraudDialog.value)
+   exitFrame(layer,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.94) translateY(22px)'}],200)
+})
 const offline = computed(()=>networkError(view.value,sceneRef.value?.directoryApp))
-watch(offline,reason=>{ if(reason) stopLine() })
+watch(offline,reason=>{ if(reason && !outgoing.value) stopLine() })
 const now=useDeviceClock()
 let touchY=100
 function pull(e:TouchEvent){
@@ -647,7 +703,7 @@ const groups=computed(()=>{
 watch(()=>device.volume,v=>setVolume(v/100),{immediate:true})
 
 /** 桌面「有人在等你回消息」的提示：由关卡声明哪个节点有未读。 */
-const showInviteNotice = computed(() => hasUnreadMessage(props.level, state.value.node))
+const showInviteNotice = computed(() => !waiting.value && hasUnreadMessage(props.level, state.value.node))
 
 /**
  * 消息应用当前会话；null 表示在会话列表。
@@ -675,6 +731,11 @@ function markSmsRead(id: string): void {
 
 /** 打开消息应用里的某个会话（只切 UI，不影响剧情）。 */
 function openSession(id: string): void {
+  if(!waiting.value && id===chatViewForNode(props.level,state.value.node) && !seenDeferredPopup(state.value.node)){
+    shownDeferredPopups.add(state.value.node)
+    pushAntifraud(state.value.node,true)
+    if(incoming && spoken.value)acceptStory()
+  }
   playSound('tap')
   chatView.value = id
 }
@@ -713,8 +774,7 @@ function submit(optionId: OptionId): void {
     if (optionId === startOptionOf(props.level)) {
       view.value = 'home'
       // 开场只推诈骗消息；反诈提醒等玩家点开这条消息后再触发。
-      const notice = props.level.meta.startNotice
-      if (notice) pushMessage(BRAND.chat, notice)
+      startArrival()
     } else {
       syncViewToNode()
       pushAntifraud(state.value.node)
@@ -835,7 +895,11 @@ function requestRestart(): void {
 }
 
 function doRestart(): void {
+  hangup(false)
   playSound('cancel')
+  endStory()
+  missed.value=false
+  resetArrival()
   game.restart()
   bill.value=undefined
   resumeReady.value = false
@@ -930,8 +994,6 @@ function openNoticeTarget(item:PhoneNotification){
  * 否则会出现「横幅还在延迟、角标已经亮了」的倒置观感。
  * 展开只查看，点按或手动标为已读才消除角标。
  */
-const unreadCount = computed(() => notices.hasShownAny.value ? notices.history.value.filter(n=>!n.read).length : 0)
-const hasUnreadNotices = computed(() => unreadCount.value > 0)
 function markNoticesRead(){for(const item of cards.value)item.read=true}
 
 /** 打开设置。 */
@@ -944,11 +1006,16 @@ function openSettings(): void {
 function openChat(): void {
   playSound('tap')
   for(const n of notices.history.value)if(n.title===BRAND.chat)n.read=true
-  chatView.value = chatViewForNode(props.level, state.value.node)
+  chatView.value = waiting.value?'list':chatViewForNode(props.level, state.value.node)
+  if(view.value==='chat' && !waiting.value)openSession(chatView.value)
   view.value = 'chat'
 }
 
 /** 打开相册：每次都从网格开始（真机相册不会记住上次翻到哪张）。 */
+function unlockCalendar(){
+  submit(startOptionOf(props.level)??'')
+  void nextTick(()=>sceneRef.value?.openCalendar?.())
+}
 function openPhotos(): void {
   playSound('tap')
   photosKey.value += 1
@@ -1033,7 +1100,16 @@ onBeforeUnmount(() => {
 <template>
   <div ref="frame" class="phone__frame" :class="{'screen-large':device.largeText,'screen-ocean':device.ocean,'screen-torch':device.torch}" @touchstart.capture="touchY=$event.touches[0]!.clientY" @touchend.capture="bill===undefined && pull($event)" :style="{filter:'brightness('+device.brightness+'%)'}"  role="application" aria-label="手机界面">
     <audio ref="musicEl" class="phone__audio" preload="metadata" aria-hidden="true"></audio>
-    <PhoneStatusBar :inert="(bill!==undefined || shade || recentsOpen) || undefined"
+    <div v-if="(outgoing && view!=='phone') || (storyStarted && view!=='chat')" class="call-pill" role="group" aria-label="正在通话">
+      <button @click="outgoing ? view='phone' : openChat()" aria-label="返回通话">{{outgoing?.name??incoming?.name}} · {{outgoing?callLabel:duration(storySeconds)}}</button>
+      <button @click="outgoing?hangup():hangStory()" aria-label="挂断通话">挂断</button>
+    </div>
+    <section v-if="screenLocked" class="pocket" aria-label="通话锁屏">
+      <h2>{{outgoing?.name??incoming?.name}}</h2><p>通话中 · {{outgoing?callLabel:duration(storySeconds)}}</p>
+      <button @click="screenLocked=false">解锁</button>
+      <button @click="outgoing?hangup():hangStory()">挂断</button>
+    </section>
+    <PhoneStatusBar :busy="!!outgoing||!!storyStarted" :inert="(bill!==undefined || shade || recentsOpen) || undefined"
       v-if="!isIntro"
       clickable
       :tone="chromeTone"
@@ -1042,10 +1118,13 @@ onBeforeUnmount(() => {
     />
 
     <!-- 顶部通知横幅：预警与消息两类视觉区分 -->
-    <button v-if="incoming&&view==='chat'&&caption&&spoken" class="story-audio" @click="stopLine();submit(segment?.hangup??incoming.decline)">挂断　{{caption}}</button>
+    <section v-if="incoming&&view==='chat'&&storyStarted&&spoken" class="story-line" aria-label="通话中">
+      <div><time>{{duration(storySeconds)}}</time>　{{caption}}</div>
+      <button class="story-audio" @click="hangStory">挂断</button>
+    </section>
     <aside v-if="ringing&&incoming" class="incoming">
       <p>未知号码 · 来电</p><h2>{{incoming.name}}</h2>
-      <div><button @click="submit(incoming.decline)">拒接</button><button @click="openChat">接听</button></div>
+      <div><button @click="markMissed();submit(incoming.decline)">拒接</button><button @click="openChat">接听</button></div>
     </aside>
     <NotificationBanner
       v-if="showBanner && currentNotice && !ringing"
@@ -1077,11 +1156,17 @@ onBeforeUnmount(() => {
         <button class="center__back" aria-label="返回上一层" @click="shade=false">←</button>
         <b>通知</b>
         <button v-if="!isIntro" class="read" :disabled="!cards.some(n=>!n.read)" @click="markNoticesRead">全部已读</button>
+        <button v-if="!isIntro" class="read open-settings" aria-label="打开设置" @click="shade=false;openSettings()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M10 2h4l1 3 3 1 3 0 2 4-3 2 1 3-1 4-4 0-2 3h-4l-2-3H4l-1-4 1-3-3-2 2-4h3l3-1z"/></svg>
+        </button>
       </header>
       <div class="center__body" ref="shadeBody" @scroll.passive="onScroll" style="overflow-anchor:none">
         <Controls :locked="isIntro"/>
-        <button v-if="isIntro" class="center__item" @click="shade=false;submit(startOptionOf(level)??'');openChat()">新消息 · 解锁查看</button>
-        <p v-else-if="!groups.length" class="center__empty">暂时没有通知。</p>
+        <button v-if="!isIntro && resumeReady && !waiting && view==='home'" class="resume center__item" @click="shade=false;resume()">
+          {{resumeLabel(level,state.node)}}
+        </button>
+        <button v-if="isIntro" class="center__item" @click="shade=false;submit(startOptionOf(level)??'')">解锁进入桌面</button>
+        <p v-else-if="!groups.length && !(resumeReady && !waiting && view==='home')" class="center__empty">暂时没有通知。</p>
         <template v-else>
           <div v-for="[name,items] in groups" :key="name">
             <h2 class="center__group">{{name}}</h2>
@@ -1113,7 +1198,7 @@ onBeforeUnmount(() => {
         <button @click="goBack">返回</button>
       </section>
       <div :inert="!!offline || undefined" :key="view" class="viewport__page" :class="`viewport__page--${transitionKind}`">
-        <IntroScene @direct="submit(startOptionOf(level) ?? '');openChat()"
+        <IntroScene @direct="unlockCalendar()"
           v-if="view === 'intro'"
           :level="level"
           @start="submit(startOptionOf(level) ?? '')"
@@ -1121,26 +1206,20 @@ onBeforeUnmount(() => {
 
         <DirectoryScene @library="game.personal({library:$event})" :from-video="!!videoId" v-else-if="view==='directory'" ref="sceneRef" :state="state" @message="game.message" @video="videoId=$event;view='video'" @back="goBack"/>
         <BookingScene v-else-if="view==='booking'" :key="provider+(orderId??'')" ref="sceneRef" :app="provider" :order="orderId" :state="state" @buy="bill=$event" @service="commit" @back="goBack"/>
-        <HomeScene @launch="launch" ref="sceneRef" @update="game.personal" @buy="bill=$event"
+        <HomeScene :start-position="launchPosition" @launch="launch" ref="sceneRef" @update="game.personal" @buy="bill=$event"
           v-else-if="view === 'home'"
           :state="state"
           :level="level"
           :show-invite-notice="showInviteNotice"
-          :has-unread="hasUnreadNotices"
-          :unread-count="unreadCount"
           :notice-shown="notices.hasShownAny.value"
-          :resume-ready="resumeReady"
           @open-chat="openChat"
           @open-wallet="openWallet"
           @open-manual="openManual"
           @open-app="openPlain"
           @open-settings="openSettings"
-          @resume="resume"
-          @restart="requestRestart"
-          @return-hall="requestClearAll"
         />
 
-        <ChatScene ref="sceneRef" @message="game.message" @orders="bill=null" @gift="commit({type:'gift'})" @buy="bill=$event"
+        <ChatScene @library="game.personal({library:$event})" :deferred="waiting ? chatViewForNode(level,state.node) : undefined" ref="sceneRef" @message="game.message" @orders="bill=null" @gift="commit({type:'gift'})" @buy="bill=$event"
           v-else-if="view === 'chat'"
           :state="state"
           :level="level"
@@ -1203,7 +1282,7 @@ onBeforeUnmount(() => {
           @request-clear-all="requestClearAll"
         />
 
-        <PhoneScene :calls="state.personal.calls" @dial="recordCall" v-else-if="view === 'phone'" ref="sceneRef" @back="goBack" />
+        <PhoneScene :blocked="!!storyStarted" @lock="screenLocked=true" :calls="state.personal.calls" v-else-if="view === 'phone'" ref="sceneRef" @back="goBack" />
         <SmsScene :direct="smsDirect" :messages="state.messages??[]" @message="game.message" :ledger="state.ledger"
           v-else-if="view === 'sms'"
           ref="sceneRef"
@@ -1292,7 +1371,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.story-audio{position:absolute;z-index:32;top:36px;left:5%;width:90%;padding:12px;border:0;border-radius:16px;background:#123f35;color:white;font-size:13px;line-height:1.35;text-align:left;max-height:26%;overflow:auto}
+.story-line{display:flex;align-items:center;flex:none;padding:8px 12px;gap:12px;background:#113f36;color:#fff;font-size:14px;line-height:1.45}
+.story-line div{max-height:6em;overflow:auto;flex:1}
+.story-line time{font-variant-numeric:tabular-nums}
+.story-audio{background:#bf2436;color:white;font-weight:600;border:0;min-height:44px;min-width:68px;border-radius:24px}
 .incoming{position:absolute;inset:0;z-index:44;background:linear-gradient(160deg,#435969,#162735 70%);color:white;text-align:center;padding:22% 9% 14%;display:flex;flex-direction:column;gap:16px}
 .incoming div{margin-top:auto;display:flex;justify-content:space-between}
 .incoming button{background:#e74953;color:white;border:none;border-radius:50%;width:72px;height:72px;font-size:17px}

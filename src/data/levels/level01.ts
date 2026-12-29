@@ -357,7 +357,7 @@ export const level01 = defineLevel<L1Node, L1Option>({
     },
     'continue-task': {
       id: 'continue-task',
-      label: '继续查看任务',
+      label: '查看任务详情',
       from: 'rebate',
       to: 'freeze',
     },

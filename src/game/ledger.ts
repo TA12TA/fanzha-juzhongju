@@ -153,8 +153,12 @@ export function transact(state: GameState, action: Action, time = Date.now()): G
   }
   const ledger = [...state.ledger, row]
   if (!validLedger(ledger)) return state
-  const personal =
+  let personal =
     row.provider === '应用商店' ? { ...state.personal, installed: true } : state.personal
+  if (action.type === 'pay' && row.provider === '淘宝' && row.sku && personal.library.cart?.includes(row.sku)) {
+    const cart = personal.library.cart.filter(id => id !== row.sku)
+    personal = { ...personal, library: { ...personal.library, cart } }
+  }
   return { ...state, personal, ledger, balance: state.balance - row.amount }
 }
 

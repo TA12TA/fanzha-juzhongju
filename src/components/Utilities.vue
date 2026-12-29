@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {iconFile} from '@/data/icons'
 import { nextAlarm, deviceStamp, BEIJING_TIME_ZONE } from '@/app/clock'
 import { watch, ref, computed, onUnmounted } from 'vue'
 import { PHOTOS } from '@/data/photos'
@@ -131,6 +132,7 @@ function handleBack() {
 }
 defineExpose({
   tool, handleBack,
+  openCalendar:()=>{tool.value='日历'},
   openClock: () => {
     tool.value = '时钟'
   },
@@ -150,7 +152,8 @@ defineExpose({
         fill="none"
         stroke="white"
       >
-        <path :d="path" :stroke="name === '日历' ? '#ef4035' : 'white'" />
+        <image v-if="!['日历','时钟'].includes(name)" :href="iconFile(name)" x="-4" y="-4" width="32" height="32"/>
+        <path v-else :d="path" :stroke="name === '日历' ? '#ef4035' : 'white'" />
         <g v-if="name === '时钟'">
           <path
             d="M12 12V6"

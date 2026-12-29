@@ -19,6 +19,15 @@ const emit = defineEmits<{(e:"library",data:Record<string,string[]>):void; (e: '
 /** 打开的照片序号；null 表示在网格视图。 */
 const openIndex = ref<number | null>(null)
 
+const zoom=ref(1)
+let distance=0,startZoom=1
+function pinch(e:TouchEvent,begin=false){
+ const [a,b]=Array.from(e.touches)
+ if(!a||!b)return
+ const span=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+ if(begin){distance=span;startZoom=zoom.value}
+ else if(distance){e.preventDefault();zoom.value=Math.min(4,Math.max(1,startZoom*span/distance))}
+}
 const current = computed(() => (openIndex.value === null ? null : PHOTOS[openIndex.value]))
 
 /** 按日期分组（真机相册就是这样分段的）。 */
@@ -44,6 +53,7 @@ function open(index: number): void {
 }
 
 function close(): void {
+  zoom.value=1
   info.value=false
   playSound('tap')
   openIndex.value = null
@@ -120,9 +130,9 @@ onBeforeUnmount(() => {
         <button type="button" class="viewer__close" aria-label="关闭照片" @click="close">✕</button>
       </header>
 
-      <div class="viewer__stage">
+      <div class="viewer__stage" @touchstart="pinch($event,true)" @touchmove="pinch($event)" @dblclick="zoom=zoom===1?2:1">
         <p v-if="info" class="photo-meta">{{current.title}}<br/>{{current.date}}<br/>{{current.id.startsWith('p')?'图库':'相机'}} · JPEG</p>
-<img v-else :src="current.src" :alt="current.title" class="viewer__img" />
+<img v-else :src="current.src" :alt="current.title" class="viewer__img" :style="{transform:`scale(${zoom})`}" />
       </div>
 
       <footer class="viewer__foot">

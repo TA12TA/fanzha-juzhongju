@@ -26,28 +26,6 @@ const emit = defineEmits<{
 
 <template>
   <nav class="nav" :class="`nav--${tone ?? 'dark'}`" aria-label="手机导航键">
-    <!-- 返回 -->
-    <button type="button" class="nav__btn" aria-label="返回上一层" @click="emit('back')">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path
-          d="M15.5 4.5 8 12l7.5 7.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.9"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </button>
-
-    <!-- 主页 -->
-    <button type="button" class="nav__btn" aria-label="回到桌面" @click="emit('home')">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.9" />
-      </svg>
-    </button>
-
-    <!-- 最近任务 -->
     <button type="button" class="nav__btn" aria-label="最近任务" @click="emit('recents')">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <rect
@@ -59,6 +37,24 @@ const emit = defineEmits<{
           fill="none"
           stroke="currentColor"
           stroke-width="1.9"
+        />
+      </svg>
+    </button>
+    <button type="button" class="nav__btn" aria-label="回到桌面" @click="emit('home')">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.9" />
+      </svg>
+    </button>
+    <!-- 返回 -->
+    <button type="button" class="nav__btn" aria-label="返回上一层" @click="emit('back')">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          d="M15.5 4.5 8 12l7.5 7.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         />
       </svg>
     </button>

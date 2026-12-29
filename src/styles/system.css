@@ -508,3 +508,82 @@
 @media (prefers-reduced-motion:no-preference) {
   .phone .wall {translate:var(--tilt-x,0px) var(--tilt-y,0px);scale:1.05;transition:translate .18s ease-out}
 }
+
+/* System chrome and touch motion */
+.phone .phone__frame .statusbar {padding:env(safe-area-inset-top,0px) 16px 0;min-height:calc(44px + env(safe-area-inset-top,0px));gap:4px}
+.phone .phone__frame .statusbar__time{font-size:14px;font-weight:650}
+.phone .phone__frame .statusbar__right{gap:4px;padding:0;min-height:44px}
+.phone .statusbar[data-call] .statusbar__time{color:#148c59}
+.phone .statusbar .plugged{color:#1bad73;font-weight:700}
+.phone .statusbar:has(.plugged) .sb-battery{color:#1bad73}
+.phone .nav__btn {min-height:48px}
+.phone .call-pill {position:absolute;top:calc(env(safe-area-inset-top,0px) + 44px);left:10px;z-index:65;display:flex;align-items:center;background:#07563b;border-radius:24px;box-shadow:0 5px 18px #0003;overflow:hidden}
+.phone .call-pill button{background:none;color:white;border:0;min-height:44px;padding:0 14px;font:600 13px/1.25 system-ui;font-variant-numeric:tabular-nums}
+.phone .call-pill button+button{background:#bf2938}
+.phone .typing-state{margin:4px auto;font-size:13px;text-align:center;color:var(--c-text-soft)}
+.phone .phone__frame .viewer__stage{touch-action:none;overflow:auto}
+.phone .viewer__img{transition:transform .19s ease-out}
+.phone :is(.home__scroll,.chat__body,.center__body,.settings__body,.shop__body,.wallet__body,.overlay__body){overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.phone :is(.statusbar,.center__head){touch-action:none}
+.phone .home__scroll{touch-action:pan-y}
+.phone .phone__frame .lock__surface .lock__body{translate:0 calc(var(--drag-y,0px) * -.42)}
+@media(prefers-reduced-motion:no-preference){
+ .phone .phone__frame .center {animation:shade-pull .39s cubic-bezier(.2,.78,.18,1)}
+ .phone .phone__frame :is(.recents__panel,.profilesheet__panel,.overlay__panel,.af__panel,.sheet){animation:phone-present .3s cubic-bezier(.2,.78,.18,1)}
+ .phone .phone__frame :is(.viewer,.detail,.call-pill,.incoming){animation:phone-present .34s cubic-bezier(.2,.78,.18,1)}
+ .phone .phone__frame .viewport__page--unlock{animation-duration:.43s}
+ .phone .phone__frame .session{animation:phone-present .24s ease-out}
+}
+@keyframes shade-pull{from{transform:translateY(-100%)}to{transform:none}}
+.phone .controls .control-symbol{mask-size:contain;mask-repeat:no-repeat;mask-position:center;background:currentColor;aspect-ratio:1}
+.phone .phone__frame .app__glyph .app__logo{width:100%;height:100%;display:block;object-fit:contain;border-radius:inherit}
+.phone .home .folder-btn span img{min-width:0;display:block}
+.phone .phone__frame .call-pill{position:relative;top:auto;left:auto;margin:4px 12px;align-self:flex-start;flex:none}
+.phone .phone__frame:has(.call-pill) .statusbar {order:-1}
+.phone .pocket{position:absolute;inset:0;z-index:120;display:grid;place-content:center;gap:20px;background:#0c1425;color:white;text-align:center}
+.phone :is(.pocket button,.call-lock){border:0;background:#ffffff22;color:white;min-height:44px;min-width:84px;border-radius:24px;padding:0 16px}
+.phone .pocket button:last-child{background:#c02937}
+
+/* Launcher, conversation tools and native-style application navigation */
+.phone .home button.widget{border:0;color:inherit;text-align:left;cursor:pointer}
+.phone .phone__frame .home .switch{background:transparent;color:inherit;box-shadow:none;border:0;font-size:13px;letter-spacing:2px;min-width:64px}
+.phone .phone__frame .wx-tabs,.phone .number-tabs{display:flex;background:var(--c-surface,#fff);border-top:1px solid #8883;flex:none;order:5}
+.phone :is(.wx-tabs,.number-tabs) button{display:grid;place-items:center;gap:3px;background:none;flex:1;min-height:56px;color:inherit;border:0;font-size:13px;padding:7px}
+.phone .wx-tabs [aria-current=page]{color:#09844b}
+.phone .number-tabs button[aria-pressed=true]{color:#176adc}
+.phone .chat .cash{display:flex;flex:1;flex-direction:column;padding:16px 0}
+.phone .chat .cash button,.phone .recipient{background:var(--c-surface,#fff);color:inherit;text-align:left;border:none;padding:18px 20px;display:block;width:100%;border-bottom:1px solid #8882}
+.phone .family-gift{align-self:flex-start;background:#cd5220;color:#fff;border:0;padding:12px 20px;margin:6px 16px;border-radius:9px}
+.phone .phone__frame .chat__actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;order:0}
+.phone .phone__frame .chat__actions .btn{width:auto;flex:1 0 auto;max-width:100%;font-size:14px;padding:9px 14px;background:var(--c-surface,#fff);color:inherit;border:1px solid #8884;border-radius:22px;white-space:normal}
+.phone .chat .composer{order:2}
+.phone .chat .attachments{order:3}
+.phone .phone__frame .chat .chat__skip{border:0;border-radius:22px;color:#12814e;background:var(--c-surface,#fff)}
+.phone .shop__tabs{order:2;flex-shrink:0}
+.phone .bill-link,.phone .shop__wish{background:none;color:inherit;border:0;min-height:44px;min-width:44px}
+.phone .sms{position:relative}
+.phone .sms-new{position:absolute;bottom:20px;right:18px;border:none;border-radius:50%;width:54px;height:54px;z-index:2;background:#1163cc;color:white;font-size:28px;box-shadow:0 5px 14px #162a5833}
+.phone .sms__list{padding-bottom:84px}
+.phone .phone__frame .settings .controls .tiles{display:flex;flex-direction:column;gap:0}
+.phone .phone__frame .settings .controls .tiles button{background:none;color:inherit;box-shadow:none;border-radius:0;min-height:54px;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;border-bottom:1px solid #8882;gap:14px}
+.phone .settings .tiles button:after{content:"";margin-left:auto;width:42px;height:24px;border-radius:20px;background:radial-gradient(circle at 12px center,white 9px,transparent 10px),#959ba4}
+.phone .settings .tiles button[aria-pressed=true]:after{background:radial-gradient(circle at 30px center,white 9px,transparent 10px),#1670e9}
+.phone .wx-moments{overflow-y:auto;background:var(--c-surface,#fff)}
+.phone .wx-moments article{padding:20px 24px;border-bottom:1px solid #8882}
+.phone .wx-moments b{color:#5074a1}
+.phone .wx-moments img{width:90%;aspect-ratio:1.45;object-fit:cover;border-radius:6px}
+.phone .wx-moments footer{display:flex;align-items:center;justify-content:space-between;color:#778495}
+.phone .wx-moments button,.phone .cart button,.phone .cart-add{border:0;background:#879cb41a;color:inherit;min-width:48px;min-height:44px;border-radius:12px;padding:8px}
+.phone .wx-moments button[aria-pressed=true]{color:#087b51}
+.phone .cart article{padding:16px;background:var(--c-surface,#fff);border-radius:18px;display:flex;justify-content:end;flex-wrap:wrap;gap:12px}
+.phone .cart .cart-detail{width:100%;display:flex;align-items:center;text-align:left;gap:14px;background:none}
+.phone .cart img{width:76px;height:76px;border-radius:8px;object-fit:cover}
+.phone .cart .cart-buy,.phone .cart-add{background:#c5410a;color:white;padding-inline:16px}
+.phone .phone__frame .shop .detail__foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-inline:10px}
+.phone .phone__frame .detail__foot button{width:100%;font-size:14px;padding:10px 2px;white-space:normal}
+.phone .shop .detail__foot .btn--primary:first-of-type{order:2}
+.phone .shop .detail__foot button:last-child{order:-1}
+.phone .phone__frame .settings .controls{background:var(--c-surface,#fff);color:var(--c-text,#23354b);box-shadow:none}
+.phone .phone__frame .settings .controls .tiles button[aria-pressed=true]{background:transparent;color:inherit}
+.phone .phone__frame .settings .controls .tiles button:disabled:after{display:none}
+.phone .center__head .open-settings{min-width:44px;display:grid;place-items:center}

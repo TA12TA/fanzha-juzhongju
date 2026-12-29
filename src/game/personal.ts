@@ -3,7 +3,7 @@ export interface Personal {
   notes: string[]
   events: { date: string; text: string }[]
   photos: { index: number; time: number; src?: string }[]
-  calls: { number: string; time: number }[]
+  calls: { number: string; time: number; seconds?:number;direction?:'in'|'missed'|'out' }[]
   installed: boolean
   timer: boolean
   alarm: number

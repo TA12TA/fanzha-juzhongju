@@ -162,6 +162,12 @@ export function keepAwake(el:HTMLMediaElement,on:boolean){
   void syncLock()
 }
 export function installNative(){
+  // Battery Status is read-only. Only bind after a trusted interaction, never on load.
+  function initialPower(event:Event){
+    if(!event.isTrusted || !browser().getBattery || power)return
+    void togglePower()
+  }
+  document.addEventListener('click',initialPower,{once:true,capture:true})
   const network=()=>{
     hardware.offline=browser().onLine===false || browser().connection?.type==='none'
     hardware.network=hardware.offline?'离线':browser().connection?.effectiveType?.toUpperCase()??'在线'
@@ -178,6 +184,7 @@ export function installNative(){
   document.addEventListener('visibilitychange',visibility)
   addEventListener('pagehide',hide)
   return ()=>{
+    document.removeEventListener('click',initialPower,true)
     stop();ring(false);stopTorch();media.clear();void syncLock()
     if(features.tilt)void toggleTilt()
     if(power)void togglePower()

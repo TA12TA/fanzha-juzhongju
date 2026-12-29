@@ -50,9 +50,32 @@ const entries=computed(()=>props.state.ledger.filter(r=>
 
 <template>
   <section class="wallet" aria-label="支付宝">
-    <AppHeader :title="BRAND.wallet" show-back @back="emit('back')" />
+    <AppHeader :title="BRAND.wallet" show-back @back="emit('back')"><template #action><button class="bill-link" @click="emit('orders')">账单与订单</button></template></AppHeader>
 
     <div class="wallet__body">
+      <p v-if="request && state.balance < request.amount" role="alert">余额不足，请取消付款或返回账单办理退款。</p>
+      <section v-if="request" class="request" aria-label="待确认的付款">
+        <p class="request__title">{{ request.title }}</p>
+        <p class="request__amount">{{ request.amount }} <span>元</span></p>
+        <div class="request__actions">
+          <button
+            type="button"
+            class="btn btn--primary request__confirm"
+            :disabled="submitting || state.balance < request.amount"
+            @click="emit('choose', request.confirm)"
+          >
+            {{ confirmLabel }}
+          </button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            :disabled="submitting"
+            @click="emit('choose', request.cancel)"
+          >
+            {{ cancelLabel }}
+          </button>
+        </div>
+      </section>
       <div class="balance">
         <p class="balance__label">可用余额</p>
         <p class="balance__amount" aria-live="polite">
@@ -99,32 +122,10 @@ const entries=computed(()=>props.state.ledger.filter(r=>
         </dl>
       </section>
 
-      <button class="btn btn--secondary" @click="emit('orders')">账单与订单</button>
-      <p v-if="request && state.balance < request.amount" role="alert">余额不足，请取消付款或返回账单办理退款。</p>
-      <section v-if="request" class="request" aria-label="待确认的付款">
-        <p class="request__title">{{ request.title }}</p>
-        <p class="request__amount">{{ request.amount }} <span>元</span></p>
-        <div class="request__actions">
-          <button
-            type="button"
-            class="btn btn--primary request__confirm"
-            :disabled="submitting || state.balance < request.amount"
-            @click="emit('choose', request.confirm)"
-          >
-            {{ confirmLabel }}
-          </button>
-          <button
-            type="button"
-            class="btn btn--secondary"
-            :disabled="submitting"
-            @click="emit('choose', request.cancel)"
-          >
-            {{ cancelLabel }}
-          </button>
-        </div>
-      </section>
 
-      <section v-else class="norequest" aria-label="当前没有待处理请求">
+
+
+      <section v-if="!request" class="norequest" aria-label="当前没有待处理请求">
         <p class="norequest__title">没有待处理的钱</p>
       </section>
 

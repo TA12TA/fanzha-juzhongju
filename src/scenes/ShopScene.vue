@@ -26,10 +26,18 @@ const emit = defineEmits<{(e:'library',data:Record<string,string[]>):void;(e:'or
 const products = SHOP_PRODUCTS
 const categories = SHOP_CATEGORIES
 
-const tab = ref<'home' | 'orders'>(props.initialTab)
+const tab = ref<'home' | 'orders' | 'cart'>(props.initialTab)
 const category = ref('全部')
 const query = ref('')
 const wishlist=computed(()=>props.library.wishes??[])
+const cart=computed(()=>props.library.cart??[])
+const cartGoods=computed(()=>products.filter(item=>cart.value.includes(item.id)))
+function toggleCart(id:string){
+ emit('library',{...props.library,cart:cart.value.includes(id)?cart.value.filter(k=>k!==id):[...cart.value,id]})
+}
+function purchase(item:ShopProduct){
+ emit('buy',{provider:'淘宝',sku:item.id,title:'淘宝 · '+item.name+' · '+goods[item.id][1],amount:item.price})
+}
 const history=computed(()=>props.library.recentGoods??[])
 const filter=ref('全部'),sort=ref(false)
 const active = ref<ShopProduct | null>(null)
@@ -60,7 +68,7 @@ function closeProduct(): void {
   active.value = null
 }
 
-function setTab(next: 'home' | 'orders'): void {
+function setTab(next: 'home' | 'orders' | 'cart'): void {
   if (tab.value === next) return
   playSound('tap')
   tab.value = next
@@ -121,7 +129,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   <section class="shop" aria-label="淘宝">
     <AppHeader :inert="!!active || undefined" title="淘宝" show-back @back="emit('back')">
       <template #action>
-        <span class="shop__wish" :aria-label="`心愿单 ${wishlist.length} 件`">♡ {{ wishlist.length }}</span>
+        <button @click="setTab('home');filter=filter==='收藏'?'全部':'收藏';query='';category='全部'" class="shop__wish" :aria-label="`心愿单 ${wishlist.length} 件`">♡ {{ wishlist.length }}</button>
       </template>
     </AppHeader>
 
@@ -144,6 +152,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
       >
         订单
       </button>
+      <button class="shop__tab" :disabled="tab==='cart'" :class="{'shop__tab--on':tab==='cart'}" @click="setTab('cart')">购物车{{cart.length?' ('+cart.length+')':''}}</button>
     </nav>
 
     <div v-if="tab === 'home'" :inert="(!!active) || undefined" class="shop__body">
@@ -173,9 +182,9 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
         </button>
       </div>
 
-      <div class="shop__chips filters"><button v-for="f in ['全部','收藏','足迹']" class="chip" :class="{'chip--on':filter===f}" :disabled="filter===f" :key="f" @click="filter=f">{{f}}</button><button class="chip" @click="sort=!sort">{{sort?'默认排序':'价格升序'}}</button></div>
+      <div class="shop__chips filters"><button v-for="f in ['全部','足迹']" class="chip" :class="{'chip--on':filter===f}" :disabled="filter===f" :key="f" @click="filter=f">{{f==='全部'?'推荐':f}}</button><button class="chip" @click="sort=!sort">{{sort?'默认排序':'价格升序'}}</button></div>
       <div class="sectionhead">
-        <h2>{{ category === '全部' ? '今日好物' : category }}</h2>
+        <h2>{{ filter==='收藏'?'收藏夹':category === '全部' ? '今日好物' : category }}</h2>
         <span>{{ filtered.length }} 件</span>
       </div>
 
@@ -202,6 +211,15 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
       <p v-else class="shop__empty">{{query.trim()?'没有找到相关商品，换个词试试。':filter==='足迹'?'当前分类暂无浏览记录':filter==='收藏'?'当前分类暂无收藏':'当前分类暂无商品'}}</p>
     </div>
 
+    <div v-else-if="tab==='cart'" class="shop__body cart">
+      <h2>购物车</h2>
+      <p v-if="!cartGoods.length">购物车还是空的</p>
+      <article v-for="item in cartGoods" :key="item.id">
+        <button class="cart-detail" @click="openProduct(item)"><img :src="item.image" alt=""/>{{item.name}} · {{goods[item.id][1]}} · ¥{{item.price}}</button>
+        <button @click="toggleCart(item.id)">移除</button>
+        <button class="cart-buy" :disabled="!remaining(item.id,rows??[])" @click="purchase(item)">{{remaining(item.id,rows??[])?'结算':'已售罄'}}</button>
+      </article>
+    </div>
     <!-- 我的订单：订单问题在购物 App 内核实，不回到聊天里听客服转述 -->
     <div v-else class="shop__body shop__orders" aria-label="我的订单">
       <div class="sectionhead">
@@ -283,7 +301,8 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
       </div>
 
       <footer class="detail__foot">
-        <button class="btn btn--primary" :disabled="!remaining(active.id,rows ?? [])" @click="emit('buy',{provider:'淘宝',sku:active.id,title:'淘宝 · '+active.name+' · '+goods[active.id][1],amount:active.price})">立即购买</button>
+        <button class="cart-add" :disabled="!cart.includes(active.id)&&!remaining(active.id,rows??[])" @click="toggleCart(active.id)">{{cart.includes(active.id)?'移出购物车':'加入购物车'}}</button>
+        <button class="btn btn--primary" :disabled="!remaining(active.id,rows ?? [])" @click="purchase(active)">立即购买</button>
         <button
           type="button"
           class="btn"

@@ -755,7 +755,7 @@ async function main() {
     // 邀请入口：微信图标角标 + 继续当前事项
     // 注意：角标要等通知真正弹出后才出现（见「延迟期间不应有角标」的断言），
     // 因此这里先等过延迟再查。
-    await sleep(3400)
+    await sleep(15400)
     const chatBadge = await cdp.eval(`
       const el = [...document.querySelectorAll('.home .app')].find(x => (x.textContent||'').includes('微信'));
       const badge = el ? el.querySelector('.app__badge') : null;
@@ -767,6 +767,7 @@ async function main() {
     const dotCount = await cdp.eval(`return document.querySelectorAll('.app__badge--dot').length`)
     record('角标风格统一（无圆点样式）', dotCount === 0, `圆点数=${dotCount}`)
 
+    await waitForArrival(cdp)
     await cdp.click('微信')
     text = await cdp.text()
     record('微信图标可进入邀请会话', text.includes('拒绝并举报'))
@@ -809,7 +810,7 @@ async function main() {
       await sleep(400)
       const skip = await cdp.eval(`
         const b = [...document.querySelectorAll('button')]
-          .find(x => (x.textContent || '').trim() === '显示全部');
+          .find(x => (x.textContent || '').trim().endsWith('条新消息'));
         if (!b) return false;
         b.click();
         return true;
@@ -866,7 +867,7 @@ async function main() {
       return !!b;
     `)
     await sleep(300)
-    await cdp.click('显示全部')
+    await cdp.click('条新消息')
     const transfer = await cdp.eval(`
       const card = document.querySelector('.msg--transfer');
       return card ? (card.textContent || '').trim() : null;
@@ -886,7 +887,7 @@ async function main() {
     `)
     await sleep(300)
     await cdp.click('进群看看')
-    await cdp.click('显示全部')
+    await cdp.click('条新消息')
     await cdp.screenshot(path.join(shotsDir, '03-group.png'))
 
     // 进群后：会话标题带成员数，且他人气泡上方显示发言人昵称
@@ -904,7 +905,7 @@ async function main() {
      *
      * 用户反馈的问题。进度记在模块级（app/chatReveal.ts），看过的部分直接出现。
      * 这里真实浏览器里走一遍：看完群聊 → 退回列表 → 再点进同一个会话，
-     * 消息应当立刻全部可见，且不该再出现「显示全部」。
+     * 消息应当立刻全部可见，且不该再出现「条新消息」。
      */
     const firstVisit = await cdp.eval(`
       return {
@@ -1021,7 +1022,9 @@ async function main() {
       return false
     }
 
-    await cdp.click('继续当前事项')
+    await cdp.click('打开通知')
+    await cdp.eval("document.querySelector('.center .resume').click();return true")
+    await sleep(450)
     await cdp.click('接下任务')
     const payWarn = await cdp.eval(`
       const el = document.querySelector('.af');
@@ -1071,15 +1074,17 @@ async function main() {
 
     // 回到群聊继续剧情（先回桌面再进入消息应用）
     await cdp.click('桌面')
-    await cdp.click('继续当前事项')
-    await cdp.click('继续查看任务')
+    await cdp.click('打开通知')
+    await cdp.eval("document.querySelector('.center .resume').click();return true")
+    await sleep(450)
+    await cdp.click('查看任务详情')
     await dismissAntifraud() // 要求交解冻费也是掏钱时刻，同样弹警告
-    // 5 秒倒计时结束后，消息往往已经逐条播完，「显示全部」可能已经消失。
+    // 5 秒倒计时结束后，消息往往已经逐条播完，「条新消息」可能已经消失。
     const hasShowAllAtFreeze = await cdp.eval(`
       return [...document.querySelectorAll('button')]
-        .some(x => (x.textContent || '').trim() === '显示全部');
+        .some(x => (x.textContent || '').trim().endsWith('条新消息'));
     `)
-    if (hasShowAllAtFreeze) await cdp.click('显示全部')
+    if (hasShowAllAtFreeze) await cdp.click('条新消息')
     text = await cdp.text()
     record('提现异常显示解冻费话术', text.includes('解冻费') && text.includes('提现失败'))
 
@@ -1107,6 +1112,7 @@ async function main() {
     await sleep(700)
     await enterFirstLevel()
     await cdp.swipeUp({ fromY: 640, toY: 430 })
+    await waitForArrival(cdp)
     await cdp.click('微信')
     await cdp.click('进群看看')
     await cdp.click('接下任务')
@@ -1126,6 +1132,7 @@ async function main() {
     await sleep(700)
     await enterFirstLevel()
     await cdp.swipeUp({ fromY: 640, toY: 430 })
+    await waitForArrival(cdp)
     await cdp.click('微信')
     await cdp.click('拒绝并举报')
     await sleep(200)
@@ -1213,6 +1220,7 @@ async function main() {
     await enterFirstLevel()
     // 减弱动效下仍可用上滑解锁
     await cdp.swipeUp({ fromY: 640, toY: 430 })
+    await waitForArrival(cdp)
     await cdp.click('微信')
     await cdp.click('进群看看')
     await sleep(120)
@@ -1361,7 +1369,7 @@ async function main() {
       `延迟期角标数=${badgesDuringDelay}`,
     )
 
-    // 图标风格统一：十一个入口（网格区 + 程序坞）尺寸与圆角一致
+    // 图标风格统一：十个入口（网格区 + 程序坞）尺寸与圆角一致
     const iconStyles = await cdp.eval(`
       const list = [...document.querySelectorAll('.home .app .app__glyph')].map(g => {
         const cs = getComputedStyle(g);
@@ -1371,10 +1379,10 @@ async function main() {
       return list;
     `)
     const uniformIcons =
-      iconStyles.length === 11 &&
+      iconStyles.length === 10 &&
       iconStyles.every((s) => s.size === iconStyles[0].size && s.radius === iconStyles[0].radius)
     record(
-      '十一个桌面入口尺寸与圆角统一（含程序坞）',
+      '十个桌面入口尺寸与圆角统一（含程序坞）',
       uniformIcons,
       `共 ${iconStyles.length} 个，首个=${JSON.stringify(iconStyles[0])}`,
     )
@@ -1390,9 +1398,9 @@ async function main() {
       };
     `)
     record(
-      '底部为三大金刚键（返回/主页/最近任务）且无「反诈」重复入口',
+      '底部为三大金刚键（最近任务/主页/返回）且无「反诈」重复入口',
       navKeys.count === 3 &&
-        navKeys.labels.join(',') === '返回上一层,回到桌面,最近任务' &&
+        navKeys.labels.join(',') === '最近任务,回到桌面,返回上一层' &&
         navKeys.text === '' &&
         navKeys.disabled === 0,
       `共 ${navKeys.count} 个：[${navKeys.labels.join(' / ')}]`,
@@ -1432,7 +1440,7 @@ async function main() {
       return list;
     `)
     const allBare =
-      iconNoCard.length === 11 &&
+      iconNoCard.length === 10 &&
       iconNoCard.every(
         (s) => s.border === 'none' && s.bg === 'rgba(0, 0, 0, 0)' && s.pad === '0px',
       )
@@ -1492,7 +1500,7 @@ async function main() {
     `)
     record(
       '关卡进行中不再显示「关卡」入口',
-      desktopEntries.count === 11 && desktopEntries.hasLevels === false,
+      desktopEntries.count === 10 && desktopEntries.hasLevels === false,
       `入口=${desktopEntries.labels.join(' / ')}`,
     )
     record(
@@ -1578,6 +1586,7 @@ async function main() {
       return true;
     `)
     await sleep(400)
+    await waitForArrival(cdp)
     await cdp.click('微信')
     await sleep(400)
     const l2Chat = await cdp.text()
@@ -1586,7 +1595,7 @@ async function main() {
       l2Chat.includes('淘宝') && !l2Chat.includes('校园兼职'),
     )
     record('第二关不出现第一关的垫付话术', !l2Chat.includes('先垫 100'))
-    await cdp.click('按他说的做')
+    await cdp.click('查看退款申请')
     await sleep(400)
     const l2Wallet = await cdp.text()
     record(
@@ -1677,7 +1686,7 @@ async function main() {
       const input = document.querySelector('.gate__input');
       const submit = document.querySelector('.gate__submit');
       const continueBtn = [...document.querySelectorAll('button')]
-        .find(b => (b.textContent || '').trim() === '继续按他说的做');
+        .find(b => (b.textContent || '').trim() === '查看退款要求');
       const stopBtn = [...document.querySelectorAll('button')]
         .find(b => (b.textContent || '').includes('停下来，自己查订单'));
       return {
@@ -1843,7 +1852,7 @@ async function main() {
     await sleep(300)
 
     // 等过首条延迟（3 秒）后通知才出现
-    await sleep(3400)
+    await sleep(15400)
     const firstBanner = await cdp.eval(`
       const el = document.querySelector('.banner');
       if (!el) return null;
@@ -1942,7 +1951,7 @@ async function main() {
     // 两类通知在通知中心分组保留，且进入时横幅已收起、不遮挡标题
     await cdp.click('桌面')
     await cdp.eval(`
-      const b = [...document.querySelectorAll('.home .app')].find(x => (x.textContent||'').includes('通知'));
+      const b = document.querySelector('.statusbar__right');
       if (b) b.click();
       return !!b;
     `)
@@ -2221,7 +2230,7 @@ async function main() {
 
     // 通知中心：可点的通知行改为箭头，不再写「点击查看」
     await cdp.eval(`
-      const b = [...document.querySelectorAll('.home .app')].find(x => (x.textContent||'').includes('通知'));
+      const b = document.querySelector('.statusbar__right');
       if (b) b.click();
       return !!b;
     `)
@@ -2272,7 +2281,8 @@ async function main() {
         afterUnlock.join(", "),
       )
 
-      await cdp.click('微信')
+      await waitForArrival(cdp)
+    await cdp.click('微信')
       await sleep(300)
       const afterTap = await cdp.eval(`return window.__effects.length`)
       record('点击操作播放音效', afterTap > afterUnlock.length, `累计播放=${afterTap}`)
@@ -2357,7 +2367,8 @@ async function main() {
       await sleep(250)
       const beforeSilent = await cdp.eval(`return window.__effects.length`)
       await cdp.click('桌面')
-      await cdp.click('微信')
+      await waitForArrival(cdp)
+    await cdp.click('微信')
       await sleep(300)
       const afterSilent = await cdp.eval(`return window.__effects.length`)
       record(
@@ -2432,3 +2443,8 @@ main().catch(async (error) => {
   ).catch(() => {})
   process.exit(1)
 })
+
+async function waitForArrival(cdp) {
+  const remaining = await cdp.eval(`return Math.max(0,...Object.keys(localStorage).filter(k=>k.startsWith('fj:arrival:')).map(k=>Number(localStorage[k])-Date.now()))`)
+  if (remaining>0) await sleep(Math.min(remaining,12000)+250)
+}

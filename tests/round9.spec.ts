@@ -1,3 +1,5 @@
+// These legacy flows start at arrival. arrival.spec.ts covers the production wait.
+vi.mock("@/app/arrivalTiming",()=>({EXPLORATION_MS:0,CHAT_BEAT_MS:260}))
 import {it,expect,vi,afterEach} from 'vitest'
 import {mount} from '@vue/test-utils'
 import {device} from '@/app/device'
@@ -38,15 +40,27 @@ it('微信红包入账后从同一钱包核对，转账取消不扣款',async()=
  try{
   await w.get('.lock__surface').trigger('click')
   await w.get('.home .app__glyph--chat').trigger('click')
-  if(!w.find('.cash').exists())await w.get('.chat .appbar__back').trigger('click')
-  await w.get('.cash button:nth-child(2)').trigger('click')
+  if(!w.find('.wx-tabs').exists())await w.get('.chat .appbar__back').trigger('click')
+  await w.get('.session[aria-label*=妈妈]').trigger('click')
+  await w.get('.family-gift').trigger('click')
+  expect(w.find('.family-gift').exists()).toBe(false)
+  expect(w.get('[data-billing]').text()).toContain('家庭红包')
+  await w.get('[data-billing] [aria-label="关闭"]').trigger('click')
+  await w.get('.chat .appbar__back').trigger('click')
+  await w.get('.wx-tabs button:last-child').trigger('click')
   expect(w.get('.cash').text()).toContain('808')
   await w.get('.cash button').trigger('click')
   expect(w.get('[data-billing]').text()).toContain('家庭红包')
   await w.get('[data-billing] [aria-label="关闭"]').trigger('click')
-  await w.get('.cash button:nth-child(2)').trigger('click')
+  await w.get('.wx-tabs button').trigger('click')
+  await w.get('.session[aria-label*=妈妈]').trigger('click')
+  await w.get('[aria-label=附件]').trigger('click')
+  await w.get('.attachments button').trigger('click')
   expect(w.get('[data-billing]').text()).toContain('转账给妈妈')
   await w.get('[data-billing] [aria-label="关闭"]').trigger('click')
+  await w.get('[aria-label=附件]').trigger('click')
+  await w.get('.chat .appbar__back').trigger('click')
+  await w.get('.wx-tabs button:last-child').trigger('click')
   expect(w.get('.cash').text()).toContain('808')
  }finally{w.unmount()}
 })

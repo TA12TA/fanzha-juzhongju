@@ -244,7 +244,7 @@ export const level03 = defineLevel<L3Node, L3Option>({
     },
     'l3-verify': {
       id: 'l3-verify',
-      label: '挂断，自己去核实',
+      label: '我会去派出所核实',
       from: 'l3-call',
       to: 'l3-end-clear',
       effect: { addTags: ['l3-early-verify'] },
@@ -259,21 +259,21 @@ export const level03 = defineLevel<L3Node, L3Option>({
     },
     'l3-cooperate': {
       id: 'l3-cooperate',
-      label: '继续听他说',
+      label: '您具体要核查什么？',
       from: 'l3-call',
       to: 'l3-screen',
       effect: { addTags: ['l3-cooperated'] },
     },
     'l3-share-screen': {
       id: 'l3-share-screen',
-      label: '按他说的共享屏幕',
+      label: '共享屏幕',
       from: 'l3-screen',
       to: 'l3-transfer-1',
       effect: { addTags: ['l3-shared-screen'] },
     },
     'l3-refuse-screen': {
       id: 'l3-refuse-screen',
-      label: '不共享，挂断',
+      label: '我不同意共享屏幕',
       from: 'l3-screen',
       to: 'l3-end-clear',
       effect: { addTags: ['l3-refused-screen'] },
@@ -299,7 +299,7 @@ export const level03 = defineLevel<L3Node, L3Option>({
     },
     'l3-continue': {
       id: 'l3-continue',
-      label: '继续听他说',
+      label: '钱已经转了，还要什么？',
       from: 'l3-safe-claim',
       to: 'l3-pressure',
     },
