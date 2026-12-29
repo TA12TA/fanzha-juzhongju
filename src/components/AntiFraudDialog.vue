@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: var(--space-5);
-  background: rgb(3 8 5 / 56%);
+  background: var(--tone-41fa0c3a);
   animation: af-fade var(--dur-fast) ease-out;
 }
 
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: var(--radius-md);
   background: var(--c-primary);
-  color: #fff;
+  color: var(--tone-fff);
   font-size: var(--font-base);
   font-weight: 700;
 }

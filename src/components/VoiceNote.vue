@@ -51,8 +51,8 @@ button {
   padding: 7px 9px;
   border: 0;
   border-radius: 10px;
-  background: white;
-  color: #25453b;
+  background: var(--tone-white);
+  color: var(--tone-25453b);
   margin: 2px;
   font-size: 13px;
 }

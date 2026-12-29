@@ -287,7 +287,7 @@ function onSeek(event: Event): void {
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(80% 32% at 8% 0%, rgb(47 107 88 / 15%), transparent 68%),
+    radial-gradient(80% 32% at 8% 0%, var(--tone-7224f517), var(--tone-transparent) 68%),
     var(--c-surface-2);
 }
 
@@ -363,7 +363,7 @@ function onSeek(event: Event): void {
   padding: 0 var(--space-3);
   border: 1px solid var(--c-line);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text);
   font-size: var(--font-xs);
   font-weight: 600;
@@ -378,9 +378,9 @@ function onSeek(event: Event): void {
   height: 86px;
   border-radius: 50%;
   background:
-    repeating-radial-gradient(circle at 50% 50%, rgb(255 255 255 / 12%) 0 5px, transparent 5px 11px),
-    rgb(15 18 34 / 34%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 20%);
+    repeating-radial-gradient(circle at 50% 50%, var(--tone-a0ac8502) 0 5px, var(--tone-transparent) 5px 11px),
+    var(--tone-3c23b316);
+  box-shadow: inset 0 0 0 1px var(--tone-fda3cb23);
 }
 
 .hero__note {
@@ -389,7 +389,7 @@ function onSeek(event: Event): void {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 86%);
+  background: var(--tone-ee843374);
   color: var(--c-primary);
   font-size: 17px;
 }
@@ -439,7 +439,7 @@ function onSeek(event: Event): void {
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-bottom: 1px solid var(--c-line);
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
 }
@@ -550,7 +550,7 @@ function onSeek(event: Event): void {
   padding: var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
-  color: #fff;
+  color: var(--tone-fff);
   text-align: left;
   overflow: hidden;
 }
@@ -558,7 +558,7 @@ function onSeek(event: Event): void {
 .playlist__eyebrow {
   font-size: 10px;
   font-weight: 700;
-  color: rgb(255 255 255 / 70%);
+  color: var(--tone-452fe259);
   letter-spacing: 0.08em;
 }
 
@@ -571,7 +571,7 @@ function onSeek(event: Event): void {
 
 .playlist__sub {
   font-size: 10px;
-  color: rgb(255 255 255 / 72%);
+  color: var(--tone-20c210c8);
 }
 
 .playlist__play {
@@ -583,7 +583,7 @@ function onSeek(event: Event): void {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 20%);
+  background: var(--tone-fda3cb23);
   font-size: 10px;
 }
 
@@ -596,10 +596,10 @@ function onSeek(event: Event): void {
   overflow-y: auto;
   z-index: 5;
   padding: var(--space-3) var(--space-4) var(--space-3);
-  border-top: 1px solid rgb(255 255 255 / 10%);
-  background: rgb(10 20 16 / 96%);
-  color: #f7f0e2;
-  box-shadow: 0 -8px 24px rgb(8 10 22 / 28%);
+  border-top: 1px solid var(--tone-fa8c7339);
+  background: var(--tone-7dc72c1f);
+  color: var(--tone-f7f0e2);
+  box-shadow: 0 -8px 24px var(--tone-d47fea50);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -644,7 +644,7 @@ function onSeek(event: Event): void {
 
 .player__sub {
   font-size: 11px;
-  color: rgb(246 248 255 / 62%);
+  color: var(--tone-6df559ed);
 }
 
 .player__controls {
@@ -663,13 +663,13 @@ function onSeek(event: Event): void {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: #f7f0e2;
+  background: var(--tone-transparent);
+  color: var(--tone-f7f0e2);
   font-size: 13px;
 }
 
 .player__btn--main {
-  background: rgb(247 240 226 / 14%);
+  background: var(--tone-588cec7f);
   font-size: 14px;
 }
 
@@ -678,14 +678,14 @@ function onSeek(event: Event): void {
   width: 100%;
   height: 20px;
   margin: 2px 0 0;
-  accent-color: #c8a064;
+  accent-color: var(--tone-c8a064);
 }
 
 .player__times {
   display: flex;
   justify-content: space-between;
   margin-top: -3px;
-  color: rgb(246 248 255 / 54%);
+  color: var(--tone-f14a7757);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
@@ -706,13 +706,13 @@ function onSeek(event: Event): void {
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: transparent;
-  color: rgb(246 248 255 / 56%);
+  background: var(--tone-transparent);
+  color: var(--tone-e6cd3382);
 }
 
 .player__mode--on {
-  color: #d9f7f0;
-  background: rgb(255 255 255 / 8%);
+  color: var(--tone-d9f7f0);
+  background: var(--tone-7f46531f);
 }
 
 .player__mode-badge {
@@ -729,12 +729,12 @@ function onSeek(event: Event): void {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgb(246 248 255 / 46%);
+  color: var(--tone-aebe7fc7);
   font-size: 10px;
 }
 
 .player__status--error {
-  color: #ffb4a8;
+  color: var(--tone-ffb4a8);
 }
 
 @media (prefers-reduced-motion: reduce) {

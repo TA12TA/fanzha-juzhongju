@@ -132,6 +132,7 @@ function handleBack() {
 }
 defineExpose({
   tool, handleBack,
+  openCamera:()=>{tool.value='相机'},
   openCalendar:()=>{tool.value='日历'},
   openClock: () => {
     tool.value = '时钟'
@@ -323,8 +324,8 @@ defineExpose({
   aspect-ratio: 1;
   border-radius: 23%;
   box-shadow:
-    inset 0 2px 4px #fff6,
-    0 4px 8px #0003;
+    inset 0 2px 4px var(--tone-fff6),
+    0 4px 8px var(--tone-0003);
 }
 .tools {
   display: grid;
@@ -338,15 +339,15 @@ defineExpose({
   border-radius: 16px;
 }
 .tools :is(button, input, textarea, select) {
-  border: 1px solid #8885;
+  border: 1px solid var(--tone-8885);
   padding: 10px;
   border-radius: 12px;
   max-width: 100%;
   font-size: 16px;
 }
 .tools button {
-  background: #0d65bd;
-  color: white;
+  background: var(--tone-0d65bd);
+  color: var(--tone-white);
 }
 .tools button:disabled {
   opacity: 0.45;

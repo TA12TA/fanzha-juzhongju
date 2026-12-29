@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import RadioIndicators from "@/components/RadioIndicators.vue"
-import { battery,charging } from "@/app/device"
+import { battery,charging,device,toggle,hardware } from "@/app/device"
+import { light } from '@/app/native'
 import { computed, ref } from 'vue'
 import { useBeijingClock } from '@/app/clock'
 import { playSound } from '@/app/sound'
@@ -18,7 +19,7 @@ import type { LevelEntry } from '@/game/level'
  */
 const props = defineProps<{ level: LevelEntry }>()
 
-const emit = defineEmits<{ (e: 'start'|'direct'): void }>()
+const emit = defineEmits<{ (e: 'start'|'direct'|'camera'): void }>()
 
 const { time: clock, date: today } = useBeijingClock()
 
@@ -93,17 +94,13 @@ const hintText = computed(() => {
   return '上滑解锁'
 })
 
-/** 副标题跟随当前关卡：第一关时与原来逐字一致。 */
-const subtitle = computed(
-  () => `${props.level.meta.ordinal}「${props.level.meta.title}」`,
-)
 </script>
 
 <template>
   <section
     class="lock"
     :class="{ 'lock--unlocking': unlocking }"
-    aria-labelledby="lock-title"
+    aria-label="锁屏" :data-slot="props.level.meta.ordinal"
     @pointerdown.self="onPointerDown"
     @pointermove.self="onPointerMove"
     @pointerup.self="onPointerUp"
@@ -130,7 +127,11 @@ const subtitle = computed(
       @keydown="onKeydown"
       @click="unlock"
     >
-      <span class="lock__radios"><RadioIndicators/>{{ charging ? "充电中 " : "" }}{{ Math.round(battery) }}%</span>
+      <span class="lock__radios"><RadioIndicators/>
+        <svg v-if="device.data && !hardware.offline" viewBox="0 0 18 12" width="18" height="12" fill="currentColor"><path d="M0 8h3v4H0zm5-3h3v7H5zm5-3h3v10h-3zm5-2h3v12h-3z"/></svg>
+        <svg v-if="device.wifi && !hardware.offline" width="16" height="12" viewBox="0 0 16 12" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 4q7-6 14 0M4 7q4-4 8 0M7 10h2"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13" :aria-label="charging?'充电中':'电量'"><rect x="1" y="1" width="22" height="11" rx="3" stroke="currentColor" fill="none"/><rect x="3" y="3" :width="18*Math.round(battery)/100" height="7" rx="1" :fill="charging?'var(--wx)':'currentColor'"/><path d="M25 4v5" stroke="currentColor"/></svg>
+        {{ Math.round(battery) }}%</span>
       <span class="lock__body">
         <span class="lock__clock">
           <span class="sr-only">现在是北京时间 {{ clock }}</span>
@@ -138,10 +139,7 @@ const subtitle = computed(
         </span>
         <span class="lock__date">{{ today }}</span>
 
-        <span class="lock__brand">
-          <span id="lock-title" class="lock__title">反诈局中局：你的手机</span>
-          <span class="lock__subtitle">{{ subtitle }}</span>
-        </span>
+
       </span>
 
       <!-- 解锁指示：可点、可键盘触发 -->
@@ -152,6 +150,8 @@ const subtitle = computed(
         <span class="lock__hinttext">{{ hintText }}</span>
       </span>
     </button>
+    <button class="lock-key torch-key" :aria-pressed="device.torch" aria-label="手电筒" @click="toggle('torch');light()"><svg viewBox="0 0 24 24"><path d="M6 3h12v4l-3 4v10H9V11L6 7ZM6 6h12M12 13v2"/></svg></button>
+    <button class="lock-key camera-key" aria-label="打开相机" @click="emit('camera')"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
     <button v-if="level.meta.startNotice" class="lockcard" @click="emit('direct')">
       <b>日历　·　今天</b>
       {{today}} · 查看日程
@@ -160,7 +160,7 @@ const subtitle = computed(
 </template>
 
 <style scoped>
-.lockcard{position:absolute;z-index:3;top:57%;left:6%;width:88%;padding:16px;text-align:left;line-height:1.55;color:var(--c-on-wall);background:var(--c-wall-surface);backdrop-filter:blur(20px);border:1px solid #fff7;border-radius:20px}
+.lockcard{position:absolute;z-index:3;top:57%;left:6%;width:88%;padding:16px;text-align:left;line-height:1.55;color:var(--c-on-wall);background:var(--c-wall-surface);backdrop-filter:blur(20px);border:1px solid var(--tone-fff7);border-radius:20px}
 .lockcard b{display:block;font-size:12px;opacity:.75;margin-bottom:4px}
 .lock {
   position: relative;
@@ -198,7 +198,7 @@ const subtitle = computed(
   padding: var(--space-6) var(--space-5);
   padding-bottom: calc(var(--space-5) + var(--safe-bottom));
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
   touch-action: none;
@@ -303,7 +303,7 @@ const subtitle = computed(
   height: 6px;
   border-radius: 999px;
   background: var(--c-wall-hint-track);
-  box-shadow: inset 0 1px 2px rgb(3 8 5 / 12%);
+  box-shadow: inset 0 1px 2px var(--tone-fc930226);
   overflow: hidden;
 }
 

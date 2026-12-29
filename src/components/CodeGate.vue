@@ -119,7 +119,7 @@ function resend(): void {
   padding: var(--space-3);
   border-top: 1px solid var(--c-line);
   background: var(--c-surface);
-  box-shadow: 0 -1px 0 rgb(29 42 37 / 8%);
+  box-shadow: 0 -1px 0 var(--tone-6076919b);
 }
 
 .gate__prompt {

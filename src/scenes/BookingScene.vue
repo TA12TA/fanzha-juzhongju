@@ -331,15 +331,15 @@ watch(
   accent-color: var(--brand);
 }
 .future {
-  color: #52647b;
+  color: var(--tone-52647b);
 }
 
 .booking {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #f4f6fa;
-  color: #182338;
+  background: var(--tone-f4f6fa);
+  color: var(--tone-182338);
   font-size: 15px;
 }
 header,
@@ -355,7 +355,7 @@ label,
 header,
 footer {
   padding: 10px 18px;
-  background: white;
+  background: var(--tone-white);
   font-weight: 700;
 }
 header {
@@ -367,19 +367,19 @@ header button {
 header span,
 small {
   font-size: 12px;
-  color: #50617b;
+  color: var(--tone-50617b);
 }
 main {
   overflow: auto;
   padding: 16px;
   flex: 1;
-  background: linear-gradient(color-mix(in srgb, var(--brand) 26%, white), transparent 175px);
+  background: linear-gradient(color-mix(in srgb, var(--brand) 26%, var(--tone-white)), var(--tone-transparent) 175px);
 }
 article,
 .row,
 .map {
   padding: 17px;
-  background: white;
+  background: var(--tone-white);
   border-radius: 18px;
   margin: 12px 0;
   width: 100%;
@@ -389,7 +389,7 @@ article,
   line-height: 1.55;
 }
 .row b {
-  color: #b33709;
+  color: var(--tone-b33709);
   white-space: nowrap;
 }
 small {
@@ -406,14 +406,14 @@ label b {
 button,
 select {
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   padding: 9px;
   font-weight: 600;
 }
 select,
 .seats button {
-  background: #edf2fa;
+  background: var(--tone-edf2fa);
   border-radius: 10px;
 }
 .seats button {
@@ -425,7 +425,7 @@ select,
 button[aria-pressed='true'] {
   background: var(--brand);
   border-radius: 15px;
-  color: #101929;
+  color: var(--tone-101929);
 }
 .cta {
   width: 100%;
@@ -434,7 +434,7 @@ button[aria-pressed='true'] {
 }
 .booking[style*='1975dc'] .cta,
 .booking[style*='1975dc'] button[aria-pressed='true'] {
-  color: white;
+  color: var(--tone-white);
 }
 button:disabled {
   opacity: 0.42;
@@ -443,25 +443,25 @@ footer button {
   flex: 1;
 }
 .map {
-  background: repeating-linear-gradient(32deg, #d7eae2 0 25px, #fff 25px 30px);
+  background: repeating-linear-gradient(32deg, var(--tone-d7eae2) 0 25px, var(--tone-fff) 25px 30px);
 }
 
 .booking[data-provider="铁路12306"] header {
-  background: #076cc7;
-  color: white;
+  background: var(--tone-076cc7);
+  color: var(--tone-white);
   border: 0;
 }
-.booking[data-provider="铁路12306"] header span {color: white}
+.booking[data-provider="铁路12306"] header span {color: var(--tone-white)}
 .booking[data-provider="铁路12306"] .row {
   border-radius: 6px;
-  border-bottom: 1px dashed #b0c5df;
+  border-bottom: 1px dashed var(--tone-b0c5df);
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
-.ticket-info {color:#134979; line-height:1.65}
-.booking[data-provider="美团"] .row {box-shadow:0 3px 13px #5840040d}
-.booking[data-provider="美团"] .row small {color:#855300}
-.booking[data-provider="滴滴出行"] .row {border-left: 4px solid #ff872c}
+.ticket-info {color:var(--tone-134979); line-height:1.65}
+.booking[data-provider="美团"] .row {box-shadow:0 3px 13px var(--tone-5840040d)}
+.booking[data-provider="美团"] .row small {color:var(--tone-855300)}
+.booking[data-provider="滴滴出行"] .row {border-left: 4px solid var(--tone-ff872c)}
 .provider-card {min-width:0;overflow-wrap:anywhere}
 .provider-card strong {font-size:17px}
 </style>

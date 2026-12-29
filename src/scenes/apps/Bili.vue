@@ -103,8 +103,8 @@ section img {
   grid-area: 1/1;
 }
 .watch b {
-  background: #000b;
-  color: #fff;
+  background: var(--tone-000b);
+  color: var(--tone-fff);
   border-radius: 24px;
   padding: 10px 16px;
 }
@@ -116,7 +116,7 @@ section img {
 <style scoped>
 main section button{position:relative;background:var(--c-surface);overflow:hidden;border-radius:9px}
 main section b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;padding:0 6px}
-main section small{display:block;color:#565f69;padding:4px 6px;font-size:11px}
-nav{background:var(--c-surface);justify-content:space-around}nav button[aria-pressed=true]{border-bottom:3px solid #fb7299;border-radius:0}
+main section small{display:block;color:var(--tone-565f69);padding:4px 6px;font-size:11px}
+nav{background:var(--c-surface);justify-content:space-around}nav button[aria-pressed=true]{border-bottom:3px solid var(--tone-fb7299);border-radius:0}
 
 </style>

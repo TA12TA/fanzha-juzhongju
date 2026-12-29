@@ -63,8 +63,8 @@ const temp = (i: number) => city.value[1] + Math.round(3 * Math.sin(i))
 </template>
 <style scoped>
 .weather {
-  color: white;
-  background: linear-gradient(#2977c9, #79b1dc);
+  color: var(--tone-white);
+  background: linear-gradient(var(--tone-2977c9), var(--tone-79b1dc));
   text-align: center;
 }
 .weather h1 {
@@ -74,7 +74,7 @@ const temp = (i: number) => city.value[1] + Math.round(3 * Math.sin(i))
 }
 .weather section,
 .weather .card {
-  background: #10396250;
+  background: var(--tone-10396250);
   border-radius: 20px;
   margin-top: 18px;
   padding: 14px;
@@ -83,13 +83,13 @@ const temp = (i: number) => city.value[1] + Math.round(3 * Math.sin(i))
   width: 100%;
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid #ffffff40;
+  border-bottom: 1px solid var(--tone-ffffff40);
 }
 </style>
 
 <style scoped>
-.hours{display:flex;justify-content:space-between;gap:6px;padding:12px;border-radius:17px;background:#09376844;margin:15px 0;font-size:12px}.hours b{display:block;margin-top:7px;font-size:16px}
-main.weather{background:radial-gradient(circle at 78% 17%,#ffedba55,transparent 22%),linear-gradient(#205e99,#3775ac 55%,#305f90)}
-.weather article.card{color:#17354e;background:#f4f9ff;text-align:center}
-main.weather button.card {color:#17354e;background:#fff}
+.hours{display:flex;justify-content:space-between;gap:6px;padding:12px;border-radius:17px;background:var(--tone-09376844);margin:15px 0;font-size:12px}.hours b{display:block;margin-top:7px;font-size:16px}
+main.weather{background:radial-gradient(circle at 78% 17%,var(--tone-ffedba55),var(--tone-transparent) 22%),linear-gradient(var(--tone-205e99),var(--tone-3775ac) 55%,var(--tone-305f90))}
+.weather article.card{color:var(--tone-17354e);background:var(--tone-f4f9ff);text-align:center}
+main.weather button.card {color:var(--tone-17354e);background:var(--tone-fff)}
 </style>

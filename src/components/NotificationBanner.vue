@@ -100,8 +100,8 @@ const emit = defineEmits<{
   background: var(--c-banner-bg);
   color: var(--c-text);
   box-shadow:
-    0 10px 30px rgb(3 8 5 / 24%),
-    inset 0 1px 0 rgb(255 255 255 / 62%);
+    0 10px 30px var(--tone-f24e0c08),
+    inset 0 1px 0 var(--tone-cecd7d17);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   animation: banner-in var(--dur-base) ease-out;
@@ -128,7 +128,7 @@ const emit = defineEmits<{
   min-width: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
 }
@@ -191,7 +191,7 @@ const emit = defineEmits<{
   margin-top: 1px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgb(29 42 37 / 8%);
+  background: var(--tone-6076919b);
   color: var(--c-text-soft);
   font-size: var(--font-xs);
   font-weight: 600;
@@ -205,14 +205,14 @@ const emit = defineEmits<{
   margin: -4px -4px 0 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text-soft);
   font-size: var(--font-sm);
   line-height: 1;
 }
 
 .banner__close:hover {
-  background: rgb(128 128 128 / 18%);
+  background: var(--tone-929ef227);
 }
 
 @keyframes banner-in {

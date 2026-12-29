@@ -26,17 +26,49 @@ const emit = defineEmits<{(e:'library',data:Record<string,string[]>):void;(e:'or
 const products = SHOP_PRODUCTS
 const categories = SHOP_CATEGORIES
 
+const searchInput=ref<HTMLInputElement>()
+const productList=ref<HTMLUListElement>()
+function locateProducts(){
+ if(!query.value.trim()) return searchInput.value?.focus()
+ searchInput.value?.blur()
+ productList.value?.scrollIntoView?.({block:'start',behavior:'smooth'})
+}
 const tab = ref<'home' | 'orders' | 'cart'>(props.initialTab)
 const category = ref('全部')
 const query = ref('')
 const wishlist=computed(()=>props.library.wishes??[])
 const cart=computed(()=>props.library.cart??[])
 const cartGoods=computed(()=>products.filter(item=>cart.value.includes(item.id)))
+const color=ref(0),size=ref(0),quantity=ref(1)
+const cartKey=(id:string)=>'choice-'+id
+function sizes(id:ShopProduct['id']){
+ return ({
+  'casual-shoes':['42 码','43 码'],'quiet-headphones':['蓝牙 5.3','蓝牙 5.4'],
+  'travel-cup':['450 mL','600 mL'],'light-backpack':['18 L','22 L'],
+  'desk-lamp':['三档调光','无级调光'],'sport-bottle':['700 mL','900 mL']
+ })[id]
+}
+function choice(item:ShopProduct,stored=false){
+ const a=stored ? props.library[cartKey(item.id)]?.map(Number):[color.value,size.value,quantity.value]
+ const premium=a?.[1]===1, units=a?.[2]||1
+ const shade=a?.[0]===1?'雾蓝色':goods[item.id][1].split(' · ')[0]
+ return {spec:shade+' · '+sizes(item.id)[+premium]+' × '+units,premium,units,amount:(item.price+(premium?10:0))*units}
+}
 function toggleCart(id:string){
- emit('library',{...props.library,cart:cart.value.includes(id)?cart.value.filter(k=>k!==id):[...cart.value,id]})
+ const remove=cart.value.includes(id)
+ emit('library',{...props.library,[cartKey(id)]:remove?[]:[color.value,size.value,quantity.value].map(String),cart:remove?cart.value.filter(k=>k!==id):[...cart.value,id]})
 }
 function purchase(item:ShopProduct){
- emit('buy',{provider:'淘宝',sku:item.id,title:'淘宝 · '+item.name+' · '+goods[item.id][1],amount:item.price})
+ const {spec,...order}=choice(item,!active.value)
+ emit('buy',{provider:'淘宝',sku:item.id,title:'淘宝 · '+item.name+' · '+spec,...order})
+}
+function shortcut(i:number){
+ if(i<products.length){openProduct(products[i]!);return}
+ query.value='';category.value='全部'
+ if(i===6)filter.value='收藏'
+ if(i===7)filter.value='足迹'
+ if(i===8)setTab('orders')
+ if(i===9)setTab('cart')
 }
 const history=computed(()=>props.library.recentGoods??[])
 const filter=ref('全部'),sort=ref(false)
@@ -59,6 +91,8 @@ const filtered = computed(() => {
 
 function openProduct(product: ShopProduct): void {
   playSound('tap')
+  const info=props.library[cartKey(product.id)]?.map(Number)
+  color.value=info?.[0]||0;size.value=info?.[1]||0;quantity.value=info?.[2]||1
   active.value = product
   emit('library',{...props.library,recentGoods:[product.id,...history.value.filter(x=>x!==product.id)]})
 }
@@ -156,17 +190,25 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
     </nav>
 
     <div v-if="tab === 'home'" :inert="(!!active) || undefined" class="shop__body">
-      <label class="shop__search">
+      <form class="shop__search" @submit.prevent="locateProducts">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.4" />
           <path d="m16 16 4.4 4.4" stroke-linecap="round" />
         </svg>
-        <input v-model="query" type="search" placeholder="搜一搜想要的东西" aria-label="搜索商品" />
+        <input ref="searchInput" v-model="query" type="search" placeholder="搜一搜想要的东西" aria-label="搜索商品" />
         <button v-if="query" type="button" class="shop__clear" aria-label="清空搜索" @click="clearQuery">
           ✕
         </button>
-      </label>
+        <button class="find-products" type="submit">搜索</button>
+      </form>
 
+      <nav class="shop-quick" aria-label="快捷服务">
+        <button v-for="(name,i) in ['运动鞋','耳机','杯具','背包','台灯','水壶','收藏','足迹','查订单','购物车']" :key="name" @click="shortcut(i)">
+          <img v-if="products[i]" :src="products[i]!.image" alt=""/>
+          <svg v-else viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path :d="['M22 35 9 22C0 10 15 3 22 14 30 3 44 11 35 22Z','M8 18A15 15 0 1 1 10 31 M6 10v10h10 M22 13v10l7 5','M10 6h24v32l-6-4-6 4-6-4-6 4ZM15 15h14M15 22h10','M4 8h6l5 20h18l5-14H12M17 34h4M28 34h4'][i-6]"/></svg>
+          {{name}}
+        </button>
+      </nav>
       <div class="shop__chips" role="tablist" aria-label="商品分类">
         <button
           v-for="item in categories"
@@ -188,7 +230,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
         <span>{{ filtered.length }} 件</span>
       </div>
 
-      <ul v-if="filtered.length" class="shop__grid">
+      <ul ref="productList" v-if="filtered.length" class="shop__grid">
         <li v-for="product in filtered" :key="product.id">
           <button
             type="button"
@@ -213,9 +255,10 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
 
     <div v-else-if="tab==='cart'" class="shop__body cart">
       <h2>购物车</h2>
+      <footer v-if="cartGoods.length" class="cart-total">共 {{cartGoods.reduce((s,g)=>s+choice(g,true).units,0)}} 件　合计 ¥{{cartGoods.reduce((s,g)=>s+choice(g,true).amount,0)}}<button @click="purchase(cartGoods[0]!)">{{cartGoods.length===1?'去结算':'结算首件'}}</button></footer>
       <p v-if="!cartGoods.length">购物车还是空的</p>
       <article v-for="item in cartGoods" :key="item.id">
-        <button class="cart-detail" @click="openProduct(item)"><img :src="item.image" alt=""/>{{item.name}} · {{goods[item.id][1]}} · ¥{{item.price}}</button>
+        <button class="cart-detail" @click="openProduct(item)"><img :src="item.image" alt=""/>{{item.name}} · {{choice(item,true).spec}} · ¥{{choice(item,true).amount}}</button>
         <button @click="toggleCart(item.id)">移除</button>
         <button class="cart-buy" :disabled="!remaining(item.id,rows??[])" @click="purchase(item)">{{remaining(item.id,rows??[])?'结算':'已售罄'}}</button>
       </article>
@@ -276,9 +319,14 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
           <img :src="active.image" :alt="active.name" />
         </div>
         <div class="detail__body">
+            <section class="variants">
+              <div>颜色 <button v-for="(c,i) in [goods[active.id][1].split(' · ')[0],'雾蓝色']" :key="i" :aria-pressed="i===color" @click="color=i">{{c}}</button></div>
+              <div>规格 <button v-for="(v,i) in sizes(active.id)" :key="v" :aria-pressed="size===i" @click="size=i">{{v}}{{i?' +¥10':''}}</button></div>
+              <div>数量 <button aria-label="减少数量" :disabled="quantity<=1" @click="quantity--">−</button>{{quantity}}<button aria-label="增加数量" :disabled="quantity>=remaining(active.id,rows??[])" @click="quantity++">＋</button></div>
+            </section>
           <span class="detail__tag">{{ active.tag }}</span>
           <h2 class="detail__name">{{ active.name }}</h2>
-          <p class="detail__price">¥{{ active.price }}</p>
+          <p class="detail__price">¥{{ choice(active).amount }}</p>
           <p class="detail__desc">{{ active.description }}</p>
           <dl class="detail__facts">
             <div>
@@ -293,7 +341,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
               <dt>库存</dt>
               <dd>{{ remaining(active.id,rows ?? []) }} 件</dd>
             </div>
-            <div><dt>规格</dt><dd>{{ goods[active.id][1] }}</dd></div>
+            <div><dt>规格</dt><dd>{{choice(active).spec}}</dd></div>
             <div><dt>买家评价</dt><dd>{{ goods[active.id][4] }}</dd>
             </div>
           </dl>
@@ -352,8 +400,8 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   min-height: 42px;
   padding: 0;
   border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
+  border-bottom: 2px solid var(--tone-transparent);
+  background: var(--tone-transparent);
   color: var(--c-text-soft);
   font-size: var(--font-sm);
   font-weight: 700;
@@ -497,7 +545,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   margin-top: var(--space-1);
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-primary);
   font-size: var(--font-xs);
   font-weight: 700;
@@ -537,7 +585,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   min-width: 0;
   border: 0;
   outline: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text);
   /* 16px 避免 iOS 聚焦输入框时自动放大页面 */
   font: inherit;
@@ -669,8 +717,8 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   left: 8px;
   padding: 2px 6px;
   border-radius: 2px;
-  background: rgb(9 18 14 / 58%);
-  color: #f7f0e2;
+  background: var(--tone-85f3d768);
+  color: var(--tone-f7f0e2);
   font-size: 10px;
   font-weight: 700;
 }
@@ -751,7 +799,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   height: var(--tap-min);
   border: 0;
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-primary);
   font-size: var(--font-lg);
 }

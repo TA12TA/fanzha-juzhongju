@@ -45,8 +45,8 @@ function apply(){
 </template>
 <style scoped>
 .after{display:grid;gap:8px;margin:10px 0;font-size:14px}
-.after button{border:1px solid #216aca;color:#185bb5;background:white;border-radius:20px;padding:9px 14px}
+.after button{border:1px solid var(--tone-216aca);color:var(--tone-185bb5);background:var(--tone-white);border-radius:20px;padding:9px 14px}
 .after button:disabled{opacity:.45}
 .after label{display:block;margin:8px 0}
-.after input,.after select{width:7em;padding:7px;border:1px solid #8997ad;border-radius:8px}
+.after input,.after select{width:7em;padding:7px;border:1px solid var(--tone-8997ad);border-radius:8px}
 </style>

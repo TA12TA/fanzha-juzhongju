@@ -164,7 +164,11 @@ async function click(wrapper: VueWrapper, label: string): Promise<void> {
       .join(' | ')
     throw new Error(`找不到「${label}」按钮。当前可用：${available}`)
   }
+  const pay=target.classes().includes('request__confirm')
+  const abandon=target.classes().includes('abandon')
   await target.trigger('click')
+  if(pay) for(let i=0;i<6;i++) await wrapper.get('.pin-digit').trigger('click')
+  if(abandon) await wrapper.get('.abandon-final').trigger('click')
 }
 
 /** 等待「提交后解锁」的微任务。 */
@@ -324,7 +328,7 @@ beforeEach(() => {
 describe('E. 整部手机的交互（B01–B14）', () => {
   it('B01/B08 锁屏上滑解锁 → 桌面：先看到独立桌面，不是答题页', async () => {
     const wrapper = await mountApp()
-    expect(wrapper.text()).toContain('反诈局中局：你的手机')
+    expect(wrapper.get('.lock').text()).not.toMatch(/反诈局中局|刷单返利|冒充客服退款|冒充公检法/)
     expect(wrapper.text()).toContain('上滑解锁')
 
     await swipeUnlock(wrapper)
@@ -513,6 +517,28 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     expect(findButton(wrapper, '确认垫付')).toBeUndefined()
   })
 
+  it('支付方式、退格和两级撤销不扣款，任意六位仅结算一次', async () => {
+    const w = await mountApp()
+    await startAndReachPayment(w)
+    await w.get('.pay-method select').setValue('微信钱包')
+    await w.get('.request__confirm').trigger('click')
+    expect(w.get('.pin').text()).toContain('微信钱包')
+    for(let n=0;n<5;n++)await w.get('.pin-digit').trigger('click')
+    expect(readSave()?.balance).toBe(800)
+    await w.get('[aria-label=退格]').trigger('click')
+    expect(w.get('.dots').text()).toBe('●●●●')
+    await w.get('.keys button:nth-child(10)').trigger('click')
+    await w.get('.abandon').trigger('click')
+    await w.get('.quit-pay .btn--primary').trigger('click')
+    expect(readSave()?.balance).toBe(800)
+    await w.get('.request__confirm').trigger('click')
+    expect(w.get('.dots').text()).toBe('')
+    for(const i of [0,1,8,2,4,6])await w.findAll('.pin-digit')[i]!.trigger('click')
+    await flush()
+    expect(readSave()?.balance).toBe(700)
+    expect(readSave()?.paidCount).toBe(1)
+  })
+
   it('A08 连点确认只扣一次款', async () => {
     const wrapper = await mountApp()
     await startAndReachPayment(wrapper)
@@ -521,6 +547,9 @@ describe('E. 整部手机的交互（B01–B14）', () => {
     expect(confirm).toBeTruthy()
     await confirm?.trigger('click')
     await confirm?.trigger('click')
+    expect(readSave()?.balance).toBe(800)
+    const digit=wrapper.get('.pin-digit')
+    for(let i=0;i<7;i++)await digit.trigger('click')
     await flush()
 
     const saved = readSave()
@@ -1174,8 +1203,8 @@ describe('M. 音效覆盖：没有静音按钮', () => {
     expect(audio.count(), '解锁应出声').toBeGreaterThan(before)
   })
 
-  it('M02 桌面十个入口每一个都有音效', async () => {
-    // 十个入口点击后都会切视图，因此每个都用全新挂载，避免互相影响
+  it('M02 桌面十九个独立应用及服务入口每一个都有音效', async () => {
+    // 十九个独立应用及服务入口点击后都会切视图，因此每个都用全新挂载，避免互相影响
     for (const label of [
       '微信',
       '支付宝',
@@ -1294,18 +1323,18 @@ describe('M. 音效覆盖：没有静音按钮', () => {
  */
 describe('N. 桌面外观（真实手机样式）', () => {
   const dockLabels = ['电话', '短信', '微信', '支付宝']
-  const gridLabels = ['淘宝', '网易云音乐', '抖音', '相册', '设置', '国家反诈中心']
+  const gridLabels = ['淘宝', '网易云音乐', '抖音', '相册', '设置', '国家反诈中心','美团','铁路12306','滴滴出行','话费','生活缴费','校园卡','公交卡','电影票','公益']
 
-  it('N01 图标分布在程序坞与网格区，十个入口一个不少', async () => {
+  it('N01 图标分布在程序坞与网格区，十九个独立应用及服务入口一个不少', async () => {
     const wrapper = await mountApp()
     await swipeUnlock(wrapper)
 
     const dock = wrapper.findAll('.dock .app')
     const grid = wrapper.findAll('.apps .app')
     expect(dock.length, '程序坞应有 4 个应用').toBe(4)
-    expect(grid.length, '网格区应有 6 个入口').toBe(6)
+    expect(grid.length, '网格区应有 15 个应用和服务').toBe(15)
 
-    // 十个入口恰好各出现一次，没有重复也没有遗漏
+    // 十九个独立应用及服务入口恰好各出现一次，没有重复也没有遗漏
     const labels = [...dock, ...grid].map((b) => b.text().replace(/\s+/g, ''))
     for (const label of [...dockLabels, ...gridLabels]) {
       expect(labels.filter((l) => l.includes(label)), `「${label}」应恰好出现一次`).toHaveLength(1)
@@ -1318,14 +1347,14 @@ describe('N. 桌面外观（真实手机样式）', () => {
     await swipeUnlock(wrapper)
 
     const buttons = wrapper.findAll('.home .app')
-    expect(buttons.length).toBe(10)
+    expect(buttons.length).toBe(19)
     for (const btn of buttons) {
       // 图标容器只包含「图标 + 标签（+ 角标）」，不应再有卡片式的额外结构
       const classes = btn.classes()
       expect(classes).toContain('app')
       // 不再有旧的卡片式类名残留
       expect(classes).not.toContain('app--card')
-      expect(btn.find('.app__glyph').exists(), '每个图标都应有图标本体').toBe(true)
+      expect(btn.find('.app__glyph,.shortcut').exists(), '每个图标都应有图标本体').toBe(true)
       expect(btn.find('.app__label').exists(), '每个图标都应有文字标签').toBe(true)
     }
   })
@@ -2275,7 +2304,8 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     finishFlight(wrapper)
     await flush()
     // 落在第一部手机对应的关卡（第一关），而不是后来点的那两部
-    expect(wrapper.text()).toContain('刷单返利')
+    expect(wrapper.get('.lock').attributes('data-slot')).toBe('第一关')
+    expect(wrapper.get('.lock').text()).not.toMatch(/刷单返利|冒充公检法|冒充客服退款|反诈局中局/)
     expect(wrapper.text()).not.toContain('冒充客服退款')
   })
 
@@ -2342,7 +2372,8 @@ describe('Y. 关卡大厅（书桌选关）', () => {
 
     await tapPhone(wrapper, 2)
     expect(wrapper.find('.lock__surface').exists(), '第三关应落在锁屏').toBe(true)
-    expect(wrapper.text()).toContain('冒充公检法')
+    expect(wrapper.get('.lock').attributes('data-slot')).toBe('第三关')
+    expect(wrapper.get('.lock').text()).not.toMatch(/刷单返利|冒充公检法|冒充客服退款|反诈局中局/)
   })
 
   it('Y09b 第三关：挂断核实 → 提前识破且不扣款', async () => {
@@ -2368,7 +2399,12 @@ describe('Y. 关卡大厅（书桌选关）', () => {
     await swipeUnlock(wrapper)
     await clickDesktopApp(wrapper, '微信')
     await dismissAntifraud(wrapper)
-    await click(wrapper, '条新消息')
+    // The last message may already have arrived while the warning was open.
+    const pendingMessages = wrapper.find('.chat__skip')
+    if (pendingMessages.exists()) {
+      expect(pendingMessages.text()).toContain('条新消息')
+      await pendingMessages.trigger('click')
+    }
     await flush()
 
     expect(wrapper.text(), '应看到对方发来的协查通知').toContain('协查通知（对方发来的文件）')
@@ -2520,7 +2556,8 @@ describe('Y. 关卡大厅（书桌选关）', () => {
 
     expect(wrapper.find('.desk').exists(), '应离开书桌进入手机').toBe(false)
     // 换了一部手机：锁屏副标题跟着变
-    expect(wrapper.text(), '第二关的锁屏应写明本关标题').toContain('冒充客服退款')
+    expect(wrapper.get('.lock').attributes('data-slot')).toBe('第二关')
+    expect(wrapper.get('.lock').text()).not.toMatch(/刷单返利|冒充公检法|冒充客服退款|反诈局中局/)
     expect(wrapper.text(), '不应还显示第一关的标题').not.toContain('刷单返利')
 
     // 解锁进桌面 → 微信：会话是「客服」，不是兼职群

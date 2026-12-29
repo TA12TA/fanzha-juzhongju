@@ -128,9 +128,9 @@ const emit = defineEmits<{
   gap: var(--space-3);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  border: 1px solid rgb(226 201 163 / 20%);
-  background: linear-gradient(135deg, #1d3b30, #132a22);
-  color: #f8f1e4;
+  border: 1px solid var(--tone-f5f7e397);
+  background: linear-gradient(135deg, var(--tone-1d3b30), var(--tone-132a22));
+  color: var(--tone-f8f1e4);
   box-shadow: var(--shadow-card);
 }
 
@@ -142,7 +142,7 @@ const emit = defineEmits<{
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 16%);
+  background: var(--tone-69b23e0a);
   overflow: hidden;
 }
 
@@ -166,7 +166,7 @@ const emit = defineEmits<{
 
 .appbrand__desc {
   font-size: var(--font-xs);
-  color: #c8b99f;
+  color: var(--tone-c8b99f);
 }
 
 /* 本关正确做法 */

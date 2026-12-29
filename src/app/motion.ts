@@ -9,7 +9,8 @@ export function animate(el:Element|null,frames:Keyframe[],duration=350){
 // An inert, short lived copy keeps the previous frame visible without mounting Vue twice.
 export function exitFrame(node:HTMLElement,frames:Keyframe[],duration=310){
   if(reduced() || !node.isConnected)return
-  const {left,top,width,height}=node.getBoundingClientRect()
+  const {left,top,width,height}=node.classList.contains('viewport__page')
+    ? node.parentElement!.getBoundingClientRect() : node.getBoundingClientRect()
   if(!width || !height)return
   const layer=document.createElement('div')
   layer.inert=true
@@ -43,11 +44,17 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     if(!b)return
     lastBack=b.matches('.appbar__back,.nav__btn,[aria-label^=返回],.detail__back')
     if(view.value==='home'){
-      const icon=b.querySelector('.app__glyph,.service,.dir-icon')??b.closest('.folder-btn')?.querySelector('span')
-      origin=icon?.getBoundingClientRect()
+      const icon=b.querySelector('.app__glyph,.shortcut,.service,.dir-icon')??b.closest('.folder-btn')?.querySelector('span')
+      const surface=page()
+      if(surface && icon){
+        const base=surface.parentElement!.getBoundingClientRect()
+        const live=surface.getBoundingClientRect(), box=icon.getBoundingClientRect()
+        const sx=base.width/live.width,sy=base.height/live.height
+        origin=new DOMRect(base.left+(box.left-live.left)*sx,base.top+(box.top-live.top)*sy,box.width*sx,box.height*sy)
+      }else origin=undefined
       const pane=frame.value?.querySelector('.home__scroll')
       homePage.scroll=pane?.scrollTop??0
-      homePage.page=pane?.querySelector('.service')?1:0
+      homePage.page=pane?.getAttribute('data-page')==='1'?1:0
     }
     if(reduced())return
     const container=page()
@@ -67,7 +74,7 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
   watch(view,(next,prev)=>{
     const old=page()
     if(!old||reduced())return
-    const rect=old.getBoundingClientRect()
+    const rect=old.parentElement!.getBoundingClientRect()
     if(prev==='home'){
       source=next
       if(origin)locations.set(next,{box:origin,...homePage})
@@ -75,7 +82,7 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     }
     const entry=locations.get(source)
     const backHome=next==='home' && prev!=='intro'
-    if(backHome && entry)exitFrame(old,[{transform:old.style.transform||'none',borderRadius:'0',opacity:1},folded(entry.box,rect)],360)
+    if(backHome && entry)exitFrame(old,[{transform:getComputedStyle(old).transform,borderRadius:'0',opacity:1},folded(entry.box,rect)],360)
     else if(prev==='intro')exitFrame(old,[{transform:'none'},{transform:'translateY(-100%)',opacity:0}],380)
     void nextTick(()=>{
       const el=page()
@@ -84,8 +91,8 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
       if(backHome){
         animate(el,[{transform:'scale(1.05)',opacity:.78},{transform:'none',opacity:1}],370)
       }else if(prev==='home'&&entry){
-        animate(el,[folded(entry.box,rect),{transform:'none',borderRadius:0,opacity:1}],430)
-      }else animate(el,[{transform:'translateX('+(lastBack?'-32':'65')+'%)',opacity:.55},{transform:'none',opacity:1}],340)
+        animate(el,[folded(entry.box,rect),{transform:'none',borderRadius:0,opacity:1}],350)
+      }else animate(el,[{transform:'translateX('+(lastBack?'-32':'65')+'%)',opacity:.55},{transform:'none',opacity:1}],300)
     })
   })
   let startX=0,startY=0,dx=0,dy=0,mode='',dragged:HTMLElement|null=null

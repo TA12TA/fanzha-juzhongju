@@ -54,7 +54,7 @@ function start(): void {
   align-items: center;
   justify-content: center;
   padding: var(--space-5);
-  background: rgb(3 8 5 / 58%);
+  background: var(--tone-094343fc);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
@@ -68,8 +68,8 @@ function start(): void {
   background: var(--c-surface);
   color: var(--c-text);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 20%),
-    0 22px 60px rgb(0 0 0 / 36%);
+    0 0 0 1px var(--tone-fda3cb23),
+    0 22px 60px var(--tone-2feaa9a6);
 }
 
 .work-intro__title {

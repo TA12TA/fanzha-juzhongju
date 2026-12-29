@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {useSheetMotion} from '@/app/sheetMotion'
+const {grab,slide,release}=useSheetMotion(()=>closeOverlays())
 import TransferText from '@/components/TransferText.vue'
 import {output,silence,videoSession,setGain} from '@/app/output'
 
@@ -585,7 +587,7 @@ onBeforeUnmount(() => {
     <div v-if="commentsOpen || shareOpen" class="sheet-layer">
     <!-- 评论面板 -->
     <div v-if="commentsOpen && active" :data-target="active.id" class="sheet" role="dialog" aria-modal="true" aria-label="评论">
-      <header class="sheet__head">
+      <header class="sheet__head" @pointerdown="grab" @pointermove="slide" @pointerup="release" @pointercancel="release">
         <span>评论 {{ commentCount(active) }}</span>
         <button type="button" class="sheet__close" aria-label="关闭评论" @click="closeOverlays">✕</button>
       </header>
@@ -606,7 +608,7 @@ onBeforeUnmount(() => {
 
     <!-- 分享面板：只在本机展示，不跳外部应用 -->
     <div v-if="shareOpen && active" :data-target="active.id" class="sheet" role="dialog" aria-modal="true" aria-label="分享">
-      <header class="sheet__head">
+      <header class="sheet__head" @pointerdown="grab" @pointermove="slide" @pointerup="release" @pointercancel="release">
         <span>分享给</span>
         <button type="button" class="sheet__close" aria-label="关闭分享" @click="closeOverlays">✕</button>
       </header>
@@ -631,8 +633,8 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #060b08;
-  color: #f7f0e2;
+  background: var(--tone-060b08);
+  color: var(--tone-f7f0e2);
 }
 
 /* 顶部悬浮栏 */
@@ -647,7 +649,7 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   min-height: 52px;
   padding: var(--space-1) var(--space-3);
-  background: linear-gradient(180deg, rgb(0 0 0 / 52%), transparent);
+  background: linear-gradient(180deg, var(--tone-d4e326d3), var(--tone-transparent));
 }
 
 .feedhead__back,
@@ -660,8 +662,8 @@ onBeforeUnmount(() => {
 .feedhead__back {
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: #fff;
+  background: var(--tone-transparent);
+  color: var(--tone-fff);
   font-size: 22px;
 }
 
@@ -677,14 +679,14 @@ onBeforeUnmount(() => {
   min-height: 40px;
   padding: 0 2px;
   border: 0;
-  background: transparent;
-  color: rgb(245 248 255 / 64%);
+  background: var(--tone-transparent);
+  color: var(--tone-7793a4c5);
   font-size: var(--font-sm);
   font-weight: 700;
 }
 
 .feedhead__tab--on {
-  color: #fff;
+  color: var(--tone-fff);
 }
 
 .feedhead__tab--on::after {
@@ -695,7 +697,7 @@ onBeforeUnmount(() => {
   width: 18px;
   height: 2px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--tone-fff);
   transform: translateX(-50%);
 }
 
@@ -718,7 +720,7 @@ onBeforeUnmount(() => {
   height: 100%;
   overflow: hidden;
   scroll-snap-align: start;
-  background: #060b08;
+  background: var(--tone-060b08);
 }
 
 .clip__image {
@@ -737,7 +739,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #000;
+  background: var(--tone-000);
 }
 
 .clip__veil {
@@ -755,10 +757,10 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 58px;
   height: 58px;
-  border: 1px solid rgb(255 255 255 / 42%);
+  border: 1px solid var(--tone-6bb8a08c);
   border-radius: 50%;
-  background: rgb(4 8 14 / 42%);
-  color: #fff;
+  background: var(--tone-fe0fe012);
+  color: var(--tone-fff);
   transform: translate(-50%, -50%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -795,10 +797,10 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 2px solid #fff;
+  border: 2px solid var(--tone-fff);
   border-radius: 50%;
-  background: #3f6f5c;
-  color: #fff;
+  background: var(--tone-3f6f5c);
+  color: var(--tone-fff);
   font-size: var(--font-sm);
   font-weight: 700;
 }
@@ -813,7 +815,7 @@ onBeforeUnmount(() => {
   height: 16px;
   border-radius: 50%;
   background: var(--c-danger);
-  color: #fff;
+  color: var(--tone-fff);
   font-size: 12px;
   line-height: 1;
   transform: translateX(-50%);
@@ -827,11 +829,11 @@ onBeforeUnmount(() => {
   min-width: 42px;
   padding: 0;
   border: 0;
-  background: transparent;
-  color: #fff;
+  background: var(--tone-transparent);
+  color: var(--tone-fff);
   font-size: 24px;
   line-height: 1.1;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+  text-shadow: 0 1px 4px var(--tone-d5e99793);
 }
 
 .rail__icon {
@@ -846,7 +848,7 @@ onBeforeUnmount(() => {
 }
 
 .rail__btn--on > :first-child {
-  color: #e3a477;
+  color: var(--tone-e3a477);
 }
 
 /* 左下文案 */
@@ -859,7 +861,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  text-shadow: 0 1px 5px rgb(0 0 0 / 62%);
+  text-shadow: 0 1px 5px var(--tone-aaa8664f);
 }
 
 .clip__author {
@@ -875,13 +877,13 @@ onBeforeUnmount(() => {
 
 .clip__title span {
   font-weight: 400;
-  color: rgb(247 240 226 / 76%);
+  color: var(--tone-ffc75d5c);
 }
 
 .clip__blurb {
   font-size: var(--font-xs);
   line-height: 1.5;
-  color: rgb(247 240 226 / 76%);
+  color: var(--tone-ffc75d5c);
 }
 
 .clip__music {
@@ -892,7 +894,7 @@ onBeforeUnmount(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11px;
-  color: rgb(247 240 226 / 82%);
+  color: var(--tone-15c03904);
 }
 
 /* 底部播放控制条：播放/暂停、可拖动进度、时间、静音 */
@@ -907,8 +909,8 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   min-height: 56px;
   padding: 4px var(--space-3) calc(var(--space-2) + var(--safe-bottom));
-  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 72%));
-  color: #fff;
+  background: linear-gradient(180deg, var(--tone-transparent), var(--tone-17e64dbe));
+  color: var(--tone-fff);
 }
 
 .clip__transportbtn {
@@ -920,12 +922,12 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 12%);
+  background: var(--tone-a0ac8502);
   color: inherit;
 }
 
 .clip__transportbtn:active {
-  background: rgb(255 255 255 / 24%);
+  background: var(--tone-85dba6b4);
 }
 
 .clip__transportbtn svg {
@@ -939,7 +941,7 @@ onBeforeUnmount(() => {
   min-width: 0;
   height: 24px;
   margin: 0;
-  accent-color: #f7f0e2;
+  accent-color: var(--tone-f7f0e2);
   cursor: pointer;
 }
 
@@ -948,7 +950,7 @@ onBeforeUnmount(() => {
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
-  color: rgb(255 255 255 / 86%);
+  color: var(--tone-ee843374);
 }
 
 .video__loading {
@@ -962,9 +964,9 @@ onBeforeUnmount(() => {
   gap: var(--space-3);
   padding: calc(var(--space-6) + var(--safe-top)) var(--space-5) calc(var(--space-6) + var(--safe-bottom));
   background:
-    radial-gradient(70% 48% at 50% 38%, rgb(46 91 71 / 34%), transparent 72%),
-    linear-gradient(155deg, #14251e, #07100c);
-  color: #f7f0e2;
+    radial-gradient(70% 48% at 50% 38%, var(--tone-02158273), var(--tone-transparent) 72%),
+    linear-gradient(155deg, var(--tone-14251e), var(--tone-07100c));
+  color: var(--tone-f7f0e2);
   text-align: center;
 }
 
@@ -976,7 +978,7 @@ onBeforeUnmount(() => {
   height: var(--tap-min);
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 8%);
+  background: var(--tone-7f46531f);
   color: inherit;
   font-size: 20px;
 }
@@ -986,10 +988,10 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 72px;
   height: 72px;
-  border: 1px solid rgb(255 255 255 / 16%);
+  border: 1px solid var(--tone-69b23e0a);
   border-radius: 22px;
-  background: rgb(255 255 255 / 7%);
-  color: #c8a064;
+  background: var(--tone-3fb99aa4);
+  color: var(--tone-c8a064);
 }
 
 .video__loadingtitle {
@@ -1003,20 +1005,20 @@ onBeforeUnmount(() => {
   height: 5px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(255 255 255 / 18%);
+  background: var(--tone-15d6a68c);
 }
 
 .video__loadingbar span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #f7f0e2;
+  background: var(--tone-f7f0e2);
   transition: width 180ms linear;
 }
 
 .video__loadingmeta {
   font-size: var(--font-xs);
-  color: rgb(247 240 226 / 62%);
+  color: var(--tone-d00967b3);
 }
 
 .video__empty {
@@ -1028,18 +1030,18 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  background: #060b08;
-  color: rgb(247 240 226 / 70%);
+  background: var(--tone-060b08);
+  color: var(--tone-4afacb7e);
   font-size: var(--font-sm);
 }
 
 .video__emptybtn {
   min-height: var(--tap-min);
   padding: 0 var(--space-4);
-  border: 1px solid rgb(255 255 255 / 26%);
+  border: 1px solid var(--tone-c0c21c3d);
   border-radius: 999px;
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
+  background: var(--tone-7f46531f);
+  color: var(--tone-fff);
   font-size: var(--font-sm);
 }
 
@@ -1050,7 +1052,7 @@ onBeforeUnmount(() => {
   display:flex;
   flex-direction:column-reverse;
   z-index:11;
-  background:rgb(0 0 0 / 36%);
+  background:var(--tone-2feaa9a6);
 }
 .sheet {
   position:relative;
@@ -1061,9 +1063,9 @@ onBeforeUnmount(() => {
   max-height: 62%;
   padding: var(--space-3) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: #0d1713;
-  color: #f7f0e2;
-  box-shadow: 0 -8px 28px rgb(0 0 0 / 40%);
+  background: var(--tone-0d1713);
+  color: var(--tone-f7f0e2);
+  box-shadow: 0 -8px 28px var(--tone-365a985a);
   animation: sheet-in var(--dur-base) ease both;
 }
 
@@ -1081,7 +1083,7 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   flex: none;
   padding-bottom: var(--space-2);
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  border-bottom: 1px solid var(--tone-fa8c7339);
   font-size: var(--font-sm);
   font-weight: 700;
 }
@@ -1090,7 +1092,7 @@ onBeforeUnmount(() => {
   width: var(--tap-min);
   height: var(--tap-min);
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   font-size: var(--font-md);
 }
@@ -1118,21 +1120,21 @@ onBeforeUnmount(() => {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 14%);
+  background: var(--tone-d082a98c);
   font-size: 11px;
 }
 
 .comment__text {
   font-size: var(--font-xs);
   line-height: 1.6;
-  color: rgb(245 248 255 / 84%);
+  color: var(--tone-8d0b0d89);
 }
 
 .comments__note {
   flex: none;
   margin: 0 0 var(--space-2);
   font-size: 11px;
-  color: rgb(245 248 255 / 54%);
+  color: var(--tone-8ab91588);
 }
 
 .commentform {
@@ -1146,11 +1148,11 @@ onBeforeUnmount(() => {
   min-width: 0;
   min-height: 40px;
   padding: 0 var(--space-3);
-  border: 1px solid rgb(255 255 255 / 16%);
+  border: 1px solid var(--tone-69b23e0a);
   border-radius: 999px;
   outline: none;
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
+  background: var(--tone-7f46531f);
+  color: var(--tone-fff);
   font: inherit;
   font-size: 16px;
 }
@@ -1161,8 +1163,8 @@ onBeforeUnmount(() => {
   padding: 0 var(--space-3);
   border: 0;
   border-radius: 999px;
-  background: #f5f8ff;
-  color: #111821;
+  background: var(--tone-f5f8ff);
+  color: var(--tone-111821);
   font-size: var(--font-sm);
   font-weight: 700;
 }
@@ -1187,7 +1189,7 @@ onBeforeUnmount(() => {
   padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
-  background: rgb(255 255 255 / 7%);
+  background: var(--tone-3fb99aa4);
   color: inherit;
   font-size: var(--font-xs);
 }
@@ -1198,7 +1200,7 @@ onBeforeUnmount(() => {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 16%);
+  background: var(--tone-69b23e0a);
   font-size: var(--font-sm);
   font-weight: 700;
 }
@@ -1206,7 +1208,7 @@ onBeforeUnmount(() => {
 .sheet__mask {
   flex: 1;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
 }
 
 .toast {
@@ -1216,8 +1218,8 @@ onBeforeUnmount(() => {
   z-index: 14;
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 72%);
-  color: #fff;
+  background: var(--tone-17e64dbe);
+  color: var(--tone-fff);
   font-size: var(--font-xs);
   transform: translateX(-50%);
 }

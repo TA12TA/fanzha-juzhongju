@@ -7,10 +7,10 @@ import { useBeijingClock } from '@/app/clock'
 import { musicState, togglePlay, nextTrack, currentTrack } from '@/app/musicPlayer'
 import { playSound } from '@/app/sound'
 import { useSettings } from '@/app/settings'
-import { resolveTheme } from '@/app/theme'
-import { computed } from 'vue'
+
+
 const { settings, setSound, setTheme } = useSettings()
-const theme = computed(()=>resolveTheme(settings.value.theme,Number(time.value?.slice(0,2) ?? 12)))
+
 const { time, date } = useBeijingClock()
 defineProps<{ locked?: boolean; list?:boolean }>()
 </script>
@@ -28,17 +28,17 @@ defineProps<{ locked?: boolean; list?:boolean }>()
         :aria-pressed="k==='charging'? charging:device[k]"
         @click="toggle(k); if(k==='torch')light(); playSound(k === 'charging' && device.charging ? 'charge' : 'toggle')"
       >
-        <svg class="control-symbol" aria-hidden="true" :style="{maskImage:'url('+iconFile('control'+i)+')'}"></svg>{{ name }}
+        <span class="control-symbol" aria-hidden="true" :style="{'--symbol':'url('+iconFile('control'+i)+')'}"></span>{{ name }}
       </button>
       <button :aria-pressed="!settings.sound" @click="setSound(!settings.sound)">
-        <svg class="control-symbol" aria-hidden="true" :style="{maskImage:'url('+iconFile('control10')+')'}"></svg>静音
+        <span class="control-symbol" aria-hidden="true" :style="{'--symbol':'url('+iconFile('control10')+')'}"></span>静音
       </button>
-      <button :aria-pressed="theme==='night'" @click="setTheme(theme==='night'?'day':'night')">
-        <svg class="control-symbol" aria-hidden="true" :style="{maskImage:'url('+iconFile('control11')+')'}"></svg>深色模式
+      <button :aria-pressed="settings.theme==='night'" @click="setTheme(settings.theme==='night'?'day':'night')">
+        <span class="control-symbol" aria-hidden="true" :style="{'--symbol':'url('+iconFile('control11')+')'}"></span>深色模式
       </button>
     </div>
-    <label>亮度<input type="range" min="25" max="100" v-model.number="device.brightness" /></label>
-    <label>音量<input type="range" min="0" max="100" v-model.number="device.volume" /></label>
+    <label>亮度<input type="range" min="25" max="100" :style="{'--fill':(device.brightness-25)/0.75+'%'}" v-model.number="device.brightness" /></label>
+    <label>音量<input type="range" min="0" max="100" :style="{'--fill':device.volume+'%'}" v-model.number="device.volume" /></label>
     <div v-if="!locked&&!list" class="media">
       {{ device.bluetooth ? "蓝牙耳机" : "扬声器" }} · {{ currentTrack.title }}
       <button @click="togglePlay">{{ musicState.playing ? '暂停' : '播放' }}</button>
@@ -52,8 +52,8 @@ defineProps<{ locked?: boolean; list?:boolean }>()
   gap: 12px;
   border-radius: 22px;
   padding: 16px;
-  background: linear-gradient(140deg, #203346ef, #172134e8);
-  color: #fff;
+  background: linear-gradient(140deg, var(--tone-203346ef), var(--tone-172134e8));
+  color: var(--tone-fff);
 }
 header {
   font-size: 12px;
@@ -68,7 +68,7 @@ strong {
   align-items: center;
   gap: 5px;
 }
-.tiles svg {
+.tiles .control-symbol {
   width: 24px;
   height: 24px;
 }
@@ -82,11 +82,11 @@ button {
   border-radius: 18px;
   padding: 10px 4px;
   font-size: 13px;
-  background: #ffffff25;
-  color: white;
+  background: var(--tone-ffffff25);
+  color: var(--tone-white);
 }
 button[aria-pressed='true'] {
-  background: #1066ce;
+  background: var(--tone-1066ce);
 }
 label,
 .media {
@@ -98,7 +98,7 @@ label,
 input {
   flex: 1;
   min-width: 0;
-  accent-color: #74befb;
+  accent-color: var(--tone-74befb);
 }
 .media button {
   padding: 7px 10px;

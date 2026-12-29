@@ -590,8 +590,8 @@ async function main() {
     await cdp.screenshot(path.join(shotsDir, '01-intro.png'))
     let text = await cdp.text()
     record(
-      '锁屏显示标题与上滑提示',
-      text.includes('反诈局中局：你的手机') && text.includes('上滑解锁'),
+      '锁屏隐藏作品名和关卡，显示上滑提示',
+      !/反诈局中局|刷单返利|冒充客服退款|冒充公检法/.test(text) && text.includes('上滑解锁'),
     )
 
     // 轻微上滑（不足阈值）应回弹，不解锁
@@ -1056,6 +1056,8 @@ async function main() {
     record('离开待付款页后请求仍待确认', text.includes('确认垫付 100 元'))
 
     await cdp.click('确认垫付 100 元')
+    await sleep(120)
+    await cdp.eval("for(let i=0;i<6;i++)document.querySelector('.pin-digit').click();return true")
     await sleep(200)
     text = await cdp.text()
     record(
@@ -1094,6 +1096,8 @@ async function main() {
     record('追加页金额为 300 且显示当前余额 700', text.includes('确认垫付 300 元') && text.includes('700'))
 
     await cdp.click('确认垫付 300 元')
+    await sleep(120)
+    await cdp.eval("for(let i=0;i<6;i++)document.querySelector('.pin-digit').click();return true")
     await sleep(200)
     await cdp.screenshot(path.join(shotsDir, '05-ending-loss.png'))
     text = await cdp.text()
@@ -1118,6 +1122,8 @@ async function main() {
     await cdp.click('接下任务')
     await dismissAntifraud()
     await cdp.click('取消，不参与')
+    await sleep(120)
+    await cdp.click('确认放弃')
     await sleep(200)
     await cdp.screenshot(path.join(shotsDir, '07-ending-stop.png'))
     text = await cdp.text()
@@ -1154,7 +1160,7 @@ async function main() {
     await cdp.click('清掉，重来')
     await sleep(200)
     text = await cdp.text()
-    record('确认后回到锁屏', text.includes('上滑解锁') && text.includes('反诈局中局：你的手机'))
+    record('确认后回到锁屏', text.includes('上滑解锁') && !/反诈局中局|刷单返利|冒充客服退款|冒充公检法/.test(text))
 
     // 7) 损坏存档回退（用当前 v2 存档结构：伪造一个不存在的节点）
     await cdp.eval(
@@ -1234,6 +1240,8 @@ async function main() {
     await cdp.click('接下任务')
     await dismissAntifraud() // 垫付前会弹反诈警告（减弱动效下也照样弹）
     await cdp.click('确认垫付 100 元')
+    await sleep(120)
+    await cdp.eval("for(let i=0;i<6;i++)document.querySelector('.pin-digit').click();return true")
     await sleep(200)
     text = await cdp.text()
     record('减弱动效下仍可完成付款流程', text.includes('700') && text.includes('平台内显示'))
@@ -1371,7 +1379,7 @@ async function main() {
 
     // 图标风格统一：十个入口（网格区 + 程序坞）尺寸与圆角一致
     const iconStyles = await cdp.eval(`
-      const list = [...document.querySelectorAll('.home .app .app__glyph')].map(g => {
+      const list = [...document.querySelectorAll('.home .app .app__glyph,.home .shortcut,.home .folder-btn>span')].map(g => {
         const cs = getComputedStyle(g);
         const r = g.getBoundingClientRect();
         return { size: Math.round(r.width) + 'x' + Math.round(r.height), radius: cs.borderRadius };
@@ -1379,10 +1387,10 @@ async function main() {
       return list;
     `)
     const uniformIcons =
-      iconStyles.length === 10 &&
+      iconStyles.length === 20 &&
       iconStyles.every((s) => s.size === iconStyles[0].size && s.radius === iconStyles[0].radius)
     record(
-      '十个桌面入口尺寸与圆角统一（含程序坞）',
+      '二十个桌面入口尺寸与圆角统一（含程序坞）',
       uniformIcons,
       `共 ${iconStyles.length} 个，首个=${JSON.stringify(iconStyles[0])}`,
     )
@@ -1440,7 +1448,7 @@ async function main() {
       return list;
     `)
     const allBare =
-      iconNoCard.length === 10 &&
+      iconNoCard.length === 19 &&
       iconNoCard.every(
         (s) => s.border === 'none' && s.bg === 'rgba(0, 0, 0, 0)' && s.pad === '0px',
       )
@@ -1500,7 +1508,7 @@ async function main() {
     `)
     record(
       '关卡进行中不再显示「关卡」入口',
-      desktopEntries.count === 10 && desktopEntries.hasLevels === false,
+      desktopEntries.count === 19 && desktopEntries.hasLevels === false,
       `入口=${desktopEntries.labels.join(' / ')}`,
     )
     record(
@@ -1568,14 +1576,14 @@ async function main() {
     const switched = await cdp.eval(`
       return {
         onDesk: !!document.querySelector('.desk'),
-        onLock: !!document.querySelector('.lock__surface'),
+        onLock: !!document.querySelector('.lock__surface'), slot:document.querySelector('.lock')?.dataset.slot,
         flyGone: !document.querySelector('.desk__fly'),
         text: document.body.innerText || '',
       };
     `)
     record(
-      '点第二部手机后确实换了一部手机（锁屏副标题随之改变）',
-      !switched.onDesk && switched.flyGone && switched.text.includes('冒充客服退款') && !switched.text.includes('刷单返利'),
+      '点第二部手机后确实换了一部手机（锁屏不泄露关卡标题）',
+      !switched.onDesk && switched.flyGone && switched.onLock && switched.slot==='第二关' && !switched.text.includes('冒充客服退款') && !switched.text.includes('刷单返利'),
       switched.onDesk ? '仍在书桌' : `锁屏=${switched.onLock} 飞行层已撤=${switched.flyGone}`,
     )
 
@@ -1607,6 +1615,8 @@ async function main() {
     )
     await cdp.screenshot(path.join(shotsDir, '08-level02-pending.png'))
     await cdp.click('确认转出 200 元')
+    await sleep(120)
+    await cdp.eval("for(let i=0;i<6;i++)document.querySelector('.pin-digit').click();return true")
     await sleep(500)
     const l2After = await cdp.eval(`
       const save = localStorage.getItem('fj-juzhongju:save:v2:level-02');
@@ -1801,6 +1811,8 @@ async function main() {
     await cdp.click('查看这笔保证金')
     await sleep(400)
     await cdp.click('确认转出 300 元')
+    await sleep(120)
+    await cdp.eval("for(let i=0;i<6;i++)document.querySelector('.pin-digit').click();return true")
     await sleep(600)
     const l2End = await cdp.text()
     record('第二关追加后余额 300、累计 500', l2End.includes('300') && l2End.includes('500'))
@@ -2269,11 +2281,20 @@ async function main() {
     const audioOk = await cdp.eval(`return !!document.createElement("audio").canPlayType("audio/wav")`)
 
     if (audioOk) {
+      // Wait for the actual playing event instead of relying on browser decode latency.
+      async function awaitPlayback(condition) {
+        const end = Date.now() + 2400
+        while (Date.now() < end) {
+          if (await cdp.eval('return ' + condition)) return
+          await sleep(60)
+        }
+      }
       const onLock = await cdp.isLocked()
       record('音效测试前处于锁屏', onLock, onLock ? '' : '未回到锁屏，测试前提不成立')
 
       await cdp.swipeUp({ fromY: 640, toY: 430 })
       await sleep(400)
+      await awaitPlayback(`window.__effects.includes('unlock.wav')`)
       const afterUnlock = await cdp.eval(`return window.__effects`)
       record(
         '解锁时成功播放本地提示音',
@@ -2300,6 +2321,7 @@ async function main() {
         return true;
       `)
       await sleep(250)
+      await awaitPlayback(`window.__effects.length > ${beforeAntifraudTile}`)
       const afterAntifraudTile = await cdp.eval(`return window.__effects.length`)
       record(
         '点击桌面「国家反诈中心」大图标有音效',
@@ -2339,6 +2361,7 @@ async function main() {
         return true;
       `)
       await sleep(250)
+      await awaitPlayback(`window.__effects.length > ${beforeRecents}`)
       const afterRecents = await cdp.eval(`return window.__effects.length`)
       record(
         '点击底部「最近任务」键有音效',

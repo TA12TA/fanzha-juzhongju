@@ -258,7 +258,7 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-bottom: 1px solid var(--c-line);
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
 }
@@ -278,33 +278,33 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  color: #fff;
+  color: var(--tone-fff);
   font-size: var(--font-sm);
   font-weight: 700;
 }
 
 .thread__avatar--blue {
-  background: linear-gradient(150deg, #3f9bf5, #1f6fd0);
+  background: linear-gradient(150deg, var(--tone-3f9bf5), var(--tone-1f6fd0));
 }
 
 .thread__avatar--green {
-  background: linear-gradient(150deg, #35b98a, #178a63);
+  background: linear-gradient(150deg, var(--tone-35b98a), var(--tone-178a63));
 }
 
 .thread__avatar--amber {
-  background: linear-gradient(150deg, #e6a64a, #b8781d);
+  background: linear-gradient(150deg, var(--tone-e6a64a), var(--tone-b8781d));
 }
 
 .thread__avatar--rose {
-  background: linear-gradient(150deg, #e0717d, #b14357);
+  background: linear-gradient(150deg, var(--tone-e0717d), var(--tone-b14357));
 }
 
 .thread__avatar--violet {
-  background: linear-gradient(150deg, #a77bf3, #6d45c9);
+  background: linear-gradient(150deg, var(--tone-a77bf3), var(--tone-6d45c9));
 }
 
 .thread__avatar--slate {
-  background: linear-gradient(150deg, #8a93a6, #5f6a7e);
+  background: linear-gradient(150deg, var(--tone-8a93a6), var(--tone-5f6a7e));
 }
 
 .thread__main {
@@ -353,7 +353,7 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
   padding: 0 5px;
   border-radius: 999px;
   background: var(--c-danger);
-  color: #fff;
+  color: var(--tone-fff);
   font-size: 10px;
   font-weight: 700;
 }
@@ -400,13 +400,13 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
   color: var(--c-text);
   font-size: var(--font-sm);
   line-height: 1.6;
-  box-shadow: 0 1px 2px rgb(29 42 37 / 8%);
+  box-shadow: 0 1px 2px var(--tone-6076919b);
 }
 
 .bubble--me {
   border-radius: 14px 4px 14px 14px;
   background: var(--c-primary);
-  color: #fff;
+  color: var(--tone-fff);
 }
 
 .bubble__time {
@@ -449,7 +449,7 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
   border: 0;
   border-radius: 999px;
   background: var(--c-primary);
-  color: #fff;
+  color: var(--tone-fff);
   font-size: var(--font-sm);
   font-weight: 700;
 }

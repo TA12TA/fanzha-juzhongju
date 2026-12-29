@@ -115,6 +115,6 @@ defineExpose({ back })
 
 <style scoped>
 main .card{border-radius:0;border-bottom:1px solid var(--c-line);margin:0;padding:15px 10px}
-main h3{font-size:14px;color:#375e85}main .filegrid{border-radius:16px;background:var(--c-surface);padding:10px}
-main .card:before{content:'预览';background:#e4f1ff;color:#237ce1;border-radius:5px;padding:4px;font-size:11px;margin-right:9px}
+main h3{font-size:14px;color:var(--tone-375e85)}main .filegrid{border-radius:16px;background:var(--c-surface);padding:10px}
+main .card:before{content:'预览';background:var(--tone-e4f1ff);color:var(--tone-237ce1);border-radius:5px;padding:4px;font-size:11px;margin-right:9px}
 </style>

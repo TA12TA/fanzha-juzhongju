@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {useSheetMotion} from '@/app/sheetMotion'
+const {grab,slide,release}=useSheetMotion(()=>{entered.value=0;stage.value='quit'},()=>true)
+import { services,type Offer } from '@/data/services'
+import { iconFile } from '@/data/icons'
 import { deviceStamp } from '@/app/clock'
 import { computed, ref } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
@@ -16,6 +20,24 @@ import type { GameState, OptionId } from '@/game/types'
  * 金额、按钮文案、收支记录、平台数字说明全部由关卡提供，
  * 因此新增关卡不用改本组件。
  */
+const walletBody=ref<HTMLElement>()
+function locate(selector:string){
+ walletBody.value?.querySelector(selector)?.scrollIntoView?.({behavior:'smooth',block:'start'})
+}
+const stage=ref<'summary'|'pin'|'quit'>('summary')
+const method=ref('支付宝余额')
+const entered=ref(0)
+function verify(){
+ const r=request.value
+ if(!r||stage.value!=='pin'||entered.value>=6||props.submitting||props.state.balance<r.amount)return
+ if(++entered.value===6)emit('choose',r.confirm)
+}
+function handleBack(){
+ if(stage.value==='summary')return false
+ stage.value='summary';entered.value=0
+ return true
+}
+defineExpose({handleBack})
 const search=ref('')
 const props = defineProps<{
   state: GameState
@@ -25,6 +47,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  (e:'buy',offer:Offer):void
   (e:'orders'):void
   (e: 'choose', optionId: OptionId): void
   (e: 'back'): void
@@ -50,32 +73,64 @@ const entries=computed(()=>props.state.ledger.filter(r=>
 
 <template>
   <section class="wallet" aria-label="支付宝">
-    <AppHeader :title="BRAND.wallet" show-back @back="emit('back')"><template #action><button class="bill-link" @click="emit('orders')">账单与订单</button></template></AppHeader>
+    <AppHeader :title="BRAND.wallet" show-back @back="handleBack() || emit('back')"><template #action><button class="bill-link" @click="emit('orders')">账单与订单</button></template></AppHeader>
 
-    <div class="wallet__body">
+    <div ref="walletBody" class="wallet__body">
+      <div v-if="!request" class="pay-home">
+        <input v-model="search" type="search" placeholder="搜索收支记录" aria-label="搜索收支记录" @keydown.enter="locate('.records')" />
+        <nav>
+          <button v-for="(label,i) in ['余额','安全','收支','订单']" :key="label" @click="i===3?emit('orders'):locate(['.balance','.account','.records'][i]!)">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path :d="['M2 5h19v15H2z M21 10H14v5h7 M16 12h2','M12 2 3 6v6q1 6 9 10 8-4 9-10V6Z M8 12l3 3 5-6','M3 7h17l-5-5 M21 17H4l5 5','M5 3H19V21L15 19 12 21 9 19 5 21Z M8 8h8M8 12h6'][i]"/></svg>{{label}}
+          </button>
+        </nav>
+      </div>
       <p v-if="request && state.balance < request.amount" role="alert">余额不足，请取消付款或返回账单办理退款。</p>
       <section v-if="request" class="request" aria-label="待确认的付款">
-        <p class="request__title">{{ request.title }}</p>
+        <p class="request__title" @pointerdown="grab" @pointermove="slide" @pointerup="release" @pointercancel="release">收款方 · {{request.recipient??request.title}}</p>
+        <p class="order-ref">订单号 {{request.orderNo??state.node}}</p>
+        <p v-if="stage==='pin'">请输入任意六位数字，请勿输入真实密码</p>
+        <template v-if="stage==='summary'">
+        <p class="sr-only">{{ request.title }}</p>
         <p class="request__amount">{{ request.amount }} <span>元</span></p>
+        <label class="pay-method">付款方式<select v-model="method"><option>支付宝余额</option><option>微信钱包</option></select></label>
+        <p class="pay-safe">共用余额　¥{{state.balance}}</p>
+        <p class="pay-safe">请核实收款方及金额，谨防诈骗</p>
         <div class="request__actions">
           <button
             type="button"
             class="btn btn--primary request__confirm"
             :disabled="submitting || state.balance < request.amount"
-            @click="emit('choose', request.confirm)"
+            @click="stage='pin';entered=0"
           >
             {{ confirmLabel }}
           </button>
           <button
             type="button"
-            class="btn btn--secondary"
+            class="btn btn--secondary abandon"
             :disabled="submitting"
-            @click="emit('choose', request.cancel)"
+            @click="stage='quit'"
           >
             {{ cancelLabel }}
           </button>
         </div>
+        </template>
+        <div v-else-if="stage==='pin'" class="pin">
+          <p>{{method}} · ¥{{request.amount}}</p>
+          <div class="dots" aria-live="polite"><span v-for="i in 6" :key="i">{{i<=entered?'●':''}}</span></div>
+          <div class="keys">
+            <button v-for="n in 9" :key="n" class="pin-digit" @click="verify">{{n}}</button>
+            <button @click="stage='summary';entered=0">取消</button><button class="pin-digit" @click="verify">0</button>
+            <button aria-label="退格" :disabled="!entered" @click="entered--">⌫</button>
+          </div>
+        </div>
+        <div v-else class="quit-pay"><h3>确定放弃本次付款？</h3><button class="btn btn--primary" @click="stage='summary'">返回付款</button>
+          <button class="btn abandon-final" @click="emit('choose',request.cancel)">确认放弃</button></div>
       </section>
+      <nav v-if="!request" class="pay-services" aria-label="生活服务">
+        <button v-for="item in services.slice(3,8)" :key="item.title" @click="emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
+          <img :src="iconFile(item.title)" alt=""/>{{item.title}}
+        </button>
+      </nav>
       <div class="balance">
         <p class="balance__label">可用余额</p>
         <p class="balance__amount" aria-live="polite">
@@ -131,7 +186,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
 
       <section class="records" aria-label="收支记录">
         <h2 class="records__title">记录</h2>
-        <input v-if="state.ledger.length" v-model="search" class="local-search" type="search" placeholder="搜索商户、商品或金额" aria-label="搜索收支记录"/>
+        <input v-if="state.ledger.length && request" v-model="search" class="local-search" type="search" placeholder="搜索商户、商品或金额" aria-label="搜索收支记录"/>
         <p v-if="search && !entries.length && !records.some(r=>r.label.includes(search.trim()))" role="status">没有匹配的交易</p>
         <ul class="records__list">
           <li v-for="record in records.filter(r=>r.label.includes(search.trim()))" :key="record.label">
@@ -181,7 +236,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
   border: 0;
   border-bottom: 1px solid var(--c-line);
   border-radius: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text);
   box-shadow: none;
 }
@@ -274,7 +329,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
   border: 0;
   border-bottom: 1px solid var(--c-line);
   border-radius: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   box-shadow: none;
 }
 
@@ -339,7 +394,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
   padding: var(--space-2) 0;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   box-shadow: none;
 }
 
@@ -353,7 +408,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
   border: 0;
   border-top: 1px solid var(--c-line);
   border-radius: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   box-shadow: none;
 }
 

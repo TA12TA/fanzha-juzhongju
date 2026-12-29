@@ -74,19 +74,19 @@ defineExpose({ back })
 </template>
 <style scoped>
 .course {
-  border-left: 6px solid #ff6245;
+  border-left: 6px solid var(--tone-ff6245);
 }
 .course progress {
-  accent-color: #ff6245;
+  accent-color: var(--tone-ff6245);
   width: 100%;
 }
 </style>
 
 <style scoped>
 
-aside{background:linear-gradient(125deg,#f1532c,#ff9650);border-radius:16px;padding:18px;color:white}
-aside progress{display:block;width:100%;margin-top:10px;accent-color:#ffcc65}
-main .course.card{border-radius:8px;padding:18px;border-left:5px solid #ff6739}main .course small{display:block;margin:7px 0;color:#526475}
-main .course:nth-of-type(even){border-color:#367fea}
+aside{background:linear-gradient(125deg,var(--tone-f1532c),var(--tone-ff9650));border-radius:16px;padding:18px;color:var(--tone-white)}
+aside progress{display:block;width:100%;margin-top:10px;accent-color:var(--tone-ffcc65)}
+main .course.card{border-radius:8px;padding:18px;border-left:5px solid var(--tone-ff6739)}main .course small{display:block;margin:7px 0;color:var(--tone-526475)}
+main .course:nth-of-type(even){border-color:var(--tone-367fea)}
 
 </style>

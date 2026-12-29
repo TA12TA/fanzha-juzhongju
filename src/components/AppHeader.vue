@@ -73,9 +73,9 @@ const emit = defineEmits<{
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   padding: 0 var(--space-2);
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-primary);
   font-size: var(--font-base);
   font-weight: 600;

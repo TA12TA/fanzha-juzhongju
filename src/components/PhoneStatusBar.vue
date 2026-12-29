@@ -30,7 +30,7 @@ const emit = defineEmits<{ (e: 'toggle-notice'): void }>()
 /** 实时北京时间（每分钟对齐刷新）。 */
 const { time: displayTime, date: displayDate } = useBeijingClock()
 
-const batteryText=computed(()=> (charging.value?'+':'')+Math.round(battery.value)+'%')
+const batteryText=computed(()=> Math.round(battery.value)+'%')
 
 const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
 </script>
@@ -93,7 +93,7 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
         <rect x="2" y="2" :width="18.7*Math.round(battery)/100" height="8" rx="2" fill="currentColor" />
         <path d="M24.2 4v4c1.1-.4 1.6-1 1.6-2s-.5-1.6-1.6-2Z" fill="currentColor" opacity="0.5" />
       </svg>
-      <span :class="{plugged:charging}">{{ batteryText }}</span>
+      <span :class="{plugged:charging}">{{ batteryText }}<svg v-if="charging" width="9" height="14" viewBox="0 0 10 16" aria-label="充电中"><path d="M6 0 0 9h4l-1 7 7-10H6Z" fill="currentColor"/></svg></span>
     </button>
     <span v-else class="statusbar__right" aria-hidden="true">
       <RadioIndicators/><svg v-if="device.quiet" width="14" height="14" viewBox="0 0 16 16" aria-label="勿扰"><path fill="currentColor" d="M9 1A7 7 0 1 0 15 10Q6 12 9 1"/></svg>
@@ -135,7 +135,7 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
         <rect x="2" y="2" :width="18.7*Math.round(battery)/100" height="8" rx="2" fill="currentColor" />
         <path d="M24.2 4v4c1.1-.4 1.6-1 1.6-2s-.5-1.6-1.6-2Z" fill="currentColor" opacity="0.5" />
       </svg>
-      <span :class="{plugged:charging}">{{ batteryText }}</span>
+      <span :class="{plugged:charging}">{{ batteryText }}<svg v-if="charging" width="9" height="14" viewBox="0 0 10 16" aria-label="充电中"><path d="M6 0 0 9h4l-1 7 7-10H6Z" fill="currentColor"/></svg></span>
     </span>
   </div>
 </template>
@@ -158,7 +158,7 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
 
 /* 桌面/锁屏：深色状态栏，浅色图标 */
 .statusbar--dark {
-  background: rgb(7 15 12 / 88%);
+  background: var(--tone-122b5380);
   color: var(--c-text-invert);
 }
 
@@ -184,9 +184,9 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
   gap: 5px;
   min-height: 24px;
   padding: 0 6px;
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: 999px;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
@@ -197,7 +197,7 @@ const tag = computed(() => (props.expanded ? '收起通知' : '打开通知'))
 }
 
 button.statusbar__right {
-  border-color: rgb(255 255 255 / 26%);
+  border-color: var(--tone-c0c21c3d);
 }
 
 button.statusbar__right:focus-visible {

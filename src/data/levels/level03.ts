@@ -382,12 +382,14 @@ export const level03 = defineLevel<L3Node, L3Option>({
   pendingRequests: {
     'l3-transfer-1': {
       amount: L3_FUND_CHECK_AMOUNT,
+      recipient: '陈某 · 个人账户', orderNo: '203607241207',
       title: '有一笔待确认',
       confirm: 'l3-confirm-500',
       cancel: 'l3-cancel-500',
     },
     'l3-transfer-2': {
       amount: L3_BAIL_AMOUNT,
+      recipient: '陈某 · 个人账户', orderNo: '203607241536',
       title: '有一笔待确认',
       confirm: 'l3-confirm-300',
       cancel: 'l3-cancel-300',

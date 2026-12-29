@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 底部弹层：用于资料、确认等；遮罩存在时不点透，关闭后回到原位置。 */
-defineProps<{
+const props=defineProps<{
   title: string
   persistent?: boolean
   /** 弹层尺寸。 */
@@ -8,6 +8,8 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ (e: 'close'): void }>()
+import {useSheetMotion} from '@/app/sheetMotion'
+const {grab,slide,release}=useSheetMotion(()=>emit('close'),()=>!!props.persistent,()=>props.size==='dialog')
 </script>
 
 <template>
@@ -19,7 +21,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
       aria-modal="true"
       :aria-label="title"
     >
-      <header class="overlay__head">
+      <header class="overlay__head" @pointerdown="grab" @pointermove="slide" @pointerup="release" @pointercancel="release">
         <h2 class="overlay__title">{{ title }}</h2>
         <button type="button" class="overlay__close" aria-label="关闭" @click="emit('close')">
           <span aria-hidden="true">✕</span>
@@ -43,7 +45,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(9 18 14 / 48%);
+  background: var(--tone-be805efc);
 }
 
 .overlay__panel {
@@ -85,9 +87,9 @@ const emit = defineEmits<{ (e: 'close'): void }>()
   width: var(--tap-min);
   height: var(--tap-min);
   margin-right: calc(-1 * var(--space-2));
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text-soft);
   font-size: var(--font-base);
 }

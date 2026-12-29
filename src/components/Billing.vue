@@ -113,13 +113,13 @@ function pay() {
   text-align: center;
   padding: 14px;
 }
-.pay select {width:100%;max-width:100%;border:1px solid #8885;border-radius:12px;background:var(--c-surface);color:inherit;padding:8px}
+.pay select {width:100%;max-width:100%;border:1px solid var(--tone-8885);border-radius:12px;background:var(--c-surface);color:inherit;padding:8px}
 .pay h2 {
   font-size: 36px;
 }
 article {
   padding: 16px 0;
-  border-bottom: 1px solid #8884;
+  border-bottom: 1px solid var(--tone-8884);
   line-height: 1.7;
 }
 small {
@@ -129,8 +129,8 @@ small {
 article button {
   display: block;
   margin: 6px 0 6px auto;
-  background: #1376db;
-  color: white;
+  background: var(--tone-1376db);
+  color: var(--tone-white);
   border: 0;
   border-radius: 18px;
   padding: 5px 12px;

@@ -90,17 +90,17 @@ defineExpose({ back })
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #1166b9;
-  color: white;
+  background: var(--tone-1166b9);
+  color: var(--tone-white);
 }
 .person:nth-child(even) span {
-  background: #e19e3f;
+  background: var(--tone-e19e3f);
 }
 .conversation p {
   max-width: 80%;
   width: fit-content;
-  background: #139aff;
-  color: white;
+  background: var(--tone-139aff);
+  color: var(--tone-white);
   border-radius: 16px;
   padding: 10px 16px;
   margin: 12px 0 12px auto;
@@ -114,7 +114,7 @@ defineExpose({ back })
 
 <style scoped>
 
-main .person.card{border-bottom:1px solid var(--c-line);border-radius:0;margin:0;padding:15px 9px}main .person.pinned{background:#3499ff14}main .person:nth-of-type(even) span{background:linear-gradient(145deg,#ffc161,#ee7942)}
-main .person small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main h3{color:#536476;font-size:13px}
+main .person.card{border-bottom:1px solid var(--c-line);border-radius:0;margin:0;padding:15px 9px}main .person.pinned{background:var(--tone-3499ff14)}main .person:nth-of-type(even) span{background:linear-gradient(145deg,var(--tone-ffc161),var(--tone-ee7942))}
+main .person small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main h3{color:var(--tone-536476);font-size:13px}
 
 </style>

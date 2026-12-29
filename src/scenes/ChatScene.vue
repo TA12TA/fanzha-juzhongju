@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {useSheetMotion} from "@/app/sheetMotion"
+const {grab,slide,release}=useSheetMotion(()=>closeProfile())
 import {PHOTOS} from '@/data/photos'
 import VoiceNote from '@/components/VoiceNote.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -210,6 +212,8 @@ watch(
 
 onBeforeUnmount(clearTimers)
 
+const faceOpen=ref(false)
+const searchInput=ref<HTMLInputElement>()
 const keyword=ref('')
 const attachments=ref(false)
 function attach(text:string){
@@ -235,6 +239,20 @@ defineExpose({handleBack(){
  if(!active.value && groupOnly.value){groupOnly.value=false;return true}
  if(!active.value && section.value!=='微信'){switchSection('微信');return true}
  if(!attachments.value)return false;attachments.value=false;return true}})
+const voiceMode=ref(false),holding=ref(false),discard=ref(false)
+let started=0,startY=0
+function hold(e:PointerEvent){
+ if(holding.value)return
+ ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+ holding.value=true;discard.value=false;started=Date.now();startY=e.clientY
+}
+function finishVoice(cancel=false){
+ if(!holding.value)return
+ holding.value=false
+ if(cancel||discard.value||!props.session)return
+ const seconds=Math.min(60,Math.max(1,Math.round((Date.now()-started)/1000)))
+ emit('message',props.session,'[语音] '+seconds+'″',visibleCount.value)
+}
 const draft=ref('')
 const body=ref<HTMLElement>()
 function sendText(){
@@ -408,7 +426,14 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   <section class="chat" aria-label="微信消息应用">
     <!-- ================= 会话列表 ================= -->
     <template v-if="!active">
-      <AppHeader :title="moments?'朋友圈':groupOnly?'群聊':section" :show-back="groupOnly||moments" @back="groupOnly=false;moments=false"/>
+      <AppHeader :title="moments?'朋友圈':groupOnly?'群聊':section" :show-back="groupOnly||moments" @back="groupOnly=false;moments=false">
+        <template #action>
+          <div v-if="section==='微信'&&!moments&&!groupOnly" class="wx-head">
+            <button aria-label="搜索聊天" @click="searchInput?.focus()"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+            <button aria-label="选择联系人发消息" @click="switchSection('通讯录')">＋</button>
+          </div>
+        </template>
+      </AppHeader>
       <section v-if="moments" class="wx-moments">
         <article v-for="post in PHOTOS.slice(0,3)" :key="post.id">
           <b>妈妈</b><p>{{post.title}}</p><img :src="post.src" :alt="post.title"/>
@@ -422,7 +447,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
         <button @click="moments=true">朋友圈　›</button>
       </section>
       <template v-else>
-      <input v-model="keyword" class="local-search"  :placeholder="section==='通讯录'?'搜索联系人':'搜索聊天'" type="search"/><p v-if="!matched.length">没有相关聊天</p>
+      <input ref="searchInput" v-model="keyword" class="local-search"  :placeholder="section==='通讯录'?'搜索联系人':'搜索聊天'" type="search"/><p v-if="!matched.length">没有相关聊天</p>
       <button v-if="section==='通讯录'&&!groupOnly" class="recipient" @click="groupOnly=true;keyword=''">群聊　›</button>
       <ul class="sessions">
         <li v-for="s in matched" :key="s.id">
@@ -433,11 +458,12 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
             @click="emit('open-session', s.id)"
           >
             <ChatAvatar
-              :size="46"
+              :size="48"
               :group-texts="s.kind === 'group' ? ['群', 'A', 'B', 'C'] : undefined"
               :text="avatarFor(s.name).text"
               :tone="avatarFor(s.name).tone"
             />
+            <span v-if="s.unread && section!=='通讯录'" class="session__badge" aria-label="有未读消息">1</span>
             <span class="session__main">
               <span class="session__name">
                 {{ s.name }}
@@ -447,7 +473,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
             </span>
             <span v-if="section!=='通讯录'" class="session__side">
               <span class="session__time">{{ s.lastTime }}</span>
-              <span v-if="s.unread" class="session__badge" aria-label="有未读消息">1</span>
+
             </span>
           </button>
         </li>
@@ -455,7 +481,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
       </template>
       <nav v-if="!moments&&!groupOnly" class="wx-tabs" aria-label="微信导航">
         <button v-for="(name,i) in ['微信','通讯录','发现','我']" :key="name" :aria-current="section===name?'page':undefined" @click="switchSection(name)">
-          <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path :d="['M4 18Q1 15 2 10C4 0 21 1 22 11Q22 20 9 19L4 22Z M7 10h2m5 0h2','M5 3h15v18H5z M2 7h4M2 12h4M2 17h4 M10 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M9 17q3-6 7 0','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M16 8l-3 6-6 3 3-6z','M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21v-2a8 5 0 0 1 16 0v2z'][i]"/></svg>{{name}}
+          <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path :d="['M4 18Q1 15 2 10C4 0 21 1 22 11Q22 20 9 19L4 22Z M7 10h2m5 0h2','M5 3h15v18H5z M2 7h4M2 12h4M2 17h4 M10 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M9 17q3-6 7 0','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M16 8l-3 6-6 3 3-6z','M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21v-2a8 5 0 0 1 16 0v2z'][i]"/></svg><span v-if="!i&&sessions.some(s=>s.unread)" class="tab-dot">{{sessions.filter(s=>s.unread).length}}</span>{{name}}
         </button>
       </nav>
     </template>
@@ -557,10 +583,17 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
 
 
       <form v-if="!codeGate" class="composer" @submit.prevent="sendText">
-        <button type="button" aria-label="附件" :aria-expanded="attachments" @click="attachments=!attachments">＋</button>
-        <input aria-label="消息内容"  v-model="draft" maxlength="200" placeholder="输入消息" />
-        <button :disabled="!draft.trim()" @mousedown.prevent>发送</button>
+        <button type="button" aria-label="附件" :aria-expanded="attachments" @click="faceOpen=false;attachments=!attachments">＋</button>
+        <button type="button" class="voice-key" :aria-pressed="voiceMode" aria-label="切换语音输入" @click="voiceMode=!voiceMode;faceOpen=false;attachments=false">
+          <svg v-if="!voiceMode" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M7 10q2 2 0 4m4-7q5 5 0 10m3-12q7 7 0 14"/></svg><span v-else>键</span>
+        </button>
+        <button v-if="voiceMode" type="button" class="hold-key" @pointerdown.prevent="hold" @pointermove="discard=startY-$event.clientY>48" @pointerup="finishVoice()" @pointercancel="finishVoice(true)" @lostpointercapture="finishVoice(true)">{{holding?'松开 发送':'按住 说话'}}</button>
+        <output v-if="holding" class="holding">{{discard?'松开取消':'正在录音 · 上滑取消'}}</output>
+        <input v-show="!voiceMode" aria-label="消息内容"  v-model="draft" maxlength="200" placeholder="输入消息" />
+        <button type="button" class="face-key" aria-label="表情" :aria-expanded="faceOpen" @click="attachments=false;faceOpen=!faceOpen"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M8 9h2m4 0h2M7 14q5 7 10 0"/></svg></button>
+        <button v-show="draft.trim()" class="send-key" :disabled="!draft.trim()" @mousedown.prevent @click="faceOpen=false">发送</button>
       </form>
+      <div v-if="faceOpen" class="wx-face"><button v-for="face in ['🙂','😄','😅','🤔','👍','🙏','❤️','👏']" :key="face" @click="draft+=face;faceOpen=false">{{face}}</button></div>
       <div v-if="attachments" class="attachments">
         <template v-if="session==='mom'">
           <button @click="emit('buy',{provider:'微信',title:'转账给妈妈',amount:20})">转账</button>
@@ -630,7 +663,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
         :aria-label="profileLabel"
       >
         <div class="profilesheet__panel">
-          <header class="profilesheet__head">
+          <header class="profilesheet__head" @pointerdown="grab" @pointermove="slide" @pointerup="release" @pointercancel="release">
             <h2 class="profilesheet__title">{{ profileLabel }}</h2>
             <button
               type="button"
@@ -668,11 +701,11 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
 .attachments{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px;overflow:auto;min-height:108px;max-height:max(108px,24vh)}
 .attachments button{border:none;padding:0;background:none;color:inherit}
 .attachments img{width:min(64px,100%);aspect-ratio:1;object-fit:cover;border-radius:14px}
-.composer{display:flex;padding:8px 12px;gap:10px;background:#f3f4f6}
-.composer input{min-width:0;flex:1;border:0;border-radius:7px;padding:8px;color:#202421;background:white;font-size:16px}
-.composer button{background:#96ed6a;color:#17261a;border:none;border-radius:8px;padding:8px 12px}
+.composer{display:flex;padding:8px 12px;gap:10px;background:var(--tone-f3f4f6)}
+.composer input{min-width:0;flex:1;border:0;border-radius:7px;padding:8px;color:var(--tone-202421);background:var(--tone-white);font-size:16px}
+.composer button{background:var(--tone-96ed6a);color:var(--tone-17261a);border:none;border-radius:8px;padding:8px 12px}
 .composer button:disabled{opacity:.45}
-.cash{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}.cash button{border:none;background:#087e56;color:white;border-radius:10px;padding:10px}
+.cash{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}.cash button{border:none;background:var(--tone-087e56);color:var(--tone-white);border-radius:10px;padding:10px}
 .chat {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -707,7 +740,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   padding: var(--space-3);
   border: 0;
   border-bottom: 1px solid var(--c-line);
-  background: transparent;
+  background: var(--tone-transparent);
   text-align: left;
 }
 
@@ -767,7 +800,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   padding: 0 5px;
   border-radius: 999px;
   background: var(--c-danger);
-  color: #fff;
+  color: var(--tone-fff);
   font-size: 11px;
   font-weight: 700;
   line-height: 19px;
@@ -796,8 +829,8 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
    * 代价：内容很短、不需要滚动时，最后一条气泡的底部 16px 会略淡。
    * 选 16px 就是为了把这个副作用压到几乎看不出来。
    */
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent 100%);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, var(--tone-000) calc(100% - 16px), var(--tone-transparent) 100%);
+  mask-image: linear-gradient(180deg, var(--tone-000) calc(100% - 16px), var(--tone-transparent) 100%);
 }
 
 /* 跳过动画的入口：跟在消息末尾，低调不抢戏 */
@@ -820,8 +853,8 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
 .chat__more {
   font-size: var(--font-md);
   letter-spacing: 2px;
-  background: transparent;
-  border-color: transparent;
+  background: var(--tone-transparent);
+  border-color: var(--tone-transparent);
   color: var(--c-text-soft);
 }
 
@@ -852,7 +885,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   min-height: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   text-align: left;
 }
 
@@ -884,7 +917,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   padding: 0;
   border: 0;
   border-radius: 9px;
-  background: transparent;
+  background: var(--tone-transparent);
   line-height: 0;
   cursor: pointer;
 }
@@ -915,7 +948,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   padding: var(--space-3);
   border-top: 1px solid var(--c-line);
   background: var(--c-surface);
-  box-shadow: 0 -1px 0 rgb(29 42 37 / 8%);
+  box-shadow: 0 -1px 0 var(--tone-6076919b);
 }
 
 .chat__pendingtext {
@@ -966,7 +999,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
   z-index: 40;
   display: flex;
   align-items: flex-end;
-  background: rgb(3 8 5 / 52%);
+  background: var(--tone-e195efd8);
 }
 
 .profilesheet__panel {
@@ -995,9 +1028,9 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
 .profilesheet__close {
   width: var(--tap-min);
   height: var(--tap-min);
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text-soft);
 }
 

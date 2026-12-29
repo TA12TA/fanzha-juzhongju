@@ -408,12 +408,14 @@ export const level02 = defineLevel<L2Node, L2Option>({
   pendingRequests: {
     'l2-verify-1': {
       amount: VERIFY_AMOUNT,
+      recipient: '售后服务 · 验证中心', orderNo: '202607241207',
       title: '有一笔待确认',
       confirm: 'l2-confirm-200',
       cancel: 'l2-cancel-200',
     },
     'l2-verify-3': {
       amount: DEPOSIT_AMOUNT,
+      recipient: '售后服务 · 验证中心', orderNo: '202607241536',
       title: '有一笔待确认',
       confirm: 'l2-confirm-300',
       cancel: 'l2-cancel-300',

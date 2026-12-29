@@ -28,7 +28,7 @@ body {
   /* iOS 上同时用 fixed 锁住视口，减少顶部/底部橡皮筋触发刷新的机会 */
   position: fixed;
   inset: 0;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: var(--tone-transparent);
 }
 
 #app {
@@ -88,7 +88,7 @@ button:focus-visible,
   gap: var(--space-2);
   min-height: var(--tap-min);
   padding: 10px var(--space-4);
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: var(--radius-control);
   font-size: var(--font-base);
   font-weight: 600;
@@ -109,10 +109,10 @@ button:focus-visible,
 }
 
 .btn--primary {
-  border-color: rgb(12 39 31 / 18%);
+  border-color: var(--tone-2b755344);
   background: var(--c-primary-fill);
-  color: #fffaf0;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+  color: var(--tone-fffaf0);
+  box-shadow: inset 0 1px 0 var(--tone-a0ac8502);
 }
 
 .btn--secondary {
@@ -122,14 +122,14 @@ button:focus-visible,
 }
 
 .btn--ghost {
-  background: transparent;
+  background: var(--tone-transparent);
   border-color: currentcolor;
   color: inherit;
 }
 
 .btn--danger {
   background: var(--c-danger-fill);
-  color: #fff;
+  color: var(--tone-fff);
 }
 
 .card {
@@ -172,7 +172,7 @@ button:focus-visible,
   padding: var(--space-3);
   border: 0;
   border-bottom: 1px solid var(--c-line);
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
 }

@@ -140,8 +140,8 @@ header button {
   text-align: left;
 }
 .directory :deep(.primary) {
-  background: color-mix(in srgb, var(--tint) 64%, black);
-  color: white;
+  background: color-mix(in srgb, var(--tint) 64%, var(--tone-black));
+  color: var(--tone-white);
   font-weight: 600;
 }
 .directory :deep(img) {
@@ -170,13 +170,13 @@ header button {
 .directory :deep(button[aria-pressed='true']) {
   color: var(--tint);
   font-weight: 700;
-  background: color-mix(in srgb, var(--tint) 10%, transparent);
+  background: color-mix(in srgb, var(--tint) 10%, var(--tone-transparent));
 }
 .directory :deep(button:disabled) {
   opacity: 0.48;
 }
 .directory[data-app='QQ'] header {
-  background: linear-gradient(115deg, #0962b8, #007489);
-  color: #fff;
+  background: linear-gradient(115deg, var(--tone-0962b8), var(--tone-007489));
+  color: var(--tone-fff);
 }
 </style>

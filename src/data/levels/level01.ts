@@ -435,12 +435,14 @@ export const level01 = defineLevel<L1Node, L1Option>({
   pendingRequests: {
     'transfer-100': {
       amount: FIRST_PAD_AMOUNT,
+      recipient: '校园兼职 · 任务结算', orderNo: '201607241207',
       title: '有一笔待确认',
       confirm: 'confirm-100',
       cancel: 'cancel-100',
     },
     'transfer-300': {
       amount: EXTRA_PAD_AMOUNT,
+      recipient: '校园兼职 · 任务结算', orderNo: '201607241536',
       title: '有一笔待确认',
       confirm: 'confirm-300',
       cancel: 'cancel-300',

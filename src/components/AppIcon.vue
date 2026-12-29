@@ -103,8 +103,8 @@ const style = computed(() => ({
  * 所有尺寸/圆角仍由 --glyph-size 统一计算，verify-edge 会读取这两个值。
  */
 .app__glyph {
-  --glyph-top: #42584d;
-  --glyph-bottom: #2c3d35;
+  --glyph-top: var(--tone-42584d);
+  --glyph-bottom: var(--tone-2c3d35);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -113,19 +113,19 @@ const style = computed(() => ({
   width: var(--glyph-size, 58px);
   height: var(--glyph-size, 58px);
   border-radius: calc(var(--glyph-size, 58px) * 0.224);
-  color: #fff;
+  color: var(--tone-fff);
   background-color: var(--glyph-top);
   background-image:
-    radial-gradient(130% 90% at 30% 0%, rgb(255 255 255 / 14%), transparent 58%),
+    radial-gradient(130% 90% at 30% 0%, var(--tone-d082a98c), var(--tone-transparent) 58%),
     linear-gradient(158deg, var(--glyph-top), var(--glyph-bottom));
   box-shadow:
-    inset 0 2px 2px rgb(255 255 255 / 10%),
-    inset 0 -3px 7px rgb(0 0 0 / 16%),
-    inset 1px 0 0 rgb(255 255 255 / 7%),
-    inset -1px 0 0 rgb(0 0 0 / 10%),
-    0 1px 0 rgb(0 0 0 / 24%),
-    0 1px 2px rgb(0 0 0 / 20%),
-    0 5px 12px -5px rgb(3 8 5 / 34%);
+    inset 0 2px 2px var(--tone-fa8c7339),
+    inset 0 -3px 7px var(--tone-4e065e18),
+    inset 1px 0 0 var(--tone-3fb99aa4),
+    inset -1px 0 0 var(--tone-2f6b18cd),
+    0 1px 0 var(--tone-dbf68963),
+    0 1px 2px var(--tone-66de1059),
+    0 5px 12px -5px var(--tone-8eae99d3);
   overflow: hidden;
 }
 
@@ -136,7 +136,7 @@ const style = computed(() => ({
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(255 255 255 / 7%), transparent 38%);
+  background: linear-gradient(180deg, var(--tone-3fb99aa4), var(--tone-transparent) 38%);
 }
 
 .app__glyph svg {
@@ -145,64 +145,64 @@ const style = computed(() => ({
   display: block;
   width: var(--glyph-inner, 34px);
   height: var(--glyph-inner, 34px);
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 22%));
+  filter: drop-shadow(0 2px 3px var(--tone-0b194ce1));
 }
 
 /* ============ 11 个应用的色族（同族分深浅，明度差控制在 10–15%） ============ */
 
 .app__glyph--chat {
-  --glyph-top: #357a64;
-  --glyph-bottom: #1e4a3c;
+  --glyph-top: var(--tone-357a64);
+  --glyph-bottom: var(--tone-1e4a3c);
 }
 
 .app__glyph--wallet {
-  --glyph-top: #a87f4a;
-  --glyph-bottom: #6f4f2a;
+  --glyph-top: var(--tone-a87f4a);
+  --glyph-bottom: var(--tone-6f4f2a);
 }
 
 .app__glyph--photos {
-  --glyph-top: #b87347;
-  --glyph-bottom: #7a4428;
+  --glyph-top: var(--tone-b87347);
+  --glyph-bottom: var(--tone-7a4428);
 }
 
 .app__glyph--phone {
-  --glyph-top: #3e8567;
-  --glyph-bottom: #24523f;
+  --glyph-top: var(--tone-3e8567);
+  --glyph-bottom: var(--tone-24523f);
 }
 
 .app__glyph--sms {
-  --glyph-top: #487e93;
-  --glyph-bottom: #2a4d5c;
+  --glyph-top: var(--tone-487e93);
+  --glyph-bottom: var(--tone-2a4d5c);
 }
 
 .app__glyph--shop {
-  --glyph-top: #b25a48;
-  --glyph-bottom: #743229;
+  --glyph-top: var(--tone-b25a48);
+  --glyph-bottom: var(--tone-743229);
 }
 
 .app__glyph--music {
-  --glyph-top: #79607f;
-  --glyph-bottom: #4a384f;
+  --glyph-top: var(--tone-79607f);
+  --glyph-bottom: var(--tone-4a384f);
 }
 
 .app__glyph--video {
-  --glyph-top: #4a6b86;
-  --glyph-bottom: #2b4154;
+  --glyph-top: var(--tone-4a6b86);
+  --glyph-bottom: var(--tone-2b4154);
 }
 
 .app__glyph--levels {
-  --glyph-top: #7d6748;
-  --glyph-bottom: #4b3b29;
+  --glyph-top: var(--tone-7d6748);
+  --glyph-bottom: var(--tone-4b3b29);
 }
 
 .app__glyph--notifications {
-  --glyph-top: #c08a45;
-  --glyph-bottom: #7c5424;
+  --glyph-top: var(--tone-c08a45);
+  --glyph-bottom: var(--tone-7c5424);
 }
 
 .app__glyph--settings {
-  --glyph-top: #6d766d;
-  --glyph-bottom: #3f4741;
+  --glyph-top: var(--tone-6d766d);
+  --glyph-bottom: var(--tone-3f4741);
 }
 
 /*
@@ -212,8 +212,8 @@ const style = computed(() => ({
 .app__glyph--mini {
   background-image: none;
   box-shadow:
-    inset 0 0 0 1px rgb(246 239 223 / 16%),
-    0 1px 3px rgb(3 8 5 / 22%);
+    inset 0 0 0 1px var(--tone-2ea89128),
+    0 1px 3px var(--tone-dabb4514);
 }
 
 .app__glyph--mini::before {
@@ -230,7 +230,7 @@ const style = computed(() => ({
  * 这样它和其余渐变色图标处在同一套材质语言里。
  */
 .app__glyph--brand {
-  background-color: #1f4f9e;
+  background-color: var(--tone-1f4f9e);
   background-image: none;
 }
 
@@ -242,8 +242,8 @@ const style = computed(() => ({
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 28%),
-    inset 0 -2px 5px rgb(0 0 0 / 18%);
+    inset 0 1px 0 var(--tone-65c065f9),
+    inset 0 -2px 5px var(--tone-5933b75c);
 }
 
 .app__logo {
@@ -257,13 +257,13 @@ const style = computed(() => ({
   filter: brightness(0.94) saturate(0.9);
 }
 
-.app__glyph--chat{--glyph-top:#15da69;--glyph-bottom:#03b65b}
-.app__glyph--wallet{--glyph-top:#219bff;--glyph-bottom:#1279ef}
-.app__glyph--shop{--glyph-top:#ff8b11;--glyph-bottom:#ff4800}
-.app__glyph--video{--glyph-top:#28292f;--glyph-bottom:#050509}
-.app__glyph--music{--glyph-top:#ff4747;--glyph-bottom:#dd1122}
+.app__glyph--chat{--glyph-top:var(--tone-15da69);--glyph-bottom:var(--tone-03b65b)}
+.app__glyph--wallet{--glyph-top:var(--tone-219bff);--glyph-bottom:var(--tone-1279ef)}
+.app__glyph--shop{--glyph-top:var(--tone-ff8b11);--glyph-bottom:var(--tone-ff4800)}
+.app__glyph--video{--glyph-top:var(--tone-28292f);--glyph-bottom:var(--tone-050509)}
+.app__glyph--music{--glyph-top:var(--tone-ff4747);--glyph-bottom:var(--tone-dd1122)}
 .app__glyph:is(.app__glyph--chat,.app__glyph--music,.app__glyph--wallet,.app__glyph--video) svg{width:78%;height:78%;filter:none}
-.app__glyph--sms{--glyph-top:#6ae566;--glyph-bottom:#16b640}
-.app__glyph--phone{--glyph-top:#53e361;--glyph-bottom:#0eb745}
-.app__glyph--settings{--glyph-top:#b1b8c1;--glyph-bottom:#636c7c}
+.app__glyph--sms{--glyph-top:var(--tone-6ae566);--glyph-bottom:var(--tone-16b640)}
+.app__glyph--phone{--glyph-top:var(--tone-53e361);--glyph-bottom:var(--tone-0eb745)}
+.app__glyph--settings{--glyph-top:var(--tone-b1b8c1);--glyph-bottom:var(--tone-636c7c)}
 </style>

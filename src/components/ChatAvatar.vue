@@ -83,7 +83,7 @@ const style = computed(() => ({ '--avatar-size': `${props.size}px` }))
   justify-content: center;
   font-size: calc(var(--avatar-size, 44px) * 0.4);
   font-weight: 600;
-  color: #fff;
+  color: var(--tone-fff);
   user-select: none;
 }
 
@@ -93,26 +93,26 @@ const style = computed(() => ({ '--avatar-size': `${props.size}px` }))
 }
 
 .avatar__tone--blue {
-  background: linear-gradient(150deg, #3f6f82, #2c5364);
+  background: linear-gradient(150deg, var(--tone-3f6f82), var(--tone-2c5364));
 }
 
 .avatar__tone--green {
-  background: linear-gradient(150deg, #3f7f6b, #285446);
+  background: linear-gradient(150deg, var(--tone-3f7f6b), var(--tone-285446));
 }
 
 .avatar__tone--amber {
-  background: linear-gradient(150deg, #a57b43, #7d5731);
+  background: linear-gradient(150deg, var(--tone-a57b43), var(--tone-7d5731));
 }
 
 .avatar__tone--violet {
-  background: linear-gradient(150deg, #6a516f, #48384d);
+  background: linear-gradient(150deg, var(--tone-6a516f), var(--tone-48384d));
 }
 
 .avatar__tone--slate {
-  background: linear-gradient(150deg, #5e675f, #424a44);
+  background: linear-gradient(150deg, var(--tone-5e675f), var(--tone-424a44));
 }
 
 .avatar__tone--rose {
-  background: linear-gradient(150deg, #9e5b55, #733d39);
+  background: linear-gradient(150deg, var(--tone-9e5b55), var(--tone-733d39));
 }
 </style>

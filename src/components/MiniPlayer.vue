@@ -79,9 +79,9 @@ function close(): void {
   min-height: 52px;
   padding: 0 var(--space-2) 0 var(--space-3);
   overflow: hidden;
-  border-top: 1px solid rgb(255 255 255 / 10%);
-  background: rgb(10 20 16 / 96%);
-  color: #f7f0e2;
+  border-top: 1px solid var(--tone-fa8c7339);
+  background: var(--tone-7dc72c1f);
+  color: var(--tone-f7f0e2);
 }
 
 .mini__progress {
@@ -89,7 +89,7 @@ function close(): void {
   top: 0;
   left: 0;
   height: 2px;
-  background: #77d8c4;
+  background: var(--tone-77d8c4);
   transition: width 200ms linear;
 }
 
@@ -102,7 +102,7 @@ function close(): void {
   min-height: 48px;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
 }
@@ -138,7 +138,7 @@ function close(): void {
 
 .mini__sub {
   font-size: 10px;
-  color: rgb(247 240 226 / 56%);
+  color: var(--tone-3705c2cc);
 }
 
 .mini__btn {
@@ -150,13 +150,13 @@ function close(): void {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
 }
 
 .mini__btn--close {
   width: 30px;
   height: 30px;
-  color: rgb(247 240 226 / 50%);
+  color: var(--tone-1fcfc837);
 }
 </style>

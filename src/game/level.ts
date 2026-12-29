@@ -100,6 +100,8 @@ export interface ProfileInfo {
 
 /** 待确认的模拟付款请求（由关卡声明，金额变更仍由引擎按选项处理）。 */
 export interface PendingRequest<TOption extends string = string> {
+  recipient?: string
+  orderNo?: string
   /** 待确认金额（界面上的大数字）。 */
   amount: number
   /** 标题：「有一笔待确认」。 */

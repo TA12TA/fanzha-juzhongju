@@ -411,7 +411,7 @@ const canReturn = computed(() => props.showReturn && currentTitle.value !== '')
 
 <style scoped>
 .desk {
-  --desk-accent: #c8a064;
+  --desk-accent: var(--tone-c8a064);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -449,18 +449,18 @@ const canReturn = computed(() => props.showReturn && currentTitle.value !== '')
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-color: #0d1915;
+  background-color: var(--tone-0d1915);
   background-image:
     /* 横向织纹：压深 */
-      repeating-linear-gradient(0deg, rgb(0 0 0 / 7%) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(0deg, var(--tone-31576879) 0 1px, var(--tone-transparent) 1px 4px),
     /* 纵向织纹：提亮 */
-      repeating-linear-gradient(90deg, rgb(255 246 226 / 3%) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, var(--tone-9ef20ad6) 0 1px, var(--tone-transparent) 1px 5px),
     /* 左上方黄铜台灯 */
-      radial-gradient(110% 58% at 18% -12%, rgb(207 160 94 / 20%), transparent 63%),
+      radial-gradient(110% 58% at 18% -12%, var(--tone-8cee01ef), var(--tone-transparent) 63%),
     /* 右下角青玉环境光 */
-      radial-gradient(90% 62% at 104% 104%, rgb(55 112 89 / 20%), transparent 64%),
+      radial-gradient(90% 62% at 104% 104%, var(--tone-ec146bf6), var(--tone-transparent) 64%),
     /* 暗角：固定深色，两个主题都压暗 */
-      radial-gradient(ellipse 88% 62% at 50% 44%, transparent 42%, rgb(0 0 0 / 40%));
+      radial-gradient(ellipse 88% 62% at 50% 44%, var(--tone-transparent) 42%, var(--tone-365a985a));
   transition:
     filter 240ms ease,
     transform 240ms ease;
@@ -468,17 +468,17 @@ const canReturn = computed(() => props.showReturn && currentTitle.value !== '')
 
 /* 白天主题下换成浅橡木；文字仍用 on-wall 变量自动转深 */
 [data-theme='day'] .desk {
-  --desk-accent: #84633a;
+  --desk-accent: var(--tone-84633a);
 }
 
 [data-theme='day'] .desk__surface {
-  background-color: #9eaa91;
+  background-color: var(--tone-9eaa91);
   background-image:
-    repeating-linear-gradient(0deg, rgb(38 54 43 / 6%) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgb(255 252 242 / 8%) 0 1px, transparent 1px 5px),
-    radial-gradient(110% 58% at 18% -12%, rgb(255 250 232 / 34%), transparent 63%),
-    radial-gradient(90% 62% at 104% 104%, rgb(54 85 64 / 12%), transparent 64%),
-    radial-gradient(ellipse 88% 62% at 50% 44%, transparent 44%, rgb(42 58 45 / 18%));
+    repeating-linear-gradient(0deg, var(--tone-d18bfe4c) 0 1px, var(--tone-transparent) 1px 4px),
+    repeating-linear-gradient(90deg, var(--tone-2b3e345c) 0 1px, var(--tone-transparent) 1px 5px),
+    radial-gradient(110% 58% at 18% -12%, var(--tone-53cd703a), var(--tone-transparent) 63%),
+    radial-gradient(90% 62% at 104% 104%, var(--tone-e8297bb6), var(--tone-transparent) 64%),
+    radial-gradient(ellipse 88% 62% at 50% 44%, var(--tone-transparent) 44%, var(--tone-20dee371));
 }
 
 /* 转场时桌面被压暗、标题和底部提示退场，让手机“飞起来”更突出 */
@@ -524,7 +524,7 @@ const canReturn = computed(() => props.showReturn && currentTitle.value !== '')
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: 0.02em;
-  text-shadow: 0 2px 10px rgb(0 0 0 / 22%);
+  text-shadow: 0 2px 10px var(--tone-0b194ce1);
 }
 
 .desk__subtitle {
@@ -639,7 +639,7 @@ const canReturn = computed(() => props.showReturn && currentTitle.value !== '')
   pointer-events: none;
   opacity: 0;
   --fly-dur: 520ms;
-  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 34%));
+  filter: drop-shadow(0 18px 26px var(--tone-c58ed263));
   transform: translate(var(--fly-tx, 0px), var(--fly-ty, 0px)) scale(var(--fly-sx, 1), var(--fly-sy, 1))
     rotate(var(--fly-rot, 0deg));
   transition:
@@ -671,7 +671,7 @@ const canReturn = computed(() => props.showReturn && currentTitle.value !== '')
 
 .desk__fly--go {
   opacity: 1;
-  filter: drop-shadow(0 0 0 transparent);
+  filter: drop-shadow(0 0 0 var(--tone-transparent));
   transform: translate(0, 0) scale(1, 1) rotate(0deg);
 }
 

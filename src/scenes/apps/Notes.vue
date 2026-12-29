@@ -102,14 +102,14 @@ main > img {
   max-height: 32vh;
 }
 small {
-  color: #4787c8;
+  color: var(--tone-4787c8);
 }
 </style>
 
 <style scoped>
 main section button{background:var(--c-surface);overflow:hidden;break-inside:avoid}
 main section button:nth-child(3n+1) img{aspect-ratio:3/4;object-fit:cover}
-main section small{display:block;color:#585f70;font-size:11px;padding:5px}
-nav{justify-content:space-evenly;background:var(--c-surface)}nav button[aria-pressed=true]{border-radius:0;border-bottom:3px solid #ff2442}
+main section small{display:block;color:var(--tone-585f70);font-size:11px;padding:5px}
+nav{justify-content:space-evenly;background:var(--c-surface)}nav button[aria-pressed=true]{border-radius:0;border-bottom:3px solid var(--tone-ff2442)}
 
 </style>

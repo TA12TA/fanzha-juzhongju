@@ -278,7 +278,7 @@ const showMiniPlayer = computed(
   () => musicState.playing && view.value !== 'music' && view.value !== 'intro',
 )
 /** 当前场景暴露的二级返回处理（会话/详情/通话/查看器/评论面板）。 */
-const sceneRef = ref<{ toolOpen?:boolean; directoryApp?:string; toggleOverview?:()=>void; openClock?:()=>void; openCalendar?:()=>void; handleBack?: () => boolean } | null>(null)
+const sceneRef = ref<{ toolOpen?:boolean; directoryApp?:string; toggleOverview?:()=>void; openClock?:()=>void; openCamera?:()=>void; openCalendar?:()=>void; handleBack?: () => boolean } | null>(null)
 /** 短信已读状态放在手机壳里，退出短信应用再回来仍然保留。 */
 const smsDirect=ref(false)
 watch(view,next=>{if(next!=='sms')smsDirect.value=false})
@@ -649,7 +649,7 @@ const isIntro = computed(() => view.value === 'intro')
  */
 const chromeTone = computed<'dark' | 'light'>(() => {
   // 夜间整个应用界面都转深，状态栏/导航栏也跟着用深色。
-  if (props.theme === 'night') return 'dark'
+  if (settings.value.theme === 'night'||view.value==='wallet'||view.value==='video') return 'dark'
   const onWallpaper = view.value === 'home' || view.value === 'intro'
   if (!onWallpaper) return 'light'
   return props.theme === 'day' ? 'light' : 'dark'
@@ -1012,9 +1012,9 @@ function openChat(): void {
 }
 
 /** 打开相册：每次都从网格开始（真机相册不会记住上次翻到哪张）。 */
-function unlockCalendar(){
+function unlockCalendar(camera=false){
   submit(startOptionOf(props.level)??'')
-  void nextTick(()=>sceneRef.value?.openCalendar?.())
+  void nextTick(()=>camera ? sceneRef.value?.openCamera?.() : sceneRef.value?.openCalendar?.())
 }
 function openPhotos(): void {
   playSound('tap')
@@ -1198,7 +1198,7 @@ onBeforeUnmount(() => {
         <button @click="goBack">返回</button>
       </section>
       <div :inert="!!offline || undefined" :key="view" class="viewport__page" :class="`viewport__page--${transitionKind}`">
-        <IntroScene @direct="unlockCalendar()"
+        <IntroScene @camera="unlockCalendar(true)" @direct="unlockCalendar()"
           v-if="view === 'intro'"
           :level="level"
           @start="submit(startOptionOf(level) ?? '')"
@@ -1206,7 +1206,7 @@ onBeforeUnmount(() => {
 
         <DirectoryScene @library="game.personal({library:$event})" :from-video="!!videoId" v-else-if="view==='directory'" ref="sceneRef" :state="state" @message="game.message" @video="videoId=$event;view='video'" @back="goBack"/>
         <BookingScene v-else-if="view==='booking'" :key="provider+(orderId??'')" ref="sceneRef" :app="provider" :order="orderId" :state="state" @buy="bill=$event" @service="commit" @back="goBack"/>
-        <HomeScene :start-position="launchPosition" @launch="launch" ref="sceneRef" @update="game.personal" @buy="bill=$event"
+        <HomeScene :notifications="notices.history.value" :start-position="launchPosition" @launch="launch" ref="sceneRef" @update="game.personal" @buy="bill=$event"
           v-else-if="view === 'home'"
           :state="state"
           :level="level"
@@ -1239,7 +1239,7 @@ onBeforeUnmount(() => {
           @open-wallet="openWallet"
         />
 
-        <WalletScene @orders="bill=null"
+        <WalletScene ref="sceneRef" @buy="bill=$event" @orders="bill=null"
           v-else-if="view === 'wallet'"
           :state="state"
           :level="level"
@@ -1371,14 +1371,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.story-line{display:flex;align-items:center;flex:none;padding:8px 12px;gap:12px;background:#113f36;color:#fff;font-size:14px;line-height:1.45}
+.story-line{display:flex;align-items:center;flex:none;padding:8px 12px;gap:12px;background:var(--tone-113f36);color:var(--tone-fff);font-size:14px;line-height:1.45}
 .story-line div{max-height:6em;overflow:auto;flex:1}
 .story-line time{font-variant-numeric:tabular-nums}
-.story-audio{background:#bf2436;color:white;font-weight:600;border:0;min-height:44px;min-width:68px;border-radius:24px}
-.incoming{position:absolute;inset:0;z-index:44;background:linear-gradient(160deg,#435969,#162735 70%);color:white;text-align:center;padding:22% 9% 14%;display:flex;flex-direction:column;gap:16px}
+.story-audio{background:var(--tone-bf2436);color:var(--tone-white);font-weight:600;border:0;min-height:44px;min-width:68px;border-radius:24px}
+.incoming{position:absolute;inset:0;z-index:44;background:linear-gradient(160deg,var(--tone-435969),var(--tone-162735) 70%);color:var(--tone-white);text-align:center;padding:22% 9% 14%;display:flex;flex-direction:column;gap:16px}
 .incoming div{margin-top:auto;display:flex;justify-content:space-between}
-.incoming button{background:#e74953;color:white;border:none;border-radius:50%;width:72px;height:72px;font-size:17px}
-.incoming button+button{background:#15af71}
+.incoming button{background:var(--tone-e74953);color:var(--tone-white);border:none;border-radius:50%;width:72px;height:72px;font-size:17px}
+.incoming button+button{background:var(--tone-15af71)}
 /*
  * 手机外框（宽度、圆角、高度、安全区）由根壳 `AppShell.vue` 统一提供：
  * 大厅与手机两种形态共用同一套尺寸规则，避免两处各写一份后逐渐漂移。
@@ -1396,7 +1396,7 @@ onBeforeUnmount(() => {
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   padding:24px;text-align:center;flex:1;background:var(--c-surface);color:var(--c-text);
 }
-.network-error button {background:#1262d7;color:white;border:0;border-radius:24px;min-width:148px;padding:12px}
+.network-error button {background:var(--tone-1262d7);color:var(--tone-white);border:0;border-radius:24px;min-width:148px;padding:12px}
 .network-error + .viewport__page { display:none }
 .phone__viewport {
   display: flex;
@@ -1486,12 +1486,12 @@ onBeforeUnmount(() => {
 }
 
 /* 通知中心 */
-.read,.entry>button:last-child{margin-left:auto;border:0;padding:10px;background:transparent;color:inherit}
+.read,.entry>button:last-child{margin-left:auto;border:0;padding:10px;background:var(--tone-transparent);color:inherit}
 .entry{display:flex;gap:6px;align-items:center}
 .center {
   position:absolute;inset:0;z-index:65;
   backdrop-filter:blur(26px) saturate(130%);
-  background:color-mix(in srgb,var(--c-surface) 74%,transparent)!important;
+  background:color-mix(in srgb,var(--c-surface) 74%,var(--tone-transparent))!important;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1516,9 +1516,9 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: var(--tap-min);
   height: var(--tap-min);
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-primary);
   font-size: var(--font-base);
 }

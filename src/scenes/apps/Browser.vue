@@ -85,8 +85,8 @@ defineExpose({ back })
 <style scoped>
 
 form{background:var(--c-surface);padding:9px 14px}main>p{font:18px/1.95 serif;letter-spacing:.04em}
-main .card{border-radius:0;background:transparent;border-bottom:1px solid var(--c-line);margin:0}
-main .card b{color:#125ebd}main .card small{display:block;margin-top:7px}
+main .card{border-radius:0;background:var(--tone-transparent);border-bottom:1px solid var(--c-line);margin:0}
+main .card b{color:var(--tone-125ebd)}main .card small{display:block;margin-top:7px}
 nav{border-top:1px solid var(--c-line);justify-content:space-evenly;background:var(--c-surface)}
 
 </style>

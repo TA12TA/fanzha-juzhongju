@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.photo-meta{color:#fff}.photo-action{border:0;color:white;background:#ffffff24;border-radius:18px;padding:8px;flex:none}
+.photo-meta{color:var(--tone-fff)}.photo-action{border:0;color:var(--tone-white);background:var(--tone-ffffff24);border-radius:18px;padding:8px;flex:none}
 .album {
   position: relative;
   display: flex;
@@ -228,8 +228,8 @@ onBeforeUnmount(() => {
   z-index: 45;
   display: flex;
   flex-direction: column;
-  background: #0b0f16;
-  color: #f2f5f9;
+  background: var(--tone-0b0f16);
+  color: var(--tone-f2f5f9);
 }
 
 .viewer__head {
@@ -252,8 +252,8 @@ onBeforeUnmount(() => {
   height: var(--tap-min);
   border: 0;
   border-radius: var(--radius-sm);
-  background: transparent;
-  color: #f2f5f9;
+  background: var(--tone-transparent);
+  color: var(--tone-f2f5f9);
   font-size: var(--font-md);
 }
 
@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #000;
+  background: var(--tone-000);
 }
 
 .viewer__img {
@@ -287,9 +287,9 @@ onBeforeUnmount(() => {
 .viewer__nav {
   min-height: var(--tap-min);
   padding: 0 var(--space-3);
-  border: 1px solid rgb(255 255 255 / 26%);
+  border: 1px solid var(--tone-c0c21c3d);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   font-size: var(--font-sm);
 }
@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
 
 .viewer__index {
   font-size: var(--font-xs);
-  color: rgb(242 245 249 / 76%);
+  color: var(--tone-67f3db04);
   font-variant-numeric: tabular-nums;
 }
 </style>

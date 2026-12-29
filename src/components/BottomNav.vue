@@ -67,15 +67,15 @@ const emit = defineEmits<{
   grid-template-columns: repeat(3, 1fr);
   flex: none;
   padding-bottom: var(--safe-bottom);
-  border-top: 1px solid transparent;
+  border-top: 1px solid var(--tone-transparent);
   transition: background-color var(--dur-fast) ease;
 }
 
 .nav--dark {
-  background: rgb(7 15 12 / 86%);
+  background: var(--tone-48a20162);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-top-color: rgb(226 201 163 / 16%);
+  border-top-color: var(--tone-07311888);
   color: var(--c-text-invert);
 }
 
@@ -94,7 +94,7 @@ const emit = defineEmits<{
   /* 44px 以上热区，键盘可达 */
   min-height: var(--tap-min);
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
 }
 

@@ -157,7 +157,7 @@
  * 这组只覆盖应用内部用色，不碰 --c-on-wall*；壁纸上的文字仍由
  * 默认夜间令牌与 day 选择器负责。
  */
-[data-theme='night'] {
+[data-theme-mode='night'] {
   color-scheme: dark;
   --c-surface: #12211a;
   --c-surface-2: #0c1813;

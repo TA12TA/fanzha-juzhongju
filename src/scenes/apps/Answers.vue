@@ -105,7 +105,7 @@ textarea {
   margin-bottom: 16px;
 }
 main button {
-  color: #105dc3;
+  color: var(--tone-105dc3);
 }
 main b {
   color: var(--c-text);
@@ -115,6 +115,6 @@ main b {
 <style scoped>
 main .card{border-radius:0;margin:7px -14px;padding:16px;width:calc(100% + 28px)}
 main .card b{font-size:17px;font-weight:680}main .card p{margin:6px 0;line-height:1.65}
-main .card small{color:#53687c}nav{justify-content:space-around;background:var(--c-surface)}main h2{font-size:20px}
+main .card small{color:var(--tone-53687c)}nav{justify-content:space-around;background:var(--c-surface)}main h2{font-size:20px}
 
 </style>

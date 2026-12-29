@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {directory} from '@/data/directory'
+import type {PhoneNotification} from '@/app/notifications'
 import {iconFile} from '@/data/icons'
 import {booking,type BookingId} from '@/data/market'
 import Utilities from '@/components/Utilities.vue'
@@ -37,9 +39,10 @@ const props = defineProps<{
    * 角标必须等横幅先出现，避免「横幅还在延迟、角标先亮」的时序倒置。
    */
   noticeShown?: boolean
+  notifications?: readonly PhoneNotification[]
 }>()
 
-const tools=ref<{tool:string;handleBack:()=>boolean;openCalendar:()=>void;openClock:()=>void}>()
+const tools=ref<{tool:string;handleBack:()=>boolean;openCamera:()=>void;openCalendar:()=>void;openClock:()=>void}>()
 const overview=ref(false)
 function handleBack(){
   if(overview.value){overview.value=false;return true}
@@ -50,6 +53,7 @@ function handleBack(){
 defineExpose({
   toolOpen: computed(() => !!tools.value?.tool),
   toggleOverview(){if(!handleBack())overview.value=true},
+  async openCamera(){overview.value=false;page.value=1;await nextTick();tools.value?.openCamera()},
   async openCalendar(){overview.value=false;page.value=1;await nextTick();tools.value?.openCalendar()},
   async openClock(){overview.value=false;page.value=1;await nextTick();tools.value?.openClock()},
   handleBack
@@ -154,7 +158,14 @@ const chatBadge = computed(() => {
 /** 应用角标取值（Dock 与网格区共用同一函数，保证样式与逻辑一致）。 */
 function badgeOf(id: string): string {
   if (id === 'chat') return chatBadge.value
-  return ''
+  const count = props.notifications?.filter(n => {
+    if (n.read) return false
+    if (id === 'directory') return Object.prototype.hasOwnProperty.call(directory, n.title)
+    if (id === 'manual') return n.kind === 'antifraud' && props.noticeShown
+    if (id === 'wallet') return n.target === 'order'
+    return id === 'sms' && n.target === 'sms'
+  }).length
+  return count ? String(count) : ''
 }
 
 function badgeAria(id: string, badge: string): string {
@@ -176,7 +187,7 @@ function badgeAria(id: string, badge: string): string {
         <span><AppIcon v-for="id in (index ? ['wallet','phone','shop','photos'] as const : ['chat','sms','music','settings'] as const)" :id="id" :key="id" :size="36"/></span>{{name}}
       </button>
     </section>
-    <div v-show="!overview" ref="slider" class="home__scroll">
+    <div v-show="!overview" :data-page="page" ref="slider" class="home__scroll">
       <!-- Widget 控件区：左侧时钟、右侧钱包（真实手机的两列组件排布） -->
       <div class="widgets" :inert="!!tools?.tool || undefined">
         <button class="widget widget--clock" aria-label="打开时钟" @click="page=1; nextTick(()=>tools?.openClock())">
@@ -202,7 +213,7 @@ function badgeAria(id: string, badge: string): string {
             :aria-label="brands[app.id] ?? app.hint"
             @click="onAppClick(app.id)"
           >
-            <AppIcon :id="app.id" :size="58" />
+            <AppIcon :id="app.id" :size="60" />
             <span class="app__label">{{ brands[app.id] ?? app.label }}</span>
             <span
               v-if="badgeOf(app.id)"
@@ -213,7 +224,14 @@ function badgeAria(id: string, badge: string): string {
             </span>
           </button>
         </li>
-        <li><button class="folder-btn" @click="emit('launch','directory')"><span><img v-for="n in ['QQ','哔哩哔哩','天气','文件']" :key="n" :src="iconFile(n)" alt="" style="width:100%;aspect-ratio:1"></span>校园生活</button></li>
+        <li><button class="folder-btn" @click="emit('launch','directory')"><span><img v-for="n in ['QQ','哔哩哔哩','天气','文件']" :key="n" :src="iconFile(n)" alt="" style="width:100%;aspect-ratio:1"></span>校园生活
+          <b v-if="badgeOf('directory')" class="app__badge" :aria-label="badgeAria('directory',badgeOf('directory'))">{{ badgeOf('directory') }}</b>
+        </button></li>
+        <li v-for="item in services.slice(0,9)" :key="item.title">
+          <button class="app" @click="item.title in booking?emit('launch',item.title as BookingId):emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
+            <img class="shortcut" :src="iconFile(item.title)" alt=""><span class="app__label">{{item.title}}</span>
+          </button>
+        </li>
       </ul>
 
       <ul v-else class="apps">
@@ -223,8 +241,9 @@ function badgeAria(id: string, badge: string): string {
         <Utilities ref="tools" :state="state" @update="emit('update',$event)" @buy="emit('buy',$event)" @album="emit('open-app','photos')" />
       </ul>
 
-      <button :inert="(!!tools?.tool) || undefined" class="switch" :aria-label="page?'返回主页':'生活服务'"   @click="page=1-page"><span aria-hidden="true">{{page?'○ ●':'● ○'}}</span></button>
     </div>
+      <button v-show="!overview" :inert="(!!tools?.tool) || undefined" class="switch" :aria-label="page?'返回主页':'生活服务'"   @click="page=1-page"><span aria-hidden="true"><i :class="{lit:!page}"></i><i :class="{lit:page}"></i></span></button>
+
     <!-- 程序坞：磨砂玻璃，固定在滚动区之外（模仿真实手机 Dock） -->
     <nav v-show="!overview" :inert="(!!tools?.tool) || undefined" class="dock" aria-label="常用应用">
       <ul class="dock__list">
@@ -235,7 +254,7 @@ function badgeAria(id: string, badge: string): string {
             :aria-label="brands[app.id] ?? app.hint"
             @click="onAppClick(app.id)"
           >
-            <AppIcon :id="app.id" :size="58" />
+            <AppIcon :id="app.id" :size="60" />
             <span class="app__label">{{ brands[app.id] ?? app.label }}</span>
             <span
               v-if="badgeOf(app.id)"
@@ -253,13 +272,13 @@ function badgeAria(id: string, badge: string): string {
 
 <style scoped>
 .home-pages {position:relative;display:flex;flex:1;align-items:center;justify-content:center;gap:16px}
-.home-pages button {padding:16px;border-radius:22px;background:#182943b8;color:white;backdrop-filter:blur(20px)}
+.home-pages button {padding:16px;border-radius:22px;background:var(--tone-182943b8);color:var(--tone-white);backdrop-filter:blur(20px)}
 .home-pages span {display:grid;grid-template-columns:repeat(2,36px);gap:14px;margin-bottom:18px}
 
 .folder-btn{border:0;color:inherit;font-size:12px;background:none;display:grid;justify-items:center;gap:6px;width:23%;padding:0}
-.folder-btn span{width:min(58px,15vw);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;border-radius:22%;background:#ffffff80;box-shadow:0 3px 8px #14274724;padding:9px}.folder-btn i{border-radius:5px}
-.service{width:min(58px,15vw);aspect-ratio:1;border-radius:23%;box-shadow:inset 0 2px 4px #fff6,0 4px 8px #0003}
-.switch{align-self:center;background:#11213366;color:white;border:0;border-radius:22px;padding:8px 15px;margin:12px auto}
+.folder-btn span{width:min(58px,15vw);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;border-radius:22%;background:var(--tone-ffffff80);box-shadow:0 3px 8px var(--tone-14274724);padding:9px}.folder-btn i{border-radius:5px}
+.service{width:min(58px,15vw);aspect-ratio:1;border-radius:23%;box-shadow:inset 0 2px 4px var(--tone-fff6),0 4px 8px var(--tone-0003)}
+.switch{align-self:center;background:var(--tone-11213366);color:var(--tone-white);border:0;border-radius:22px;padding:8px 15px;margin:12px auto}
 @media(max-width:380px){.home .app :deep(.app__glyph){--glyph-size:54px!important}}
 @media(max-width:330px){.home .apps{grid-template-columns:repeat(3,1fr)}.home .app :deep(.app__glyph){--glyph-size:46px!important}}
 .home {
@@ -283,7 +302,7 @@ function badgeAria(id: string, badge: string): string {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, transparent 58%, var(--wall-vignette));
+  background: radial-gradient(ellipse at 50% 40%, var(--tone-transparent) 58%, var(--wall-vignette));
   pointer-events: none;
 }
 
@@ -442,7 +461,7 @@ function badgeAria(id: string, badge: string): string {
   width: 100%;
   padding: 0;
   border: none;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   font-size: var(--font-xs);
 }
@@ -464,11 +483,11 @@ function badgeAria(id: string, badge: string): string {
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
-  text-shadow: 0 1px 3px rgb(3 8 5 / 80%);
+  text-shadow: 0 1px 3px var(--tone-038493da);
 }
 
 [data-theme='day'] .app__label {
-  text-shadow: 0 1px 2px rgb(255 255 255 / 85%);
+  text-shadow: 0 1px 2px var(--tone-60dccc44);
 }
 
 /* 全项目唯一的角标样式：数字徽标（不再有第二种圆点样式） */
@@ -479,7 +498,7 @@ function badgeAria(id: string, badge: string): string {
   min-width: 19px;
   height: 19px;
   padding: 0 5px;
-  border: 1.5px solid rgb(9 18 14 / 90%);
+  border: 1.5px solid var(--tone-0431f66a);
   border-radius: 999px;
   background: var(--c-danger-fill);
   color: var(--c-text-invert);
@@ -487,7 +506,7 @@ function badgeAria(id: string, badge: string): string {
   font-weight: 700;
   line-height: 17px;
   text-align: center;
-  box-shadow: 0 2px 6px rgb(3 8 5 / 40%);
+  box-shadow: 0 2px 6px var(--tone-0aaeed5d);
 }
 
 /* ============ 底部：重新开始（低存在感） ============ */
@@ -521,9 +540,9 @@ function badgeAria(id: string, badge: string): string {
 .home__restart {
   min-height: var(--tap-min);
   padding: 0 var(--space-5);
-  border: 1px solid transparent;
+  border: 1px solid var(--tone-transparent);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-on-wall-dim);
   font-size: var(--font-sm);
   font-weight: 500;
@@ -581,7 +600,7 @@ function badgeAria(id: string, badge: string): string {
   height: 56px;
   background: linear-gradient(
     180deg,
-    transparent,
+    var(--tone-transparent),
     var(--wall-vignette)
   );
   pointer-events: none;

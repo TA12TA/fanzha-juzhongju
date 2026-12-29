@@ -261,8 +261,8 @@ watch(screen, (value) => {
 @media (min-width: 480px) {
   .phone {
     background:
-      radial-gradient(ellipse 70% 55% at 50% 38%, rgb(34 66 52 / 58%), transparent 72%),
-      radial-gradient(ellipse 120% 90% at 50% 50%, transparent 45%, rgb(0 0 0 / 48%)),
+      radial-gradient(ellipse 70% 55% at 50% 38%, var(--tone-37c143fd), var(--tone-transparent) 72%),
+      radial-gradient(ellipse 120% 90% at 50% 50%, var(--tone-transparent) 45%, var(--tone-44210be3)),
       var(--c-bg-outer);
   }
 }
@@ -283,7 +283,7 @@ watch(screen, (value) => {
   padding-top: var(--safe-top);
   overflow: hidden;
   background: var(--c-desktop-2);
-  box-shadow: 0 0 0 1px rgb(247 240 226 / 8%);
+  box-shadow: 0 0 0 1px var(--tone-3e77730a);
 }
 
 /* 桌面预览时居中展示手机尺寸画面；移动端铺满可见区域 */
@@ -296,9 +296,9 @@ watch(screen, (value) => {
      * 这两层只在宽屏预览时加，手机端铺满时加了也看不见。
      */
     box-shadow:
-      0 0 0 1px rgb(247 240 226 / 10%),
-      0 0 60px rgb(78 126 102 / 17%),
-      0 24px 60px rgb(0 0 0 / 50%);
+      0 0 0 1px var(--tone-88776f03),
+      0 0 60px var(--tone-f2cca11b),
+      0 24px 60px var(--tone-d5e99793);
   }
 }
 
@@ -318,12 +318,12 @@ watch(screen, (value) => {
   margin: 0;
   padding: 7px 14px;
   border-radius: var(--radius-pill);
-  background: rgb(9 18 14 / 88%);
+  background: var(--tone-7b990d17);
   color: var(--c-text-invert);
   font-size: var(--font-xs);
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: 0 6px 18px rgb(3 8 5 / 32%);
+  box-shadow: 0 6px 18px var(--tone-d707c9f5);
   pointer-events: none;
 }
 </style>

@@ -540,7 +540,7 @@ function selectTag(tag: string): void {
   height: 18px;
   border-radius: 50%;
   background: var(--c-accent);
-  color: #fff;
+  color: var(--tone-fff);
   font-size: 11px;
   font-weight: 700;
   line-height: 18px;

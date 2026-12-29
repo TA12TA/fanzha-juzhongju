@@ -5,9 +5,11 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { setRandomSeed } from './app/random'
 import './styles/tokens.css'
+import './styles/palette.css'
 import './styles/base.css'
 import './styles/wallpaper.css'
 import './styles/system.css'
+import './styles/mobile.css'
 
 /*
  * 用时间戳播种：班级通知群里的反诈通知每次打开都不一样。

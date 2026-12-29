@@ -160,7 +160,7 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   margin-inline: auto;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: inherit;
   text-align: left;
   /* 摆在桌上的手机：轻微不同角度 */
@@ -185,28 +185,28 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
     /* 曲面明暗：左上受光、右下背光，机身因此不是一块纯色渐变 */
     linear-gradient(
       145deg,
-      rgb(255 255 255 / 26%) 0%,
-      rgb(255 255 255 / 4%) 28%,
-      transparent 52%,
-      rgb(0 0 0 / 22%) 100%
+      var(--tone-c0c21c3d) 0%,
+      var(--tone-58879084) 28%,
+      var(--tone-transparent) 52%,
+      var(--tone-0b194ce1) 100%
     ),
     linear-gradient(165deg, var(--accent-a), var(--accent-b));
   box-shadow:
     /* 机身厚度：底部两层窄边，让手机像一块有厚度的机身而不是贴纸 */
-      0 2px 0 rgb(0 0 0 / 28%),
-    0 4px 0 rgb(0 0 0 / 14%),
+      0 2px 0 var(--tone-26abe301),
+    0 4px 0 var(--tone-71747aaa),
     /* 近距离接触阴影：紧贴机身底部 */
-      0 10px 18px -6px rgb(0 0 0 / 50%),
+      0 10px 18px -6px var(--tone-d5e99793),
     /* 远处环境影：把手机从桌面上「抬起来」 */
-      0 24px 38px -14px rgb(0 0 0 / 45%),
+      0 24px 38px -14px var(--tone-44b8e432),
     /* 顶部高光与底部暗边：金属/玻璃边框的受光关系 */
-      inset 0 1px 0 rgb(255 255 255 / 38%),
-    inset 0 -1px 0 rgb(0 0 0 / 32%),
+      inset 0 1px 0 var(--tone-3fd46591),
+    inset 0 -1px 0 var(--tone-6e88e0c5),
     /* 左右边缘的曲面高光/暗边 */
-      inset 1px 0 0 rgb(255 255 255 / 14%),
-    inset -1px 0 0 rgb(0 0 0 / 18%),
+      inset 1px 0 0 var(--tone-d082a98c),
+    inset -1px 0 0 var(--tone-5933b75c),
     /* 一圈内描边勾出机身轮廓 */
-      inset 0 0 0 1px rgb(255 255 255 / 18%);
+      inset 0 0 0 1px var(--tone-15d6a68c);
   /*
    * 圆角也跟着转场时长过渡，让飞行层放大到全屏时机身「摊平」成整块屏幕。
    * 普通卡片上 `--fly-dur` 没有定义，回退到 0ms —— 也就是不参与动画。
@@ -232,9 +232,9 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 50% 38%,
-    rgb(0 0 0 / 52%) 0%,
-    rgb(0 0 0 / 26%) 48%,
-    transparent 74%
+    var(--tone-d4e326d3) 0%,
+    var(--tone-23f32cc1) 48%,
+    var(--tone-transparent) 74%
   );
   filter: blur(2.5px);
   pointer-events: none;
@@ -248,8 +248,8 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   width: 24%;
   height: 4px;
   border-radius: 999px;
-  background: rgb(6 12 22 / 46%);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 12%);
+  background: var(--tone-15f2987b);
+  box-shadow: 0 1px 0 var(--tone-a0ac8502);
   transform: translateX(-50%);
 }
 
@@ -260,7 +260,7 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   inset: 3.5%;
   border-radius: 17px;
   overflow: hidden;
-  background: #0b1424;
+  background: var(--tone-0b1424);
   /*
    * 屏幕比机身低一档：
    * - 外圈 1px 深色 + 短投影 = 屏幕嵌进机身的接缝；
@@ -268,10 +268,10 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
    * - 底部 1px 高光 = 屏幕边缘的玻璃反光。
    */
   box-shadow:
-    0 0 0 1px rgb(6 12 22 / 55%),
-    0 1px 3px rgb(0 0 0 / 45%),
-    inset 0 2px 10px rgb(0 0 0 / 38%),
-    inset 0 -1px 0 rgb(255 255 255 / 8%);
+    0 0 0 1px var(--tone-90118acf),
+    0 1px 3px var(--tone-44b8e432),
+    inset 0 2px 10px var(--tone-29dc93ff),
+    inset 0 -1px 0 var(--tone-7f46531f);
   /*
    * 飞行层放大时把内缩过渡到 0（机身因此「消失」，只剩屏幕）。
    * 用百分比而不是像素：缩放时边框粗细会按比例一起变，
@@ -296,11 +296,11 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   background:
     linear-gradient(
       122deg,
-      rgb(255 255 255 / 20%) 0%,
-      rgb(255 255 255 / 7%) 14%,
-      transparent 38%
+      var(--tone-fda3cb23) 0%,
+      var(--tone-3fb99aa4) 14%,
+      var(--tone-transparent) 38%
     ),
-    radial-gradient(80% 45% at 28% 6%, rgb(255 255 255 / 14%), transparent 70%);
+    radial-gradient(80% 45% at 28% 6%, var(--tone-d082a98c), var(--tone-transparent) 70%);
 }
 
 .deskphone__statusbar {
@@ -311,8 +311,8 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   align-items: center;
   justify-content: space-between;
   padding: 3px 8px;
-  background: rgb(6 12 22 / 34%);
-  color: #f2f6fb;
+  background: var(--tone-082888a7);
+  color: var(--tone-f2f6fb);
   font-size: 9px;
   font-variant-numeric: tabular-nums;
 }
@@ -325,7 +325,7 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(160deg, var(--accent-a), transparent 64%);
+  background: linear-gradient(160deg, var(--accent-a), var(--tone-transparent) 64%);
   opacity: 0.26;
   mix-blend-mode: screen;
   pointer-events: none;
@@ -342,8 +342,8 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   gap: 4px;
   padding: 2px 5px;
   border-radius: 5px;
-  background: rgb(6 12 22 / 48%);
-  color: #f7f0e2;
+  background: var(--tone-230b8ab7);
+  color: var(--tone-f7f0e2);
   font-size: 7px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -360,7 +360,7 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   height: 4px;
   border-radius: 50%;
   background: var(--accent-a);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 32%);
+  box-shadow: 0 0 0 1px var(--tone-8c4b504a);
 }
 
 .deskphone__icons {
@@ -381,8 +381,8 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   z-index: 2;
   padding: 1px 5px;
   border-radius: 999px;
-  background: rgb(6 12 22 / 48%);
-  color: #fff;
+  background: var(--tone-230b8ab7);
+  color: var(--tone-fff);
   font-size: 8px;
   font-weight: 700;
   line-height: 1.5;
@@ -397,8 +397,8 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(6 12 22 / 52%);
-  color: #fff;
+  background: var(--tone-b881fe92);
+  color: var(--tone-fff);
 }
 
 /* ============ 手机下方的信息 ============ */
@@ -430,15 +430,15 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
 .deskphone__cta {
   display: block;
   padding: 8px var(--space-2);
-  border: 1px solid rgb(255 255 255 / 40%);
+  border: 1px solid var(--tone-d0f7f6b0);
   border-radius: var(--radius-md);
   /* 略微半透明：纯白块压在木桌上会显得像贴纸，留一点底色透出来更自然 */
-  background: rgb(255 255 255 / 94%);
-  color: #16202e;
+  background: var(--tone-df238c0f);
+  color: var(--tone-16202e);
   font-size: var(--font-sm);
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  box-shadow: 0 2px 8px var(--tone-5933b75c);
 }
 
 /* ============ 锁定 / 飞行层 ============ */
@@ -453,8 +453,8 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
 }
 
 .deskphone--locked .deskphone__cta {
-  border-color: rgb(255 255 255 / 22%);
-  background: rgb(255 255 255 / 22%);
+  border-color: var(--tone-602ae8cd);
+  background: var(--tone-602ae8cd);
   color: var(--c-on-wall-soft);
   box-shadow: none;
 }

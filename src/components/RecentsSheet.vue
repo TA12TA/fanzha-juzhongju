@@ -77,13 +77,13 @@ const LABELS: Record<AppId, string> = {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  background: rgb(9 18 14 / 52%);
+  background: var(--tone-0d5573f4);
 }
 
 .recents__mask {
   flex: 1;
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   border-radius: 0;
 }
 
@@ -117,7 +117,7 @@ const LABELS: Record<AppId, string> = {
   width: var(--tap-min);
   height: var(--tap-min);
   border: 0;
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text-soft);
   font-size: var(--font-md);
 }
@@ -148,7 +148,7 @@ const LABELS: Record<AppId, string> = {
   padding: var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
-  background: transparent;
+  background: var(--tone-transparent);
   text-align: left;
 }
 

@@ -249,7 +249,7 @@ function storageBytes(){
   padding: 0 var(--space-2);
   border: 0;
   border-radius: 6px;
-  background: transparent;
+  background: var(--tone-transparent);
   color: var(--c-text-secondary);
   font-size: var(--font-xs);
   font-weight: 500;
@@ -286,8 +286,8 @@ function storageBytes(){
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(9 18 14 / 28%);
+  background: var(--tone-fff);
+  box-shadow: 0 1px 4px var(--tone-a2e70ff7);
   transition: transform var(--dur-fast) ease;
 }
 

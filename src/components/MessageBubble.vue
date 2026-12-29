@@ -87,6 +87,7 @@ defineProps<{
         （群聊在气泡上方显示昵称，私聊不显示），避免私聊里重复出现名字。
       -->
       <img v-if="message.text?.startsWith('[照片] ')" width="135" :src="PHOTOS.find(p=>p.title===message.text.slice(5))?.src" :alt="message.text"/>
+      <p v-else-if="message.from==='me' && /^\[语音\] \d+″$/.test(message.text)" class="msg__text voice-bubble" aria-label="语音消息">{{ message.text.slice(4) }}　▂▅▇▅▂</p>
       <p v-else class="msg__text">{{ message.text }}</p>
       <p v-if="annotate && message.variant === 'claim'" class="msg__note">他自己说的</p>
       <p v-else-if="message.variant === 'failed'" class="msg__note">交易失败</p>
@@ -98,10 +99,10 @@ defineProps<{
 .msg {
   max-width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgb(29 42 37 / 8%);
+  border: 1px solid var(--tone-6076919b);
   border-radius: 4px 14px 14px 14px;
   background: var(--c-surface);
-  box-shadow: 0 1px 1px rgb(29 42 37 / 6%);
+  box-shadow: 0 1px 1px var(--tone-a4be811f);
 }
 
 .msg--me {
@@ -137,7 +138,7 @@ defineProps<{
   border: 1px solid var(--c-warn-line);
   background: linear-gradient(150deg, var(--c-transfer-a), var(--c-transfer-b));
   color: var(--c-transfer-text);
-  box-shadow: 0 3px 10px rgb(80 55 20 / 18%);
+  box-shadow: 0 3px 10px var(--tone-72e31ef7);
 }
 
 /*
@@ -283,7 +284,7 @@ defineProps<{
 .transfer__status {
   margin-top: var(--space-2);
   padding-top: var(--space-1);
-  border-top: 1px solid rgb(43 33 19 / 18%);
+  border-top: 1px solid var(--tone-bc42171a);
   font-size: var(--font-xs);
 }
 
@@ -306,7 +307,7 @@ defineProps<{
 }
 
 .msg--failed .msg__text {
-  color: #74291e;
+  color: var(--tone-74291e);
 }
 
 .msg__note {

@@ -5,6 +5,7 @@ import type { Entry } from './ledger'
 
 export interface OrderInfo {
   sku?: string
+  premium?: boolean
   vehicle?: string
   units?: number
   provider?: string
@@ -78,7 +79,7 @@ export function unavailable(offer: OrderInfo, rows: Entry[], now: number) {
     const item = inventory.get(offer.sku) ?? packageStock.get(offer.sku)
     const qty = offer.units ?? 1
     if (!item || !Number.isSafeInteger(qty) || qty < 1 ||
-        ('amount' in offer && offer.amount !== item[0]*qty)) return '商品信息已变更'
+        ('amount' in offer && offer.amount !== (item[0]+(offer.provider==='淘宝' && offer.premium ? 10 : 0))*qty)) return '商品信息已变更'
     if (qty > remaining(offer.sku, rows)) return '库存不足，请重新选择'
   }
   const r = offer.rail
