@@ -240,7 +240,7 @@ export const level03 = defineLevel<L3Node, L3Option>({
       label: '开始体验',
       from: 'intro',
       to: 'l3-call',
-      hint: '进入虚构手机桌面',
+      hint: '解锁进入桌面',
     },
     'l3-verify': {
       id: 'l3-verify',

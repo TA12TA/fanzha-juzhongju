@@ -264,7 +264,7 @@ watch(
         <p>{{ ticket.title }}</p>
         <template v-if="stateOfTicket && stateOfTicket.status !== '已退款'">
           <section v-if="!train && !food" class="track">
-            <svg viewBox="0 0 300 104" class="route-line" aria-label="模拟行程轨迹">
+            <svg viewBox="0 0 300 104" class="route-line" aria-label="行程轨迹">
               <rect width="300" height="104" rx="15" fill="#e2efed" />
               <path d="M0 10L300 90M90 0V104M245 0V104M0 65H300" stroke="#fff" stroke-width="10" />
               <path

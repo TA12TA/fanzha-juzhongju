@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import RadioIndicators from "@/components/RadioIndicators.vue"
-import { device } from "@/app/device"
+import { battery,charging } from "@/app/device"
 import { computed, ref } from 'vue'
 import { useBeijingClock } from '@/app/clock'
 import { playSound } from '@/app/sound'
@@ -130,7 +130,7 @@ const subtitle = computed(
       @keydown="onKeydown"
       @click="unlock"
     >
-      <span class="lock__radios"><RadioIndicators/>{{ device.charging ? "充电中 " : "" }}{{ Math.round(device.battery) }}%</span>
+      <span class="lock__radios"><RadioIndicators/>{{ charging ? "充电中 " : "" }}{{ Math.round(battery) }}%</span>
       <span class="lock__body">
         <span class="lock__clock">
           <span class="sr-only">现在是北京时间 {{ clock }}</span>

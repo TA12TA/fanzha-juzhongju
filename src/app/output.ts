@@ -1,3 +1,4 @@
+import { keepAwake } from './native'
 import { watch } from 'vue'
 import { useSettings } from './settings'
 import { device } from './device'
@@ -22,6 +23,7 @@ export function setGain(bus: Bus, value: number) {
 }
 function detach(bus: Bus, el: HTMLMediaElement) {
   if (playing.get(bus) !== el) return
+  if(bus==='video'||bus==='line')keepAwake(el,false)
   playing.delete(bus)
   el.removeEventListener('ended', finish)
   el.removeEventListener('error', finish)
@@ -78,6 +80,11 @@ export function output(bus: Bus, el: HTMLMediaElement) {
   } catch (error) {
     detach(bus, el)
     return Promise.reject(error)
+  }
+  if(bus==='video'||bus==='line'){
+    const acquire=()=>{if(playing.get(bus)===el && !el.paused) keepAwake(el,true)}
+    el.addEventListener('pause',()=>keepAwake(el,false),{once:true})
+    void result?.then(acquire,()=>{})
   }
   return result?.catch((error) => {
     detach(bus, el)

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import {fullscreen} from './native'
+import {ref} from 'vue'
+const immersive=ref(false)
 /**
  * 首屏的「作品封面/导览」。
  *
@@ -12,6 +15,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 function start(): void {
   playSound('tap')
+  if(immersive.value)void fullscreen()
   emit('close')
 }
 </script>
@@ -33,6 +37,7 @@ function start(): void {
 
       <p class="work-intro__meta">预计体验时长：约 8 分钟</p>
 
+      <label style="min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px"><input type="checkbox" v-model="immersive">全屏进入</label>
       <button type="button" class="btn btn--primary work-intro__start" autofocus @click="start">
         进入作品
       </button>

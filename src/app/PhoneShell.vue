@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import {onUnmounted} from 'vue'
+import {ring} from './native'
+import {hardware} from './device'
 import { formatBeijingTime } from '@/app/clock'
 import AppIcon from '@/components/AppIcon.vue'
 import {actionSound} from '@/game/actionSound'
@@ -207,7 +210,9 @@ function initialView(): ViewId {
 
 const view = ref<ViewId>(initialView())
 const incoming=props.level.meta.incoming
-const ringing=computed(()=>!device.airplane && state.value.node===incoming?.node && view.value==='home')
+const ringing=computed(()=>!device.airplane && !hardware.offline && state.value.node===incoming?.node && view.value==='home')
+watch(ringing,ring,{immediate:true})
+onUnmounted(()=>ring(false))
 const segment=computed(()=>incoming?.segments?.[state.value.node])
 const spoken=computed(()=>state.value.node===incoming?.node?incoming?.clip:segment.value?.clip)
 watch([ringing,view,()=>state.value.node],([on,screen],old)=>{

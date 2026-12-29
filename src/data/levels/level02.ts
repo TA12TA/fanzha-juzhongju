@@ -258,7 +258,7 @@ export const level02 = defineLevel<L2Node, L2Option>({
       label: '开始体验',
       from: 'intro',
       to: 'l2-contact',
-      hint: '进入虚构手机桌面',
+      hint: '解锁进入桌面',
     },
     'l2-cooperate': {
       id: 'l2-cooperate',

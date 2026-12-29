@@ -257,7 +257,7 @@ defineExpose({
             playsinline
             style="width: 100%; max-height: 40vh"
           />
-          <img v-if="!camera" :src="PHOTOS[scene]?.src" alt="模拟取景" />
+          <img v-if="!camera" :src="PHOTOS[scene]?.src" alt="内置取景" />
           <p v-if="denied">未获得摄像头权限，已使用本地取景。</p>
           <button v-if="!camera" @click="connect" :disabled="connecting">
             {{ connecting ? '正在请求权限…' : '启用摄像头' }}

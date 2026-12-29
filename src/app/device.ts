@@ -3,6 +3,7 @@ import { safeStorage } from '@/game/storage'
 const key = 'fj:device:1'
 const store = safeStorage()
 export const device = reactive({
+  keepScreen:false, vibrate: true, flash: false,
   airplane: false,
   restoreWifi: true,
   restoreData: true,
@@ -87,11 +88,16 @@ export function useDeviceClock() {
   return now
 }
 
-export const online = computed(() => !device.airplane && (device.wifi || device.data))
+export const online = computed(() => !hardware.offline && !device.airplane && (device.wifi || device.data))
 export function networkError(view: string, directory?: string) {
-  if (view === 'phone' || view === 'sms')
-    return device.airplane ? '飞行模式下无法拨打电话或收发短信' : ''
+  if (view === "phone" || view === "sms")
+    return device.airplane ? '飞行模式下无法拨打电话或收发短信' : hardware.offline ? "无网络连接" : ''
   if (online.value || (view === 'directory' && (!directory || directory === '文件'))) return ''
   return ['chat','wallet','shop','booking','directory','payment'].includes(view)
     ? '无网络连接，请检查 Wi-Fi 或移动数据' : ''
 }
+
+// Device observations stay in memory and never overwrite the saved phone battery.
+export const hardware = reactive({ offline:false, network:'', level:null as number|null, plugged:false })
+export const battery = computed(()=>hardware.level ?? device.battery)
+export const charging = computed(()=>hardware.level===null ? device.charging : hardware.plugged)

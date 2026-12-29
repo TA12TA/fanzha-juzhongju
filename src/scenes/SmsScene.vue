@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TransferText from '@/components/TransferText.vue'
 import { formatBeijingTime } from '@/app/clock'
 import {receipt,type Entry} from '@/game/ledger'
 import { computed, ref,watch } from 'vue'
@@ -189,6 +190,7 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
           :class="{ 'bubble-row--me': message.from === 'me' }"
         >
           <span class="bubble" :class="{ 'bubble--me': message.from === 'me' }">{{ message.text }}</span>
+          <TransferText v-if="message.id==='wallet-code' && message.text.match(/\d{4,8}/)" :code="message.text.match(/\d{4,8}/)?.[0]" />
           <span class="bubble__time">{{ message.time }}</span>
         </li>
       </ol>

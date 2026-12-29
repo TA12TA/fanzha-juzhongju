@@ -6,7 +6,7 @@ const { values, remember } = useApp()
 const course = ref(-1),
   lesson = ref(-1),
   answer = ref(-1)
-const courses = ['大学生安全教育', '网络安全与法治']
+const courses = ['校园安全与防范', '网络安全与法治']
 const done = computed(() => values('completed'))
 function back() {
   if (answer.value >= 0) {

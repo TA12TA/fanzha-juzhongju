@@ -1,3 +1,4 @@
+import {installNative} from './app/native'
 import {installFeedback} from './app/sound'
 import {installDialogs} from './app/dialogs'
 import { createApp } from 'vue'
@@ -18,6 +19,7 @@ setRandomSeed(Date.now())
 createApp(App).mount('#app')
 
 const root = document.getElementById('app')!
+const disposeNative=installNative()
 const stopDialogs = installDialogs(root)
 const stopFeedback = installFeedback(root)
-if (import.meta.hot) import.meta.hot.dispose(()=>{stopFeedback();stopDialogs()})
+if (import.meta.hot) import.meta.hot.dispose(()=>{disposeNative();stopFeedback();stopDialogs()})

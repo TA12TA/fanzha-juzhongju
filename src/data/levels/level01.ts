@@ -290,7 +290,7 @@ export const level01 = defineLevel<L1Node, L1Option>({
       label: '开始体验',
       from: 'intro',
       to: 'invite',
-      hint: '进入虚构手机桌面',
+      hint: '解锁进入桌面',
     },
     'reject-invite': {
       id: 'reject-invite',

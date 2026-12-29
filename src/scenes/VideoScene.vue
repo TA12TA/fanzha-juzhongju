@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TransferText from '@/components/TransferText.vue'
 import {output,silence,videoSession,setGain} from '@/app/output'
 
 
@@ -609,7 +610,7 @@ onBeforeUnmount(() => {
         <span>分享给</span>
         <button type="button" class="sheet__close" aria-label="关闭分享" @click="closeOverlays">✕</button>
       </header>
-      <div class="sharelist">
+      <TransferText/><div class="sharelist">
         <button v-for="name in ['妈妈', '班级通知群']" :key="name" type="button" @click="shareTo(name)">
           <span class="sharelist__avatar" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="white"><g v-if="name==='班级通知群'"><circle cx="5" cy="9" r="3"/><circle cx="19" cy="9" r="3"/><path d="M1 20Q0 10 9 14H15Q24 10 23 20Z"/></g><circle cx="12" cy="8" r="5"/><path d="M3 22Q3 10 12 14Q21 10 21 22Z"/></svg></span>
           {{ name }}

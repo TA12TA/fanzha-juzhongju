@@ -1,3 +1,4 @@
+import { feedback } from './native'
 import { output, silence } from './output'
 import { device } from './device'
 import { audioURL, effects, keyFile } from '@/data/audio'
@@ -28,10 +29,12 @@ function effectFile(file: string) {
   void output('effect', fx)?.catch(() => {})
 }
 export function dialKey(digit: string) {
+  if(enabled)feedback('type')
   effectFile(keyFile(digit))
 }
 export function playSound(name: SoundName) {
   if(name==='tap' && intent)name=intent
+  if(enabled)feedback(name)
   effectFile(effects[name] + '.wav')
 }
 export function __resetSoundForTests() {

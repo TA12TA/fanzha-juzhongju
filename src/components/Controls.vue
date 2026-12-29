@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {battery,charging,hardware} from '@/app/device'
+import {light,features} from '@/app/native'
 import { device, switches, toggle } from '@/app/device'
 import { useBeijingClock } from '@/app/clock'
 import { musicState, togglePlay, nextTrack, currentTrack } from '@/app/musicPlayer'
@@ -26,14 +28,16 @@ defineProps<{ locked?: boolean }>()
 <template>
   <div class="controls">
     <header>
-      <strong>{{ time }}</strong> {{ date }} · {{ Math.round(device.battery) }}%
+      <strong>{{ time }}</strong> {{ date }} · {{ Math.round(battery) }}%
+      <span v-if="device.torch"> · {{features.realLight?'后置灯':'屏幕补光'}}</span>
     </header>
     <div class="tiles">
       <button
         v-for="(name, k) in switches"
         :key="k"
-        :aria-pressed="device[k]"
-        @click="toggle(k); playSound(k === 'charging' && device.charging ? 'charge' : 'toggle')"
+        :disabled="k==='charging' && hardware.level!==null"
+        :aria-pressed="k==='charging'? charging:device[k]"
+        @click="toggle(k); if(k==='torch')light(); playSound(k === 'charging' && device.charging ? 'charge' : 'toggle')"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path

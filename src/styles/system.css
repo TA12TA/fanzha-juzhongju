@@ -357,7 +357,7 @@
   .viewport__page :is(p,h2,h3,li) {overflow-wrap:anywhere}
 }
 .phone .screen-ocean .wall {filter:hue-rotate(95deg) saturate(1.5)}
-.phone .screen-torch .tools img[alt="模拟取景"] {filter:brightness(1.5)}
+.phone .screen-torch .tools img[alt="内置取景"] {filter:brightness(1.5)}
 .phone .screen-torch {box-shadow:inset 0 0 28px #fff9}
 .phone .screen-large :is(.viewport__page button,label,p,input,textarea,select,.bubble,.thread__preview,.app__label,.card) {
   font-size: max(17px, 1em) !important;
@@ -478,3 +478,33 @@
 .phone .phone__frame > [data-front] {z-index:110}
 .phone .phone__frame:has([data-front]) .banner {visibility:hidden;pointer-events:none}
 .phone .tools .delete-check {padding:16px;border-radius:16px;background:var(--c-surface);box-shadow:var(--shadow-card)}
+
+/* Retain comfortable row heights even when the viewport has little vertical room. */
+.phone .phone__frame .home__scroll {gap:24px;padding:20px 16px 24px}
+.phone .phone__frame .home .apps {gap:24px 12px}
+.phone .phone__frame .home :is(.app,.utility,.folder-btn) {gap:8px}
+.phone .phone__frame .home .dock {padding-block:12px;margin-inline:12px;flex:none}
+.phone .phone__frame .home .app__label {white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.phone .phone__frame .controls {gap:16px;padding:16px;flex:none}
+.phone .phone__frame .controls .tiles {gap:12px}
+.phone .phone__frame .controls .tiles button {padding-block:12px;min-height:68px}
+.phone .phone__frame .center__item {padding-block:14px;line-height:1.5}
+.phone .phone__frame .center__group {margin:20px 0 12px}
+.phone .phone__frame .chat .chat__list {padding-inline:16px}
+.phone .phone__frame .chat .row + .row {margin-block-start:16px}
+.phone .phone__frame :is(.thread,.session,.recent,.settings .row) {min-height:68px;padding-block:14px}
+.phone .phone__frame :is(.thread__preview,.session__preview,.thread__name,.session__name,.product__name) {
+  white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.5;-webkit-line-clamp:unset
+}
+.phone .phone__frame :is(.shop__body,.wallet__body,.settings__body) {padding:16px;gap:20px}
+.phone .phone__frame :is(.settings__body,.wallet__body,.shop__body) > * {flex-shrink:0}
+.phone .phone__frame .shop__grid {gap:20px 14px}
+.phone .phone__frame :is(.records__list,.account__rows,.overlay__foot,.gate__actions) {gap:12px}
+.phone .phone__frame :is(.request,.resultcard,.summary,.gate,.balance) {padding:16px;line-height:1.55}
+.phone .phone__frame :is(.overlay__body,.af__body,.pay) {line-height:1.6;overflow-wrap:anywhere}
+.phone .phone__frame .overlay__body {padding:16px 20px}
+.phone .phone__frame .overlay__foot {padding-inline:20px}
+.phone .screen-torch::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:98;box-shadow:inset 0 0 44px 8px #fff9;border-radius:inherit}
+@media (prefers-reduced-motion:no-preference) {
+  .phone .wall {translate:var(--tilt-x,0px) var(--tilt-y,0px);scale:1.05;transition:translate .18s ease-out}
+}
