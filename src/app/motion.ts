@@ -23,15 +23,17 @@ export function exitFrame(node:HTMLElement,frames:Keyframe[],duration=310){
     try{return Array.from(sheet.cssRules,r=>r.cssText).join('')}catch{return ''}
   }).join('')+' *{animation:none!important;transition:none!important}'
   const copy=node.cloneNode(true) as HTMLElement
-  copy.querySelectorAll('audio,video,iframe,source').forEach(e=>e.remove())
+  copy.querySelectorAll('audio,video,iframe,source').forEach(e=>e.removeAttribute('src'))
   copy.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;margin:0;transform:none'
   shadow.append(style,copy)
   document.body.append(layer)
+  copy.scrollTop=node.scrollTop
   const targets=copy.querySelectorAll('*')
   node.querySelectorAll('*').forEach((el,i)=>{if(el.scrollTop && targets[i])targets[i]!.scrollTop=el.scrollTop})
   const a=animate(layer,frames,duration)
   if(a)a.onfinish=a.oncancel=()=>layer.remove()
   else layer.remove()
+  return layer
 }
 export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shade:Ref<boolean>,back:()=>void){
   let origin:DOMRect|undefined
@@ -39,9 +41,12 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
   const homePage= {page:0,scroll:0}
   let source='',lastBack=false
   const page=()=>frame.value?.querySelector<HTMLElement>('.viewport__page')
+  let closing:HTMLElement|undefined
+  let navEpoch=0
   function clicked(e:Event){
     const b=(e.target as Element).closest('button')
     if(!b)return
+    closing?.remove();closing=undefined
     lastBack=b.matches('.appbar__back,.nav__btn,[aria-label^=返回],.detail__back')
     if(view.value==='home'){
       const icon=b.querySelector('.app__glyph,.shortcut,.service,.dir-icon')??b.closest('.folder-btn')?.querySelector('span')
@@ -59,10 +64,11 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     if(reduced())return
     const container=page()
     const before=container?.querySelector('.session,.shop__grid,.detail,.account,.threads,.bubbles,.viewer,.folder,.booking h2,.chat__body,.settings__body h2')
-    const old=view.value
+    const old=view.value,reverse=lastBack,epoch=++navEpoch
     requestAnimationFrame(()=>{
-      if(before&&!before.isConnected && old===view.value && old!=='home' && container?.isConnected){
-        animate(container,[{transform:'translateX('+(lastBack?'-26':'32')+'%)',opacity:.62},{transform:'none',opacity:1}],300)
+      if(epoch!==navEpoch)return
+      if(before&&!before.isConnected && old===view.value && old!=='home' && !before.matches('.detail') && container?.isConnected){
+        animate(container,[{transform:'translateX('+(reverse?'-26':'32')+'%)',opacity:.62},{transform:'none',opacity:1}],300)
       }
     })
   }
@@ -72,17 +78,20 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     return {transform:'translate('+x+'px,'+y+'px) scale('+(box.width/rect.width)+','+(box.height/rect.height)+')',borderRadius:'24%',opacity:.32}
   }
   watch(view,(next,prev)=>{
+    navEpoch++
+    closing?.remove();closing=undefined
     const old=page()
     if(!old||reduced())return
     const rect=old.parentElement!.getBoundingClientRect()
     if(prev==='home'){
       source=next
       if(origin)locations.set(next,{box:origin,...homePage})
+      else locations.delete(next)
       origin=undefined
     }
     const entry=locations.get(source)
     const backHome=next==='home' && prev!=='intro'
-    if(backHome && entry)exitFrame(old,[{transform:getComputedStyle(old).transform,borderRadius:'0',opacity:1},folded(entry.box,rect)],360)
+    if(backHome && entry)closing=exitFrame(old,[{transform:getComputedStyle(old).transform,borderRadius:getComputedStyle(old).borderRadius,opacity:getComputedStyle(old).opacity},folded(entry.box,rect)],360)
     else if(prev==='intro')exitFrame(old,[{transform:'none'},{transform:'translateY(-100%)',opacity:0}],380)
     void nextTick(()=>{
       const el=page()
@@ -101,8 +110,7 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     if(!t||e.touches.length!==1||reduced())return
     startX=t.clientX;startY=t.clientY;dx=dy=0
     const target=e.target as Element
-    mode=shade.value&&target.closest('.center__head')?'up':
-      !shade.value&&target.closest('.statusbar')?'down':
+    mode=!shade.value&&!target.closest('.statusbar,input,textarea,[data-front]')&&
       !frame.value?.querySelector('[data-front]') && startX<26 && !['home','intro'].includes(view.value)?'edge':''
   }
   function move(e:TouchEvent){
@@ -112,32 +120,30 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     if(!dragged && Math.max(Math.abs(dx),Math.abs(dy))<8)return
     if(!dragged && (mode==='edge'?dx<Math.abs(dy):Math.abs(dx)>Math.abs(dy))){mode='';return}
     if(e.cancelable)e.preventDefault()
-    if(mode==='down'&&!shade.value && dy>0)shade.value=true
-    dragged=mode==='edge'?page()??null:frame.value?.querySelector<HTMLElement>('.center')??null
+    dragged=page()??null
     if(!dragged)return
     dragged.style.animation='none'
-    dragged.style.transform=mode==='edge'?'translateX('+Math.max(0,dx)+'px)': 'translateY('+Math.min(0,dy-(mode==='down'?dragged.offsetHeight:0))+'px)'
+    dragged.style.transform='translateX('+Math.max(0,dx)+'px)'
   }
   function end(e:TouchEvent){
-    const node=dragged,kind=mode
+    const node=dragged
     mode='';dragged=null
     if(!node)return
     if(e.cancelable)e.preventDefault()
-    const cancel=e.type==='touchcancel'
     const current=node.style.transform
-    if(kind==='edge'&&!cancel&&dx>Math.min(105,node.offsetWidth*.27)){
+    if(e.type!=='touchcancel'&&dx>Math.min(105,node.offsetWidth*.27)){
       lastBack=true
       back()
-    }else if((kind==='up'&&!cancel&&dy< -60)||(kind==='down'&&(cancel||dy<55))){
-      shade.value=false
+      void nextTick(()=>{
+        if(!node.isConnected)return
+        node.style.transform=''
+        animate(node,[{transform:'translateX(-26%)',opacity:.72},{transform:'none',opacity:1}],300)
+      })
+    }else{
+      node.style.transform=''
+      animate(node,[{transform:current},{transform:'none'}],270)
     }
-    node.style.transform=''
-    animate(node,[{transform:current},{transform:'none'}],270)
   }
-  watch(shade,(on)=>{
-    const pane=frame.value?.querySelector<HTMLElement>('.center')
-    if(!on&&pane)exitFrame(pane,[{transform:pane.style.transform||'none'},{transform:'translateY(-100%)'}])
-  })
   onMounted(()=>{
     const root=frame.value!
     root.addEventListener('click',clicked,true)
@@ -147,6 +153,7 @@ export function useMotion(frame:Ref<HTMLElement|undefined>,view:Ref<string>,shad
     root.addEventListener('touchcancel',end,true)
   })
   onBeforeUnmount(()=>{
+    closing?.remove()
     const root=frame.value
     root?.removeEventListener('click',clicked,true)
     root?.removeEventListener('touchstart',start,true)

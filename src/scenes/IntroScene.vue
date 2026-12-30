@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {iconFile} from "@/data/icons"
 import ActionImage from "@/components/ActionImage.vue"
 import RadioIndicators from "@/components/RadioIndicators.vue"
 import { battery,charging,device,toggle,hardware } from "@/app/device"
@@ -100,7 +101,7 @@ const hintText = computed(() => {
 <template>
   <section
     class="lock"
-    :class="{ 'lock--unlocking': unlocking }"
+    :class="{ 'lock--unlocking': unlocking, 'lock--dragging': dragging }"
     aria-label="锁屏" :data-slot="props.level.meta.ordinal"
     @pointerdown.self="onPointerDown"
     @pointermove.self="onPointerMove"
@@ -154,6 +155,7 @@ const hintText = computed(() => {
     <button class="lock-key torch-key" :aria-pressed="device.torch" aria-label="手电筒" @click="toggle('torch');light()"><ActionImage name="control6" :size="24" /></button>
     <button class="lock-key camera-key" aria-label="打开相机" @click="emit('camera')"><ActionImage name="camera" :size="24" /></button>
     <button v-if="level.meta.startNotice" class="lockcard" @click="emit('direct')">
+      <img :src="iconFile('日历')" width="38" height="38" alt="" style="float:left;margin-right:12px;border-radius:10px"/>
       <b>日历　·　今天</b>
       {{today}} · 查看日程
     </button>

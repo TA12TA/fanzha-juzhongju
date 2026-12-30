@@ -557,7 +557,7 @@ onBeforeUnmount(() => {
       <button type="button" class="video__emptybtn" @click="setTab('recommend')">去推荐看看</button>
     </div>
 
-    <div v-if="toast" class="toast" role="status">{{ toast }}</div>
+    <Transition name="toast-pop"><div v-if="toast" class="toast" role="status">{{ toast }}</div></Transition>
     <div v-if="commentsOpen || shareOpen" class="sheet-layer">
     <!-- 评论面板 -->
     <div v-if="commentsOpen && active" :data-target="active.id" class="sheet" role="dialog" aria-modal="true" aria-label="评论">

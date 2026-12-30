@@ -6,11 +6,12 @@ import {onUnmounted,provide} from 'vue'
 import {inCall} from './output'
 import {resumeLabel} from '@/game/engine'
 import {useArrival} from './arrival'
+import {noticeIcon} from '@/data/icons'
 import {useMotion,exitFrame} from './motion'
 import {ring} from './native'
 import {hardware} from './device'
 import { formatBeijingTime } from '@/app/clock'
-import AppIcon from '@/components/AppIcon.vue'
+import { useShadeMotion } from './shadeMotion'
 import {actionSound} from '@/game/actionSound'
 import {caption,playLine,stopLine,speaker} from './phoneAudio'
 
@@ -457,7 +458,7 @@ function pushMessage(title: string, body: string): void {
     notices.record({ kind: 'message', title, body })
     return
   }
-  notices.push({ kind: 'message',target:'chat',title,body })
+  notices.push({ kind: 'message',target:title==='电话'?'phone':'chat',title,body })
 }
 
 /* ============================================================
@@ -560,17 +561,6 @@ function resendCode(): void {
  * 通知**真正显示**时播放对应提示音。
  * 因此排在后面的通知轮到它时也会响，而不是入队时就响。
  */
-watch(
-  // 首条消息在解锁时已入队，等展示延迟结束再触发，避免抢占解锁音。
-  () => notices.visible.value ? currentNotice.value?.id : undefined,
-  (id, prevId) => {
-    if (id === undefined || id === prevId) return
-    const item = currentNotice.value
-    if (!item || !showBanner.value || ringing.value || item.target==='clock') return
-    playSound(item.kind === 'antifraud' ? 'alert' : item.target==='sms' ? 'sms' : 'receive')
-  },
-)
-
 /** 关闭当前通知（队列内部先停倒计时再动画出队，不会跳过下一条）。 */
 function dismissNotice(): void {
   notices.dismissCurrent()
@@ -666,27 +656,37 @@ const currentAppId = computed<AppId | null>(() => asAppId(view.value))
  * - 设置里的「顶部弹出通知」是总开关：关闭后两类通知都不再弹横幅，
  *   但通知仍会记入通知中心（推送时已按该开关决定是否入队）。
  */
+const shade=ref(false)
+const noticeBlocked=computed(()=>!!(antifraudDialog.value || confirmRestart.value || confirmClearAll.value || recentsOpen.value || isIntro.value || shade.value || caption.value || bill.value!==undefined || ringing.value))
+watch(noticeBlocked, v=>notices.suspend(v),{immediate:true})
 const showBanner = computed(() => {
   const item = currentNotice.value
-  if (!item || antifraudDialog.value || confirmRestart.value || confirmClearAll.value || recentsOpen.value || isIntro.value || shade.value || device.quiet || caption.value || bill.value !== undefined) return false
+  if (!item || noticeBlocked.value || device.quiet) return false
   if (!notices.visible.value) return false
   return settings.value.banner
 })
 
-const shade=ref(false)
+
+const leaveShade=useShadeMotion(frame,shade,()=>{if(currentNotice.value)notices.dismissCurrent()})
+let soundedId:number|undefined
+watch(()=>showBanner.value && !noticeLeaving.value ? currentNotice.value : null,item=>{
+  if(!item || item.id===soundedId || item.target==='clock')return
+  soundedId=item.id
+  playSound(item.kind==='antifraud'?'alert':item.target==='sms'?'sms':'receive')
+})
 const launchPosition=useMotion(frame,view,shade,goBack)
 watch([recentsOpen,confirmRestart,confirmClearAll,bill,antifraudDialog],()=>{
  const layer=frame.value?.querySelector<HTMLElement>('.recents[role=dialog],.overlay__panel,.af__panel')
  if(layer && !recentsOpen.value&&!confirmRestart.value&&!confirmClearAll.value&&bill.value===undefined&&!antifraudDialog.value)
-   exitFrame(layer,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.94) translateY(22px)'}],200)
+   {
+     const sheet=layer.matches('.overlay__panel--sheet,.recents')
+     if(layer.closest('.overlay,.af'))exitFrame(layer.closest<HTMLElement>('.overlay,.af')!,[{opacity:1},{opacity:0}],210)
+     else exitFrame(layer,[{opacity:1,transform:'none'},{opacity:0,transform:sheet?'translateY(100%)':'scale(.94)'}],sheet?300:210)
+   }
 })
 const offline = computed(()=>networkError(view.value,sceneRef.value?.directoryApp))
 watch(offline,reason=>{ if(reason && !outgoing.value) stopLine() })
 const now=useDeviceClock()
-let touchY=100
-function pull(e:TouchEvent){
-  if(touchY<50 && e.changedTouches[0]!.clientY-touchY>55 && !shade.value) openNotificationCenter()
-}
 function relative(created=now.value){
  const minutes=Math.floor((now.value-created)/60000)
  return minutes<1?'刚刚':minutes<60?minutes+' 分钟前':Math.floor(minutes/60)+' 小时前'
@@ -953,8 +953,8 @@ function openPlain(target: PlainAppId): void {
     openPhotos()
     return
   }
-  playSound('tap')
   if (target === 'notifications') return openNotificationCenter()
+  playSound('tap')
   if (target === 'shop') shopTab.value = 'home'
   view.value = target
 }
@@ -970,12 +970,13 @@ function openNotificationCenter(): void {
   if(bill.value!==undefined || confirmRestart.value || confirmClearAll.value)return
   playSound('tap')
   shade.value=!shade.value
-  if(shade.value) notices.dropCurrent()
+
 }
 
 function openNoticeTarget(item:PhoneNotification){
   item.read=true
   shade.value=false
+  if(item.target==='phone'||item.title==='电话'){if(incoming && spoken.value && !missed.value)goHome();else view.value='phone';return}
   if(item.target==='clock'||item.title==='时钟'){goHome();void nextTick(()=>sceneRef.value?.openClock?.());return}
   if(item.kind==='antifraud') {openManual();return}
   if(item.order){
@@ -1040,8 +1041,6 @@ function openLevels(): void {
 function openBanner(): void {
   const item = currentNotice.value
   dismissNotice()
-  playSound('tap')
-  // 消息类通知点开直接进对应应用；预警类进通知中心看全文。
   if(item?.kind==='message') openNoticeTarget(item)
   else openNotificationCenter()
 }
@@ -1100,12 +1099,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="frame" class="phone__frame" :class="{'screen-large':device.largeText,'screen-ocean':device.ocean,'screen-torch':device.torch}" @touchstart.capture="touchY=$event.touches[0]!.clientY" @touchend.capture="bill===undefined && pull($event)" :style="{filter:'brightness('+device.brightness+'%)'}"  role="application" aria-label="手机界面">
+  <div ref="frame" class="phone__frame" :class="{'screen-large':device.largeText,'screen-ocean':device.ocean,'screen-torch':device.torch}" :style="{filter:'brightness('+device.brightness+'%)'}"  role="application" aria-label="手机界面">
     <audio ref="musicEl" class="phone__audio" preload="metadata" aria-hidden="true"></audio>
+    <Transition name="pill">
     <div v-if="(outgoing && view!=='phone') || (storyStarted && view!=='chat')" class="call-pill" role="group" aria-label="正在通话">
       <button @click="outgoing ? view='phone' : openChat()" aria-label="返回通话">{{outgoing?.name??incoming?.name}} · {{outgoing?callLabel:duration(storySeconds)}}</button>
       <button @click="outgoing?hangup():hangStory()" aria-label="挂断通话">挂断</button>
     </div>
+    </Transition>
     <section v-if="screenLocked" class="pocket" aria-label="通话锁屏">
       <h2>{{outgoing?.name??incoming?.name}}</h2><p>通话中 · {{outgoing?callLabel:duration(storySeconds)}}</p>
       <button @click="screenLocked=false">解锁</button>
@@ -1124,13 +1125,15 @@ onBeforeUnmount(() => {
       <div><time>{{duration(storySeconds)}}</time>　{{caption}}</div>
       <button class="story-audio" @click="hangStory">挂断</button>
     </section>
+    <Transition name="ring">
     <aside v-if="ringing&&incoming" class="incoming">
       <p>未知号码 · 来电</p><img decoding="async" loading="lazy" class="caller-photo" :src="portrait(incoming.name)" alt=""/><h2>{{incoming.name}}</h2>
       <div><button @click="markMissed();submit(incoming.decline)">拒接</button><button @click="openChat">接听</button></div>
     </aside>
+    </Transition>
     <NotificationBanner
       v-if="showBanner && currentNotice && !ringing"
-      :kind="currentNotice.kind"
+      :kind="currentNotice.kind" :target="currentNotice.target"
       :title="currentNotice.title"
       :body="currentNotice.body"
       :leaving="noticeLeaving"
@@ -1153,6 +1156,7 @@ onBeforeUnmount(() => {
       @close="closeAntifraudDialog"
     />
 
+    <Transition :css="false" @leave="leaveShade">
     <section v-if="shade" class="center" aria-label="通知中心">
       <header class="center__head">
         <button class="center__back" aria-label="返回上一层" @click="shade=false">←</button>
@@ -1175,7 +1179,7 @@ onBeforeUnmount(() => {
             <ul class="center__list">
               <li v-for="item in items" :key="item.id" class="entry">
                 <button class="center__item center__item--action" :class="'center__item--'+item.kind" @click="openNoticeTarget(item)">
-                  <strong class="notice-name"><AppIcon :size="24" :id="item.kind==='antifraud'?'manual':item.order?'wallet':item.target==='sms'?'sms':item.target==='clock'?'notifications':'chat'"/>{{item.title}}　<small>{{relative(item.created)}} {{item.read?'':'●'}}</small></strong>
+                  <strong class="notice-name"><img class="notice-logo" :src="noticeIcon(item.kind,item.title,item.target)" width="32" height="32" alt=""/>{{item.title}}　<small>{{relative(item.created)}} {{item.read?'':'●'}}</small></strong>
                   <span>{{item.body}}</span>
                 </button>
                 <button aria-label="删除通知" @click="forget(item.id);notices.remove(item.id)">×</button>
@@ -1185,7 +1189,9 @@ onBeforeUnmount(() => {
           <button class="btn btn--secondary center__clear" @click="clearNotices">清空通知</button>
         </template>
       </div>
+      <div class="center__grip" aria-hidden="true"></div>
     </section>
+    </Transition>
 
     <main :style="sceneRef?.toolOpen ? { position: 'relative' } : undefined" :inert="(shade || recentsOpen || bill!==undefined) || undefined" ref="mainRef" class="phone__viewport" tabindex="-1">
       <!--

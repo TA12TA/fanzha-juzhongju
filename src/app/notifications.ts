@@ -20,7 +20,7 @@ export type NotificationKind = 'antifraud' | 'message'
 
 /** 一条通知。 */
 export interface PhoneNotification {
-  target?:'clock'|'chat'|'sms'|'order'
+  target?:'phone'|'clock'|'chat'|'sms'|'order'
     order?:string
   created?: number
   read?: boolean
@@ -119,7 +119,7 @@ export interface NotificationApi {
     kind: NotificationKind
     title: string
     body: string
-    target?:'clock'|'chat'|'sms'|'order'
+    target?:'phone'|'clock'|'chat'|'sms'|'order'
     order?:string
     durationMs?: number
   }) => void
@@ -134,6 +134,8 @@ export interface NotificationApi {
   dropCurrent: () => void
   /** 清空队列与历史。 */
   clear: () => void
+  /** 遮罩期间暂停横幅自动退场。 */
+  suspend: (value:boolean)=>void
   /** 卸载时清理定时器。 */
   dispose: () => void
 }
@@ -226,6 +228,7 @@ export function useNotifications(key?:string): NotificationApi {
    * 若这是本次进入系统后的第一条通知，先等 `FIRST_NOTICE_DELAY_MS`
    * 让玩家看清桌面，再开始展示（展示时长仍按类型计算）。
    */
+  let suspended=false
   function schedule(): void {
     clearAutoTimer()
     if (disposed) return
@@ -244,6 +247,7 @@ export function useNotifications(key?:string): NotificationApi {
       return
     }
 
+    if(suspended)return
     autoTimer = setTimeout(() => {
       autoTimer = null
       beginLeave()
@@ -269,7 +273,7 @@ export function useNotifications(key?:string): NotificationApi {
     kind: NotificationKind
     title: string
     body: string
-    target?:'clock'|'chat'|'sms'|'order'
+    target?:'phone'|'clock'|'chat'|'sms'|'order'
     order?:string
     durationMs?: number
   }): void {
@@ -365,6 +369,12 @@ export function useNotifications(key?:string): NotificationApi {
     dismissCurrent,
     dropCurrent,
     clear,
+    suspend(value){
+      if(suspended===value)return
+      suspended=value
+      if(value)clearAutoTimer()
+      else if(!leaving.value && ready.value)schedule()
+    },
     dispose,
   }
 }

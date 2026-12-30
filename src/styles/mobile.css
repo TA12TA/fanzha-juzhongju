@@ -335,3 +335,35 @@ html:not([data-theme-mode=night]) #app .phone__frame {
 #app .phone__frame .directory .filegrid button img {
   width:44px; height:44px; aspect-ratio:1; object-fit:cover; border-radius:12px;
 }
+
+/* Keep one composited sheet rather than blurring each notification underneath. */
+#app .phone__frame .center {
+  overflow:hidden; overscroll-behavior:contain; contain:layout paint;
+  background:linear-gradient(150deg,var(--tone-435969),var(--tone-162735))!important;
+  backdrop-filter:none;
+}
+#app .phone__frame .center .entry {backdrop-filter:none}
+#app .phone__frame .center__body {overscroll-behavior:contain}
+#app .phone__frame .center__grip {flex:none;touch-action:none;display:grid;place-items:center;height:28px}
+.center__grip::before {content:'';width:112px;height:5px;border-radius:4px;background:var(--tone-fff6)}
+#app .phone__frame .center .tiles .control-symbol {flex:none}
+#app .phone__frame .center .tiles button:nth-child(-n+2) .control-symbol {height:32px;width:32px}
+#app .phone__frame .center .tiles button:nth-child(n+3) .control-symbol {mask-size:34px}
+#app .phone__frame .center .notice-logo {width:32px;height:32px;flex:none;border-radius:8px;object-fit:contain}
+#app .phone__frame .center .notice-name {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+  .pill-enter-active,.pill-leave-active,.ring-enter-active,.ring-leave-active {transition:transform .28s var(--ease-out),opacity .22s;pointer-events:none}
+  .pill-enter-from,.pill-leave-to {transform:translateY(-16px) scale(.85);opacity:0}
+  .ring-enter-from,.ring-leave-to {transform:translateY(-12%);opacity:0}
+  .wallet .pin .keys {animation:raise-panel .3s var(--spring)}
+  .lock--dragging :is(.lock__body,.lock__hint,.lock__progress){transition:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  #app .phone__frame .shop .detail {animation:none}
+  .product-page-enter-active,.product-page-leave-active {transition:transform .30s var(--ease-out),opacity .24s}
+  .product-page-enter-from,.product-page-leave-to {transform:translateX(100%);opacity:.7}
+  .toast-pop-enter-active,.toast-pop-leave-active {transition:opacity .2s,translate .2s}
+  .toast-pop-enter-from,.toast-pop-leave-to {opacity:0;translate:0 8px}
+}
+/* Clip the 1.05× tilt wallpaper to the launcher, not the status and navigation bars. */
+#app .phone__frame .home {overflow:clip}

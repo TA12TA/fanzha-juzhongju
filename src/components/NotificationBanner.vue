@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { iconFile } from "@/data/icons"
+import { noticeIcon } from "@/data/icons"
 import type { NotificationKind } from '@/app/notifications'
 
 /**
@@ -14,6 +14,7 @@ import type { NotificationKind } from '@/app/notifications'
  */
 defineProps<{
   /** 通知类型，决定图标与强调色。 */
+  target?: string
   kind: NotificationKind
   /** 通知标题。 */
   title: string
@@ -39,7 +40,7 @@ const emit = defineEmits<{
     aria-live="polite"
   >
     <button type="button" class="banner__main" @click="emit('open')">
-      <span class="banner__icon" aria-hidden="true"><img decoding="async" loading="lazy" class="identity-picture" :src="iconFile(kind==='antifraud'?'manual':title.includes('支付宝')?'wallet':title.includes('短信')?'sms':'chat')" alt="" /></span>
+      <span class="banner__icon" aria-hidden="true"><img decoding="async" loading="lazy" class="identity-picture" :src="noticeIcon(kind,title,target)" alt="" /></span>
 
       <span class="banner__text">
         <span class="banner__title">{{ title }}</span>
@@ -110,6 +111,7 @@ const emit = defineEmits<{
 }
 
 .banner__icon {
+  overflow:hidden;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -120,11 +122,13 @@ const emit = defineEmits<{
 }
 
 .banner--antifraud .banner__icon {
+  overflow:hidden;
   background: var(--c-primary-soft);
   color: var(--c-primary);
 }
 
 .banner--message .banner__icon {
+  overflow:hidden;
   background: var(--c-warn-bg);
   color: var(--c-accent);
 }

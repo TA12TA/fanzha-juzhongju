@@ -1,5 +1,5 @@
 // One owner for system-level input. Existing app-local back stacks stay in PhoneShell.
-const layers = ['.pocket','.incoming','.af','[data-billing]','.overlay:has(.overlay__panel--dialog)','.recents[role=dialog]','.center','.overlay','.profilesheet','.sheet[role=dialog]','.viewer[role=dialog]','.detail[role=dialog]','.call[role=dialog]']
+const layers = ['.pocket','.incoming','.af','[data-billing]','.overlay:has(.overlay__panel--dialog)','.recents[role=dialog]','.center:not([data-departing])','.overlay','.profilesheet','.sheet[role=dialog]','.viewer[role=dialog]','.detail[role=dialog]','.call[role=dialog]']
 export function installDialogs(root: HTMLElement) {
   let active: HTMLElement | null = null
   let returnTo: HTMLElement | null = null
@@ -39,7 +39,7 @@ export function installDialogs(root: HTMLElement) {
     }
   }
   const observer=new MutationObserver(sync)
-  observer.observe(root,{childList:true,subtree:true})
+  observer.observe(root,{childList:true,subtree:true,attributeFilter:['data-departing']})
   sync()
   function escape(e:KeyboardEvent) {
     if(active && e.key==='Tab') {

@@ -306,6 +306,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
 
     </div>
 
+    <Transition name="product-page">
     <div v-if="active" class="detail" role="dialog" aria-modal="true" :aria-label="active.name">
       <header class="detail__head">
         <button type="button" class="detail__back" aria-label="返回商品列表" @click="closeProduct">←</button>
@@ -360,6 +361,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
         </button>
       </footer>
     </div>
+    </Transition>
   </section>
 </template>
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import {exitFrame} from '@/app/motion'
 import {useSheetMotion} from '@/app/sheetMotion'
 const {grab,slide,release}=useSheetMotion(()=>{entered.value=0;stage.value='quit'},()=>true)
 import { services,type Offer } from '@/data/services'
 import { iconFile } from '@/data/icons'
 import { deviceStamp } from '@/app/clock'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { BRAND } from '@/data/levels/shared'
 import { pendingRequestOf } from '@/app/navigation'
@@ -25,6 +26,12 @@ function locate(selector:string){
  walletBody.value?.querySelector(selector)?.scrollIntoView?.({behavior:'smooth',block:'start'})
 }
 const stage=ref<'summary'|'pin'|'quit'>('summary')
+const keys=ref<HTMLElement>()
+watch(stage,(next,prev)=>{
+ if(prev==='pin' && keys.value && next==='summary')
+   exitFrame(keys.value,[{transform:'translateY(0)',opacity:1},{transform:'translateY(100%)',opacity:0}],240)
+})
+
 const method=ref('支付宝余额')
 const entered=ref(0)
 function verify(){
@@ -117,7 +124,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
         <div v-else-if="stage==='pin'" class="pin">
           <p>{{method}} · ¥{{request.amount}}</p>
           <div class="dots" aria-live="polite"><span v-for="i in 6" :key="i">{{i<=entered?'●':''}}</span></div>
-          <div class="keys">
+          <div class="keys" ref="keys">
             <button v-for="n in 9" :key="n" class="pin-digit" @click="verify">{{n}}</button>
             <button @click="stage='summary';entered=0">取消</button><button class="pin-digit" @click="verify">0</button>
             <button aria-label="退格" :disabled="!entered" @click="entered--">⌫</button>

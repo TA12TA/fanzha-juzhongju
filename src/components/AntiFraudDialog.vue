@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ActionImage from "@/components/ActionImage.vue"
+import { iconFile } from '@/data/icons'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { playSound } from '@/app/sound'
 
@@ -95,7 +95,7 @@ onBeforeUnmount(() => {
       <header class="af__head">
         <span class="af__shield" aria-hidden="true">
           
-          <ActionImage name="shield" :size="18" />
+          <img :src="iconFile('manual')" width="28" height="28" alt="" />
         </span>
         <span class="af__app">{{ title }}</span>
       </header>
@@ -148,6 +148,7 @@ onBeforeUnmount(() => {
 }
 
 .af__shield {
+  overflow:hidden;flex:none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

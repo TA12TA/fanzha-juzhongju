@@ -16,6 +16,17 @@ export function isSoundEnabled() {
 export function isSoundSupported() {
   return typeof Audio !== 'undefined'
 }
+// Prime only the small navigation cues on the first user gesture.
+// All playback still goes through the effect bus, including interrupted taps.
+const navigation = new Map<string, HTMLAudioElement>()
+export function primeNavigation(){
+  if(!isSoundSupported() || !enabled || device.quiet || !device.volume)return
+  for(const file of ['unlock.wav','tap.wav','return.wav']){
+    const cue=new Audio(audioURL(file))
+    cue.preload='auto'
+    navigation.set(file,cue)
+  }
+}
 let lastSoft = -Infinity
 function effectFile(file: string) {
   revision++
@@ -25,7 +36,12 @@ function effectFile(file: string) {
     if(fx && !fx.paused && !fx.ended && (now-lastSoft<50 || !/(tap|return|type|toggle)\.wav$/.test(fx.src)))return
     lastSoft=now
   }
-  fx = new Audio(audioURL(file))
+  const ready=navigation.get(file)
+  if(ready){
+    silence(ready)
+    if(ready.currentTime)ready.currentTime=0
+  }
+  fx = ready ?? new Audio(audioURL(file))
   void output('effect', fx)?.catch(() => {})
 }
 export function dialKey(digit: string) {
@@ -39,6 +55,7 @@ export function playSound(name: SoundName) {
 }
 export function __resetSoundForTests() {
   silence(fx)
+  navigation.clear()
   lastSoft=-Infinity
   fx = undefined
   enabled = true
@@ -50,6 +67,7 @@ let intent: SoundName | undefined
 let revision = 0
 export function feedbackFor(el: Element): SoundName {
   const text=(el.getAttribute('aria-label') || el.textContent || '').trim()
+  if (el.matches('.pin-digit,[aria-label=退格]')) return 'type'
   if (/删除|清空|卸载|移除/.test(text)) return 'delete'
   if (/拒绝|拒接|举报|挂断/.test(text)) return 'failure'
   if (/返回|上一层|回到桌面/.test(text)) return 'return'

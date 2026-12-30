@@ -500,15 +500,15 @@
 .phone :is(.home__scroll,.chat__body,.center__body,.settings__body,.shop__body,.wallet__body,.overlay__body){overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .phone :is(.statusbar,.center__head){touch-action:none}
 .phone .home__scroll{touch-action:pan-y}
-.phone .phone__frame .lock__surface .lock__body{translate:0 calc(var(--drag-y,0px) * -.42)}
+
 @media(prefers-reduced-motion:no-preference){
- .phone .phone__frame .center {animation:shade-pull .39s cubic-bezier(.2,.78,.18,1)}
+
  .phone .phone__frame :is(.recents__panel,.profilesheet__panel,.overlay__panel,.af__panel,.sheet){animation:phone-present .3s cubic-bezier(.2,.78,.18,1)}
- .phone .phone__frame :is(.viewer,.detail,.call-pill,.incoming){animation:phone-present .34s cubic-bezier(.2,.78,.18,1)}
+ .phone .phone__frame :is(.viewer,.detail){animation:phone-present .34s cubic-bezier(.2,.78,.18,1)}
  .phone .phone__frame .viewport__page--unlock{animation-duration:.43s}
  .phone .phone__frame .session{animation:phone-present .24s ease-out}
 }
-@keyframes shade-pull{from{transform:translateY(-100%)}to{transform:none}}
+
 .phone .controls .control-symbol{mask-size:contain;mask-repeat:no-repeat;mask-position:center;background:currentColor;aspect-ratio:1}
 .phone .phone__frame .app__glyph .app__logo{width:100%;height:100%;display:block;object-fit:contain;border-radius:inherit}
 .phone .home .folder-btn span img{min-width:0;display:block}

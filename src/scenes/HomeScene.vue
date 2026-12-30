@@ -61,27 +61,56 @@ defineExpose({
 const page=ref(props.startPosition?.page??0)
 const slider=ref<HTMLElement>()
 onMounted(()=>{if(slider.value)slider.value.scrollTop=props.startPosition?.scroll??0})
-let x=0,y=0,offset=0
+// Both adjacent grids share the same row only while a gesture is active.
+const adjacent=ref(false)
+let x=0,y=0,offset=0,width=1,axis='',serial=0
+function beginPage(e:TouchEvent){
+  if(!slider.value || e.touches.length!==1 || overview.value || tools.value?.tool)return
+  const t=e.touches[0]!
+  x=t.clientX;y=t.clientY;offset=0;width=slider.value.clientWidth;axis='pending'
+}
 function swipe(e:TouchEvent){
-  const t=e.touches[0]
-  if(!slider.value||!t||Math.abs(t.clientY-y)>Math.abs(t.clientX-x))return
-  offset=t.clientX-x
-  if(page.value===0?offset>0:offset<0)offset*=.18
-  slider.value.style.translate=offset+'px'
+  const t=e.touches[0],el=slider.value
+  if(!el||!t||!axis)return
+  const dx=t.clientX-x,dy=t.clientY-y
+  if(axis==='pending'){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
+    if(Math.abs(dx)<=Math.abs(dy)){axis='';return}
+    axis='horizontal';serial++
+    el.querySelectorAll('.apps').forEach(g=>g.getAnimations?.().forEach(a=>a.cancel()))
+    adjacent.value=true
+  }
+  if(e.cancelable)e.preventDefault()
+  offset=Math.max(-width,Math.min(width,dx))
+  if(page.value===0?offset>0:offset<0)offset=Math.sign(dx)*Math.sqrt(Math.abs(dx))*2
+  el.style.setProperty('--travel',offset+'px')
 }
 function release(cancel=false){
+  const active=axis==='horizontal'
+  axis=''
+  if(!active)return
+  if(!cancel&&Math.abs(offset)>55)page.value=offset<0?1:0
+  else void settlePage(page.value,page.value)
+}
+async function settlePage(n:number,was:number){
   const el=slider.value
   if(!el)return
-  el.style.translate=''
-  if(!cancel&&Math.abs(offset)>55)page.value=offset<0?1:0
-  else animate(el,[{transform:'translateX('+offset+'px)'},{transform:'none'}],260)
-  offset=0
-}
-watch(page,async(n)=>{
+  const id=++serial
+  const delta=adjacent.value?offset:0
+  if(!adjacent.value)width=el.clientWidth
+  adjacent.value=true
   await nextTick()
-  if(slider.value)slider.value.scrollTop=0
-  animate(slider.value??null,[{transform:'translateX('+(n?75:-75)+'%)',opacity:.55},{transform:'none',opacity:1}],390)
-})
+  if(id!==serial)return
+  el.style.removeProperty('--travel')
+  if(was!==n)el.scrollTop=0
+  const jobs=Array.from(el.querySelectorAll('.apps')).map((grid,i)=>{
+    const from=(i-was)*width+delta,to=(i-n)*width
+    return animate(grid,[{transform:'translateX('+from+'px)'},{transform:'translateX('+to+'px)'}],320)?.finished
+  })
+  await Promise.allSettled(jobs)
+  if(id===serial){adjacent.value=false;offset=0}
+}
+watch(page,settlePage)
 const emit = defineEmits<{
   (e:'launch',name:BookingId|'directory'):void
   (e:'update',patch:Partial<GameState['personal']>):void
@@ -174,7 +203,7 @@ function badgeAria(id: string, badge: string): string {
 </script>
 
 <template>
-  <section @touchstart="x=$event.touches[0]!.clientX;y=$event.touches[0]!.clientY" @touchmove="swipe" @touchend="release()" @touchcancel="release(true)" class="home"  aria-label="手机桌面">
+  <section @touchstart="beginPage" @touchmove="swipe" @touchend="release()" @touchcancel="release(true)" class="home"  aria-label="手机桌面">
     <!-- 壁纸：与锁屏共用同一份（styles/wallpaper.css），白天/夜间两套自动切换 -->
     <div class="wall" aria-hidden="true">
       <div class="wall__sky"></div>
@@ -205,7 +234,8 @@ function badgeAria(id: string, badge: string): string {
         </button>
       </div>
 
-      <ul v-if="!page" class="apps">
+      <div class="page-grids">
+      <ul v-if="!page||adjacent" :inert="page===1||undefined" class="apps" :style="{'--side':page?-1:0}">
         <li v-for="app in gridApps" :key="app.id">
           <button
             type="button"
@@ -234,13 +264,13 @@ function badgeAria(id: string, badge: string): string {
         </li>
       </ul>
 
-      <ul v-else class="apps">
+      <ul v-if="page||adjacent" :inert="!page||undefined" class="apps" :style="{'--side':page?0:1}">
         <li :inert="(!!tools?.tool) || undefined" v-for="item in services" :key="item.title"><button class="app" @click="item.title in booking?emit('launch',item.title as BookingId):emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
           <img decoding="async" loading="lazy" class="service" :src="iconFile(item.title)" alt="">
           <span class="app__label">{{item.title}}</span></button></li>
         <Utilities ref="tools" :state="state" @update="emit('update',$event)" @buy="emit('buy',$event)" @album="emit('open-app','photos')" />
       </ul>
-
+      </div>
     </div>
       <button v-show="!overview" :inert="(!!tools?.tool) || undefined" class="switch" :aria-label="page?'返回主页':'生活服务'"   @click="page=1-page"><span aria-hidden="true"><i :class="{lit:!page}"></i><i :class="{lit:page}"></i></span></button>
 
@@ -271,6 +301,10 @@ function badgeAria(id: string, badge: string): string {
 </template>
 
 <style scoped>
+.page-grids {display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+.page-grids .apps {grid-area:1/1;transform:translateX(calc(var(--travel,0px) + var(--side) * (100% + 32px)))}
+.home__scroll {overflow-x:clip}
+
 .home-pages {position:relative;display:flex;flex:1;align-items:center;justify-content:center;gap:16px}
 .home-pages button {padding:16px;border-radius:22px;background:var(--tone-182943b8);color:var(--tone-white);backdrop-filter:blur(20px)}
 .home-pages span {display:grid;grid-template-columns:repeat(2,36px);gap:14px;margin-bottom:18px}

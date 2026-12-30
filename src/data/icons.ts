@@ -1,6 +1,7 @@
-// Local ImageGen artwork. Only resolve packaged keys, never request a user-supplied URL.
+import originalLogo from '@/assets/antifraud-logo.png'
+// Local artwork. Only resolve packaged keys, never request a user-supplied URL.
 export const iconFile = (key: string) =>
-  import.meta.env.BASE_URL + 'icons/' + encodeURIComponent(key) + '.webp'
+  key==='manual' ? originalLogo : import.meta.env.BASE_URL + 'icons/' + encodeURIComponent(key) + '.webp'
 
 const portraits: Record<string,string> = {
   '路灯下的小周':'face9','海盐汽水':'face11','阿满的厨房':'face7','地下二层':'face15','在路上的老陈':'face13','青禾摄影':'face12',
@@ -29,4 +30,14 @@ export function portrait(name:string, group=false):string {
   const ids = [11,13,15,9,7,12]
   const index = Array.from(name).reduce((n,c)=>(n*31+c.charCodeAt(0))%ids.length,0)
   return iconFile('face'+ids[index])
+}
+
+/** Banners and notification history must always identify the same source. */
+export function noticeIcon(kind:string,title:string,target?:string) {
+  if(kind==='antifraud'||title.includes('国家反诈中心'))return iconFile('manual')
+  if(target==='clock'||title==='时钟')return iconFile('时钟')
+  if(target==='phone'||title==='电话')return iconFile('phone')
+  if(target==='sms'||title.includes('短信'))return iconFile('sms')
+  if(target==='order'||title.includes('支付宝'))return iconFile('wallet')
+  return iconFile('chat')
 }

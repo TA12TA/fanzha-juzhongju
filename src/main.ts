@@ -1,5 +1,5 @@
 import {installNative} from './app/native'
-import {installFeedback} from './app/sound'
+import {installFeedback,primeNavigation} from './app/sound'
 import {installDialogs} from './app/dialogs'
 import { createApp } from 'vue'
 import App from './App.vue'
@@ -24,4 +24,5 @@ const root = document.getElementById('app')!
 const disposeNative=installNative()
 const stopDialogs = installDialogs(root)
 const stopFeedback = installFeedback(root)
-if (import.meta.hot) import.meta.hot.dispose(()=>{disposeNative();stopFeedback();stopDialogs()})
+root.addEventListener('pointerdown',primeNavigation,{once:true,capture:true})
+if (import.meta.hot) import.meta.hot.dispose(()=>{root.removeEventListener('pointerdown',primeNavigation,true);disposeNative();stopFeedback();stopDialogs()})
