@@ -80,7 +80,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
         <input v-model="search" type="search" placeholder="搜索收支记录" aria-label="搜索收支记录" @keydown.enter="locate('.records')" />
         <nav>
           <button v-for="(label,i) in ['余额','安全','收支','订单']" :key="label" @click="i===3?emit('orders'):locate(['.balance','.account','.records'][i]!)">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path :d="['M2 5h19v15H2z M21 10H14v5h7 M16 12h2','M12 2 3 6v6q1 6 9 10 8-4 9-10V6Z M8 12l3 3 5-6','M3 7h17l-5-5 M21 17H4l5 5','M5 3H19V21L15 19 12 21 9 19 5 21Z M8 8h8M8 12h6'][i]"/></svg>{{label}}
+            <img decoding="async" loading="lazy" width="32" height="32" class="wallet-icon" alt="" :src="iconFile(['balance','secure','pie','receipt'][i]!)"/>{{label}}
           </button>
         </nav>
       </div>
@@ -128,7 +128,7 @@ const entries=computed(()=>props.state.ledger.filter(r=>
       </section>
       <nav v-if="!request" class="pay-services" aria-label="生活服务">
         <button v-for="item in services.slice(3,8)" :key="item.title" @click="emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
-          <img :src="iconFile(item.title)" alt=""/>{{item.title}}
+          <img decoding="async" loading="lazy" :src="iconFile(item.title)" alt=""/>{{item.title}}
         </button>
       </nav>
       <div class="balance">

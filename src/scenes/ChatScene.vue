@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
+import { portrait, iconFile } from "@/data/icons"
 import {useSheetMotion} from "@/app/sheetMotion"
 const {grab,slide,release}=useSheetMotion(()=>closeProfile())
 import {PHOTOS} from '@/data/photos'
@@ -12,7 +14,7 @@ import { playSound } from '@/app/sound'
 import { CHAT_BEAT_MS } from '@/app/arrivalTiming'
 import { markRevealed, revealedCountFor } from '@/app/chatReveal'
 import { classGroupNews } from '@/app/classNews'
-import { avatarFor } from '@/data/levels/shared'
+
 import { pendingRequestOf } from '@/app/navigation'
 import type { ChatMessage, CodeGate as CodeGateSpec, PlayableLevel } from '@/game/level'
 import type { GameState, OptionId } from '@/game/types'
@@ -290,9 +292,8 @@ function showSenderName(message: ChatMessage): boolean {
 }
 
 /** 发言人头像。 */
-function senderAvatar(message: ChatMessage) {
-  if (message.from === 'me') return avatarFor('我')
-  return avatarFor(message.name ?? active.value?.name ?? '?')
+function senderName(message: ChatMessage) {
+  return message.from === 'me' ? '我' : message.name ?? active.value?.name ?? '?'
 }
 
 /**
@@ -429,26 +430,27 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
       <AppHeader :title="moments?'朋友圈':groupOnly?'群聊':section" :show-back="groupOnly||moments" @back="groupOnly=false;moments=false">
         <template #action>
           <div v-if="section==='微信'&&!moments&&!groupOnly" class="wx-head">
-            <button aria-label="搜索聊天" @click="searchInput?.focus()"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
-            <button aria-label="选择联系人发消息" @click="switchSection('通讯录')">＋</button>
+            <button aria-label="搜索聊天" @click="searchInput?.focus()"><ActionImage name="search" :size="22" /></button>
+            <button aria-label="选择联系人发消息" @click="switchSection('通讯录')"><ActionImage name="plus" :size="24" /></button>
           </div>
         </template>
       </AppHeader>
       <section v-if="moments" class="wx-moments">
         <article v-for="post in PHOTOS.slice(0,3)" :key="post.id">
-          <b>妈妈</b><p>{{post.title}}</p><img :src="post.src" :alt="post.title"/>
+          <img decoding="async" loading="lazy" class="moment-portrait" :src="portrait('妈妈')" alt=""/><b>妈妈</b><p>{{post.title}}</p><img :src="post.src" :alt="post.title"/>
           <footer>{{post.date}}<button :aria-pressed="likes.includes(post.id)" @click="like(post.id)">{{likes.includes(post.id)?'已赞':'赞'}}</button></footer>
         </article>
       </section>
       <section v-else-if="section==='我'" class="cash">
-        <button @click="emit('orders')">微信钱包 ¥{{state.balance}}　›</button>
+        <img class="profile-portrait" :src="portrait('我')" loading="lazy" decoding="async" alt="我的头像"/>
+        <button @click="emit('orders')"><img class="row-icon" :src="iconFile('balance')" loading="lazy" decoding="async" alt=""/>微信钱包 ¥{{state.balance}}　›</button>
       </section>
       <section v-else-if="section==='发现' && !groupOnly" class="cash">
-        <button @click="moments=true">朋友圈　›</button>
+        <button @click="moments=true"><img class="row-icon" :src="iconFile('photos')" loading="lazy" decoding="async" alt=""/>朋友圈　›</button>
       </section>
       <template v-else>
       <input ref="searchInput" v-model="keyword" class="local-search"  :placeholder="section==='通讯录'?'搜索联系人':'搜索聊天'" type="search"/><p v-if="!matched.length">没有相关聊天</p>
-      <button v-if="section==='通讯录'&&!groupOnly" class="recipient" @click="groupOnly=true;keyword=''">群聊　›</button>
+      <button v-if="section==='通讯录'&&!groupOnly" class="recipient" @click="groupOnly=true;keyword=''"><img class="row-icon" :src="portrait('班级群')" loading="lazy" decoding="async" alt=""/>群聊　›</button>
       <ul class="sessions">
         <li v-for="s in matched" :key="s.id">
           <button
@@ -459,9 +461,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
           >
             <ChatAvatar
               :size="48"
-              :group-texts="s.kind === 'group' ? ['群', 'A', 'B', 'C'] : undefined"
-              :text="avatarFor(s.name).text"
-              :tone="avatarFor(s.name).tone"
+              :name="s.name" :group="s.kind==='group'"
             />
             <span v-if="s.unread && section!=='通讯录'" class="session__badge" aria-label="有未读消息">1</span>
             <span class="session__main">
@@ -481,7 +481,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
       </template>
       <nav v-if="!moments&&!groupOnly" class="wx-tabs" aria-label="微信导航">
         <button v-for="(name,i) in ['微信','通讯录','发现','我']" :key="name" :aria-current="section===name?'page':undefined" @click="switchSection(name)">
-          <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path :d="['M4 18Q1 15 2 10C4 0 21 1 22 11Q22 20 9 19L4 22Z M7 10h2m5 0h2','M5 3h15v18H5z M2 7h4M2 12h4M2 17h4 M10 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0 M9 17q3-6 7 0','M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M16 8l-3 6-6 3 3-6z','M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21v-2a8 5 0 0 1 16 0v2z'][i]"/></svg><span v-if="!i&&sessions.some(s=>s.unread)" class="tab-dot">{{sessions.filter(s=>s.unread).length}}</span>{{name}}
+          <img decoding="async" loading="lazy" class="wx-tab-icon" width="23" height="23" alt="" :src="iconFile('wx'+i)"/><span v-if="!i&&sessions.some(s=>s.unread)" class="tab-dot">{{sessions.filter(s=>s.unread).length}}</span>{{name}}
         </button>
       </nav>
     </template>
@@ -538,15 +538,13 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
               >
                 <ChatAvatar
                   :size="36"
-                  :text="senderAvatar(message).text"
-                  :tone="senderAvatar(message).tone"
+                  :name="senderName(message)"
                 />
               </button>
               <ChatAvatar
                 v-else-if="message.from === 'them'"
                 :size="36"
-                :text="senderAvatar(message).text"
-                :tone="senderAvatar(message).tone"
+                :name="senderName(message)"
               />
               <span class="row__main">
                 <span v-if="showSenderName(message)" class="row__name">{{ message.name }}</span>
@@ -555,8 +553,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
               <ChatAvatar
                 v-if="message.from === 'me'"
                 :size="36"
-                :text="senderAvatar(message).text"
-                :tone="senderAvatar(message).tone"
+                :name="senderName(message)"
               />
             </template>
           </li>
@@ -583,24 +580,24 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
 
 
       <form v-if="!codeGate" class="composer" @submit.prevent="sendText">
-        <button type="button" aria-label="附件" :aria-expanded="attachments" @click="faceOpen=false;attachments=!attachments">＋</button>
+        <button type="button" aria-label="附件" :aria-expanded="attachments" @click="faceOpen=false;attachments=!attachments"><ActionImage name="plus" :size="24" /></button>
         <button type="button" class="voice-key" :aria-pressed="voiceMode" aria-label="切换语音输入" @click="voiceMode=!voiceMode;faceOpen=false;attachments=false">
-          <svg v-if="!voiceMode" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M7 10q2 2 0 4m4-7q5 5 0 10m3-12q7 7 0 14"/></svg><span v-else>键</span>
+          <ActionImage v-if="!voiceMode" name="voice" :size="26" /><ActionImage v-else name="keyboard" :size="26"/>
         </button>
         <button v-if="voiceMode" type="button" class="hold-key" @pointerdown.prevent="hold" @pointermove="discard=startY-$event.clientY>48" @pointerup="finishVoice()" @pointercancel="finishVoice(true)" @lostpointercapture="finishVoice(true)">{{holding?'松开 发送':'按住 说话'}}</button>
         <output v-if="holding" class="holding">{{discard?'松开取消':'正在录音 · 上滑取消'}}</output>
         <input v-show="!voiceMode" aria-label="消息内容"  v-model="draft" maxlength="200" placeholder="输入消息" />
-        <button type="button" class="face-key" aria-label="表情" :aria-expanded="faceOpen" @click="attachments=false;faceOpen=!faceOpen"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M8 9h2m4 0h2M7 14q5 7 10 0"/></svg></button>
+        <button type="button" class="face-key" aria-label="表情" :aria-expanded="faceOpen" @click="attachments=false;faceOpen=!faceOpen"><ActionImage name="smile" :size="26" /></button>
         <button v-show="draft.trim()" class="send-key" :disabled="!draft.trim()" @mousedown.prevent @click="faceOpen=false">发送</button>
       </form>
       <div v-if="faceOpen" class="wx-face"><button v-for="face in ['🙂','😄','😅','🤔','👍','🙏','❤️','👏']" :key="face" @click="draft+=face;faceOpen=false">{{face}}</button></div>
       <div v-if="attachments" class="attachments">
         <template v-if="session==='mom'">
-          <button @click="emit('buy',{provider:'微信',title:'转账给妈妈',amount:20})">转账</button>
-          <button @click="emit('buy',{provider:'微信',title:'家庭红包',amount:8})">红包</button>
+          <button @click="emit('buy',{provider:'微信',title:'转账给妈妈',amount:20})"><img decoding="async" loading="lazy" width="48" height="48" :src="iconFile('balance')" alt=""/>转账</button>
+          <button @click="emit('buy',{provider:'微信',title:'家庭红包',amount:8})"><img decoding="async" loading="lazy" width="48" height="48" :src="iconFile('envelope')" alt=""/>红包</button>
         </template>
         <button v-for="pic in PHOTOS" :key="pic.id" @click="attach('[照片] '+pic.title)"><img :src="pic.src" :alt="pic.title"/></button>
-        <button v-for="(n,i) in state.personal.notes" :key="i" @click="attach(n)"><svg class="note-icon" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#ffc33b"/><path stroke="white" stroke-width="3" d="M8 11H32M8 20H32M8 29H23"/></svg>笔记 {{i+1}}</button>
+        <button v-for="(n,i) in state.personal.notes" :key="i" @click="attach(n)"><img decoding="async" loading="lazy" class="note-icon" :src="iconFile('备忘录')" alt=""/>笔记 {{i+1}}</button>
       </div>
       <!-- 待确认付款：只提供跳转入口，确认/取消必须在钱包内显式操作 -->
       <div v-if="pending" class="chat__pending">
@@ -675,7 +672,7 @@ const matched=computed(()=>sessions.value.filter(x=>(groupOnly.value?x.kind==='g
             </button>
           </header>
           <div class="profilesheet__body">
-            <p class="profilesheet__name">{{ profile.nickname }}</p>
+            <img decoding="async" loading="lazy" class="profile-portrait" :src="portrait(profile.nickname)" alt=""/><p class="profilesheet__name">{{ profile.nickname }}</p>
             <p class="profilesheet__account">账号 {{ profile.account }}</p>
             <dl class="profilesheet__fields">
               <div v-for="field in profile.fields" :key="field.label">

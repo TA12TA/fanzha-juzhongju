@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
 /**
  * 底部系统导航栏（Android 三大金刚键）：返回 / 主页 / 最近任务。
  *
@@ -27,36 +28,14 @@ const emit = defineEmits<{
 <template>
   <nav class="nav" :class="`nav--${tone ?? 'dark'}`" aria-label="手机导航键">
     <button type="button" class="nav__btn" aria-label="最近任务" @click="emit('recents')">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <rect
-          x="4.6"
-          y="4.6"
-          width="14.8"
-          height="14.8"
-          rx="2.4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.9"
-        />
-      </svg>
+      <ActionImage name="recent" :size="20" />
     </button>
     <button type="button" class="nav__btn" aria-label="回到桌面" @click="emit('home')">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.9" />
-      </svg>
+      <ActionImage name="home" :size="20" />
     </button>
     <!-- 返回 -->
     <button type="button" class="nav__btn" aria-label="返回上一层" @click="emit('back')">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path
-          d="M15.5 4.5 8 12l7.5 7.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.9"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <ActionImage name="back" :size="22" />
     </button>
   </nav>
 </template>

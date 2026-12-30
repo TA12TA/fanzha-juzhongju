@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
 import { computed } from 'vue'
 import { currentTrack, musicState, stopMusic, togglePlay } from '@/app/musicPlayer'
 import { playSound } from '@/app/sound'
@@ -53,18 +54,11 @@ function close(): void {
       :aria-label="musicState.playing ? '暂停' : '播放'"
       @click="onToggle"
     >
-      <svg v-if="musicState.playing" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-        <rect x="7" y="5" width="3.5" height="14" rx="1" />
-        <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
-      </svg>
-      <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-        <path d="M8 5.5v13l10-6.5Z" />
-      </svg>
+      <ActionImage v-if="musicState.playing" name="pause" :size="18" />
+      <ActionImage v-else name="play" :size="18" />
     </button>
     <button type="button" class="mini__btn mini__btn--close" aria-label="关闭播放器" @click="close">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="m7 7 10 10M17 7 7 17" />
-      </svg>
+      <ActionImage name="close" :size="16" />
     </button>
   </div>
 </template>

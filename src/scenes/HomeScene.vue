@@ -224,19 +224,19 @@ function badgeAria(id: string, badge: string): string {
             </span>
           </button>
         </li>
-        <li><button class="folder-btn" @click="emit('launch','directory')"><span><img v-for="n in ['QQ','哔哩哔哩','天气','文件']" :key="n" :src="iconFile(n)" alt="" style="width:100%;aspect-ratio:1"></span>校园生活
+        <li><button class="folder-btn" @click="emit('launch','directory')"><span><img decoding="async" loading="lazy" :src="iconFile('directory')" width="60" height="60" alt=""/></span>校园生活
           <b v-if="badgeOf('directory')" class="app__badge" :aria-label="badgeAria('directory',badgeOf('directory'))">{{ badgeOf('directory') }}</b>
         </button></li>
         <li v-for="item in services.slice(0,9)" :key="item.title">
           <button class="app" @click="item.title in booking?emit('launch',item.title as BookingId):emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
-            <img class="shortcut" :src="iconFile(item.title)" alt=""><span class="app__label">{{item.title}}</span>
+            <img decoding="async" loading="lazy" class="shortcut" :src="iconFile(item.title)" alt=""><span class="app__label">{{item.title}}</span>
           </button>
         </li>
       </ul>
 
       <ul v-else class="apps">
         <li :inert="(!!tools?.tool) || undefined" v-for="item in services" :key="item.title"><button class="app" @click="item.title in booking?emit('launch',item.title as BookingId):emit('buy',{provider:item.title,title:item.title+' · '+item.detail,amount:item.amount})">
-          <img class="service" :src="iconFile(item.title)" alt="">
+          <img decoding="async" loading="lazy" class="service" :src="iconFile(item.title)" alt="">
           <span class="app__label">{{item.title}}</span></button></li>
         <Utilities ref="tools" :state="state" @update="emit('update',$event)" @buy="emit('buy',$event)" @album="emit('open-app','photos')" />
       </ul>
@@ -276,7 +276,7 @@ function badgeAria(id: string, badge: string): string {
 .home-pages span {display:grid;grid-template-columns:repeat(2,36px);gap:14px;margin-bottom:18px}
 
 .folder-btn{border:0;color:inherit;font-size:12px;background:none;display:grid;justify-items:center;gap:6px;width:23%;padding:0}
-.folder-btn span{width:min(58px,15vw);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;border-radius:22%;background:var(--tone-ffffff80);box-shadow:0 3px 8px var(--tone-14274724);padding:9px}.folder-btn i{border-radius:5px}
+.folder-btn span{display:block;overflow:hidden;aspect-ratio:1}
 .service{width:min(58px,15vw);aspect-ratio:1;border-radius:23%;box-shadow:inset 0 2px 4px var(--tone-fff6),0 4px 8px var(--tone-0003)}
 .switch{align-self:center;background:var(--tone-11213366);color:var(--tone-white);border:0;border-radius:22px;padding:8px 15px;margin:12px auto}
 @media(max-width:380px){.home .app :deep(.app__glyph){--glyph-size:54px!important}}

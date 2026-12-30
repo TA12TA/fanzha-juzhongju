@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
+import { portrait } from "@/data/icons"
 import TransferText from '@/components/TransferText.vue'
 import { formatBeijingTime } from '@/app/clock'
 import {receipt,type Entry} from '@/game/ledger'
@@ -159,7 +161,7 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
       <button v-for="r in threads" :key="r.id" class="recipient" @click="openThread(r.id)">{{r.name}}</button>
     </div>
     <div v-else-if="!selected" class="sms__list">
-      <button class="sms-new" aria-label="新建短信" @click="composing=true">＋</button>
+      <button class="sms-new" aria-label="新建短信" @click="composing=true"><ActionImage name="plus" :size="24" /></button>
       <input type="search" v-model="query" class="local-search" placeholder="搜索短信"/><p v-if="!filtered.length">没有相关短信</p>
       <ul class="threads">
         <li v-for="thread in filtered" :key="thread.id">
@@ -170,7 +172,7 @@ const filtered=computed(()=>threads.value.filter(t=>[t.name,...messagesOf(t.id).
             @click="openThread(thread.id)"
           >
             <span class="thread__avatar" :class="`thread__avatar--${thread.tone}`" aria-hidden="true">
-              {{ thread.initial }}
+              <img decoding="async" loading="lazy" class="identity-picture" :src="portrait(thread.name)" alt="" />
             </span>
             <span class="thread__main">
               <span class="thread__top">

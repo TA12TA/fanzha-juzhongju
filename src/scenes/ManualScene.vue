@@ -11,7 +11,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import { BRAND, MANUAL_GENERAL } from '@/data/levels/shared'
 import { REAL_CASES } from '@/data/antifraud'
 import { hasOutcome } from '@/app/navigation'
-import antifraudLogo from '@/assets/antifraud-logo.png'
+import {iconFile} from '@/data/icons'
 import type { PlayableLevel } from '@/game/level'
 import type { GameState } from '@/game/types'
 
@@ -45,7 +45,7 @@ const emit = defineEmits<{
       <!-- 应用标识：使用官方 logo 图片 -->
       <div class="appbrand">
         <span class="appbrand__icon" aria-hidden="true">
-          <img :src="antifraudLogo" alt="" width="44" height="44" class="appbrand__logo" />
+          <img decoding="async" loading="lazy" :src="iconFile('manual')"  alt="" width="44" height="44" class="appbrand__logo" />
         </span>
         <span class="appbrand__text">
           <span class="appbrand__name">{{ BRAND.manual }}</span>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
+import { portrait } from "@/data/icons"
 import {callsKey,useCalls,duration,type HistoryEvent} from './calls'
 import {onUnmounted,provide} from 'vue'
 import {inCall} from './output'
@@ -1123,7 +1125,7 @@ onBeforeUnmount(() => {
       <button class="story-audio" @click="hangStory">挂断</button>
     </section>
     <aside v-if="ringing&&incoming" class="incoming">
-      <p>未知号码 · 来电</p><h2>{{incoming.name}}</h2>
+      <p>未知号码 · 来电</p><img decoding="async" loading="lazy" class="caller-photo" :src="portrait(incoming.name)" alt=""/><h2>{{incoming.name}}</h2>
       <div><button @click="markMissed();submit(incoming.decline)">拒接</button><button @click="openChat">接听</button></div>
     </aside>
     <NotificationBanner
@@ -1157,7 +1159,7 @@ onBeforeUnmount(() => {
         <b>通知</b>
         <button v-if="!isIntro" class="read" :disabled="!cards.some(n=>!n.read)" @click="markNoticesRead">全部已读</button>
         <button v-if="!isIntro" class="read open-settings" aria-label="打开设置" @click="shade=false;openSettings()">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M10 2h4l1 3 3 1 3 0 2 4-3 2 1 3-1 4-4 0-2 3h-4l-2-3H4l-1-4 1-3-3-2 2-4h3l3-1z"/></svg>
+          <ActionImage name="gear" :size="22" />
         </button>
       </header>
       <div class="center__body" ref="shadeBody" @scroll.passive="onScroll" style="overflow-anchor:none">

@@ -88,26 +88,6 @@
   background: var(--tone-243f68);
   margin: 0 auto;
 }
-.phone .app__glyph--phone {
-  --glyph-top: var(--tone-4ce477);
-  --glyph-bottom: var(--tone-10b952);
-}
-.phone .app__glyph--sms {
-  --glyph-top: var(--tone-51baff);
-  --glyph-bottom: var(--tone-1a62f2);
-}
-.phone .app__glyph--settings {
-  --glyph-top: var(--tone-98a2b1);
-  --glyph-bottom: var(--tone-475566);
-}
-.phone .app__glyph--notifications {
-  --glyph-top: var(--tone-ff9679);
-  --glyph-bottom: var(--tone-ef4055);
-}
-.phone .app__glyph--photos {
-  --glyph-top: var(--tone-b685fa);
-  --glyph-bottom: var(--tone-604af2);
-}
 .phone .phone__frame .appbar {
   box-shadow: none;
   border-bottom: 1px solid var(--c-line);
@@ -302,14 +282,6 @@
   gap: 8px;
   overflow: auto;
 }
-.phone .phone__frame .app__glyph--photos {
-  background: var(--tone-fff);
-}
-.phone .phone__frame .app__glyph--photos svg,
-.phone .phone__frame .app__glyph--shop svg {
-  width: 82%;
-  height: 82%;
-}
 .phone .notice-name {
   display: flex;
   align-items: center;
@@ -434,7 +406,7 @@
 .phone .home .apps {row-gap:var(--gutter);align-items:start}
 .phone .home .folder-btn { width:100%;font-size:var(--label-size);align-content:start }
 .phone .home .folder-btn span { width:min(54px,15vw);margin:auto }
-.phone .home :is(.app__glyph,.folder-btn span,.service,.utility svg) {
+.phone .home :is(.app__glyph,.folder-btn span,.service,.utility .utility-art) {
   flex:none;aspect-ratio:1;box-shadow:var(--glass-line),0 3px 7px var(--tone-101b3024)
 }
 .phone .home .dock {padding-block:var(--unit);margin-inline:var(--unit)}

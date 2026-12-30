@@ -4,7 +4,7 @@ import { type Extra } from '@/data/directory'
 defineProps<{ name: Extra }>()
 </script>
 <template>
-  <img class="dir-icon" :src="iconFile(name)" alt=""/>
+  <img decoding="async" loading="lazy" class="dir-icon" :src="iconFile(name)" alt=""/>
 </template>
 <style scoped>
 .dir-icon {

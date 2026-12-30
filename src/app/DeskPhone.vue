@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
 import { computed } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { levelCardAriaLabel, levelCtaText, levelStatusText, isLevelLocked } from '@/app/levelCardText'
@@ -125,10 +126,7 @@ const previewCaption = computed(() => props.entry.meta.miniPreview?.caption ?? '
         </span>
 
         <span v-if="locked" class="deskphone__lock" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="5.4" y="10.6" width="13.2" height="9" rx="2.4" />
-            <path d="M8.4 10.6V8a3.6 3.6 0 0 1 7.2 0v2.6" stroke-linecap="round" />
-          </svg>
+          <ActionImage name="lock" :size="22" />
         </span>
       </span>
     </span>

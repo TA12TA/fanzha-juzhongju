@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
 import RadioIndicators from "@/components/RadioIndicators.vue"
 import { battery,charging,device,toggle,hardware } from "@/app/device"
 import { light } from '@/app/native'
@@ -150,8 +151,8 @@ const hintText = computed(() => {
         <span class="lock__hinttext">{{ hintText }}</span>
       </span>
     </button>
-    <button class="lock-key torch-key" :aria-pressed="device.torch" aria-label="手电筒" @click="toggle('torch');light()"><svg viewBox="0 0 24 24"><path d="M6 3h12v4l-3 4v10H9V11L6 7ZM6 6h12M12 13v2"/></svg></button>
-    <button class="lock-key camera-key" aria-label="打开相机" @click="emit('camera')"><svg viewBox="0 0 24 24"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <button class="lock-key torch-key" :aria-pressed="device.torch" aria-label="手电筒" @click="toggle('torch');light()"><ActionImage name="control6" :size="24" /></button>
+    <button class="lock-key camera-key" aria-label="打开相机" @click="emit('camera')"><ActionImage name="camera" :size="24" /></button>
     <button v-if="level.meta.startNotice" class="lockcard" @click="emit('direct')">
       <b>日历　·　今天</b>
       {{today}} · 查看日程

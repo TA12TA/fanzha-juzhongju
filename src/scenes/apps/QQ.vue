@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { portrait } from "@/data/icons"
 import { ref, computed } from 'vue'
 import { useApp } from './context'
 const { messages, send, values, toggle } = useApp()
@@ -41,13 +42,13 @@ defineExpose({ back })
       class="card person" :class="{pinned:values('pin').includes(id)}"
       @click="thread = id; profile = contacts"
     >
-      <span>{{ u[0][0] }}</span
+      <span><img decoding="async" loading="lazy" class="identity-picture" :src="portrait(u[0])" alt="" /></span
       ><b>{{ u[0] }}</b> {{ values('pin').includes(id) ? '· 置顶' : ''
       }}<small>{{ contacts ? u[2] : (messages(id).slice(-1)[0]?.text ?? u[1]) }}</small>
     </button>
   </main>
   <main v-else-if="profile">
-    <h2>{{ friend[0] }}</h2>
+    <img decoding="async" loading="lazy" class="profile-portrait" :src="portrait(friend[0])" alt=""/><h2>{{ friend[0] }}</h2>
     <small>{{ friend[2] }}</small
     ><button
       class="card"

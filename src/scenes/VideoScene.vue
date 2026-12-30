@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
+import { portrait } from "@/data/icons"
 import {useSheetMotion} from '@/app/sheetMotion'
 const {grab,slide,release}=useSheetMotion(()=>closeOverlays())
 import TransferText from '@/components/TransferText.vue'
@@ -395,10 +397,7 @@ onBeforeUnmount(() => {
     <div v-if="loading" class="video__loading" role="status" aria-live="polite">
       <button type="button" class="video__loadingback" aria-label="返回上一层" @click="emit('back')">←</button>
       <div class="video__loadingicon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="3" />
-          <path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none" />
-        </svg>
+        <ActionImage name="camera" :size="34" />
       </div>
       <p class="video__loadingtitle">加载中</p>
       <div class="video__loadingbar" aria-hidden="true">
@@ -446,9 +445,7 @@ onBeforeUnmount(() => {
           aria-label="播放"
           @click.stop="togglePlay"
         >
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
-            <path d="M8 5.5v13l10-6.5Z" />
-          </svg>
+          <ActionImage name="play" :size="26" />
         </button>
 
         <aside class="rail" @click.stop>
@@ -461,7 +458,7 @@ onBeforeUnmount(() => {
             :aria-label="`打开${video.creator}抖音主页`"
             @click.stop
           >
-            {{ video.creator.slice(0, 1) }}
+            <img decoding="async" loading="lazy" class="identity-picture" :src="portrait(video.creator)" alt="" />
             <span class="rail__follow">↗</span>
           </a>
           <button
@@ -471,7 +468,7 @@ onBeforeUnmount(() => {
             :aria-label="followed.includes(video.creator) ? `取消关注${video.creator}` : `关注${video.creator}`"
             @click="toggleFollow(video.creator)"
           >
-            {{ video.creator.slice(0, 1) }}
+            <img decoding="async" loading="lazy" class="identity-picture" :src="portrait(video.creator)" alt="" />
             <span class="rail__follow">{{ followed.includes(video.creator) ? '✓' : '+' }}</span>
           </button>
 
@@ -482,17 +479,12 @@ onBeforeUnmount(() => {
             :aria-label="liked.includes(video.id) ? '取消点赞' : '点赞'"
             @click="toggleLike(video)"
           >
-            <svg class="rail__icon" viewBox="0 0 24 24" width="28" height="28" :fill="liked.includes(video.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20.2 4.7 13a4.8 4.8 0 0 1 6.8-6.8l.5.5.5-.5a4.8 4.8 0 0 1 6.8 6.8Z" />
-            </svg>
+            <ActionImage class="rail__icon" :name="liked.includes(video.id)?'heart':'heartLine'" :size="28" />
             <small>{{ formatCount(likeCount(video)) }}</small>
           </button>
 
           <button type="button" class="rail__btn" aria-label="评论" @click="openComments(index)">
-            <svg class="rail__icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 5h14v10H9l-4 4V5Z" />
-              <path d="M8 9h8M8 12h5" stroke-linecap="round" />
-            </svg>
+            <ActionImage class="rail__icon" name="comment" :size="28" />
             <small>{{ commentCount(video) }}</small>
           </button>
 
@@ -503,18 +495,12 @@ onBeforeUnmount(() => {
             :aria-label="saved.includes(video.id) ? '取消收藏' : '收藏视频'"
             @click="toggleSave(video)"
           >
-            <svg class="rail__icon" viewBox="0 0 24 24" width="28" height="28" :fill="saved.includes(video.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 4.5h12v16l-6-4-6 4Z" />
-            </svg>
+            <ActionImage class="rail__icon" :name="saved.includes(video.id)?'star':'starLine'" :size="28" />
             <small>{{ saved.includes(video.id) ? '已收藏' : '收藏' }}</small>
           </button>
 
           <button type="button" class="rail__btn" aria-label="分享" @click="openShare(index)">
-            <svg class="rail__icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 15V4" />
-              <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
-              <path d="M5 13v6h14v-6" />
-            </svg>
+            <ActionImage class="rail__icon" name="share" :size="28" />
             <small>分享</small>
           </button>
         </aside>
@@ -540,13 +526,8 @@ onBeforeUnmount(() => {
             :aria-label="playing ? '暂停' : '播放'"
             @click="togglePlay"
           >
-            <svg v-if="playing" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              <rect x="7" y="5" width="3.5" height="14" rx="1" />
-              <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
-            </svg>
-            <svg v-else viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l10-6.5Z" />
-            </svg>
+            <ActionImage v-if="playing" name="pause" :size="20" />
+            <ActionImage v-else name="play" :size="20" />
           </button>
           <input
             class="clip__seek"
@@ -565,14 +546,7 @@ onBeforeUnmount(() => {
             :aria-label="muted ? '取消静音' : '静音'"
             @click="toggleMuted"
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 9h3l4-3v12l-4-3H4Z" />
-              <template v-if="!muted">
-                <path d="M15 9.5a4 4 0 0 1 0 5" />
-                <path d="M17.5 7a7 7 0 0 1 0 10" />
-              </template>
-              <path v-else d="m16 9 4 6m0-6-4 6" />
-            </svg>
+            <ActionImage :name="muted?'mute':'sound'" :size="20" />
           </button>
         </div>
       </article>
@@ -593,7 +567,7 @@ onBeforeUnmount(() => {
       </header>
       <ul class="comments">
         <li v-for="(comment, index) in commentsOf(active)" :key="index" class="comment">
-          <span class="comment__avatar" aria-hidden="true">{{ index % 2 ? '青' : '同' }}</span>
+          <span class="comment__avatar" aria-hidden="true"><img decoding="async" loading="lazy" class="identity-picture" :src="portrait('评论人'+index)" alt="" /></span>
           <span class="comment__text">{{ comment }}</span>
         </li>
       </ul>
@@ -614,7 +588,7 @@ onBeforeUnmount(() => {
       </header>
       <TransferText/><div class="sharelist">
         <button v-for="name in ['妈妈', '班级通知群']" :key="name" type="button" @click="shareTo(name)">
-          <span class="sharelist__avatar" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="white"><g v-if="name==='班级通知群'"><circle cx="5" cy="9" r="3"/><circle cx="19" cy="9" r="3"/><path d="M1 20Q0 10 9 14H15Q24 10 23 20Z"/></g><circle cx="12" cy="8" r="5"/><path d="M3 22Q3 10 12 14Q21 10 21 22Z"/></svg></span>
+          <span class="sharelist__avatar" aria-hidden="true"><img decoding="async" loading="lazy" class="identity-picture" :src="portrait(name)" alt="" /></span>
           {{ name }}
         </button>
       </div>
@@ -766,7 +740,7 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(8px);
 }
 
-.clip__play svg {
+.clip__play .action-image {
   display: block;
   width: 26px;
   height: 26px;
@@ -930,7 +904,7 @@ onBeforeUnmount(() => {
   background: var(--tone-85dba6b4);
 }
 
-.clip__transportbtn svg {
+.clip__transportbtn .action-image {
   display: block;
   width: 20px;
   height: 20px;

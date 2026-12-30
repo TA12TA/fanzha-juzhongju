@@ -1,4 +1,4 @@
-import type { AvatarTone, ChatMessage } from '@/game/level'
+import type { ChatMessage } from '@/game/level'
 
 /**
  * 跨关卡共用数据。
@@ -37,37 +37,6 @@ export const BRAND = {
   classGroup: '班级通知群',
   counselor: '辅导员',
 } as const
-
-/**
- * 发言者头像表。
- * 用「一个字 + 一种色调」表示虚构联系人，避免任何真实照片或平台头像。
- *
- * 这张表覆盖所有关卡的发言人：它只是「显示名 → 首字 + 色调」的视觉映射，
- * 不含任何剧情信息，因此集中一处维护比每关各带一份更不容易漂移。
- * 未知显示名会回退到「首字 + 灰调」，所以新关卡漏登记也不会渲染出错。
- */
-export const SENDER_AVATARS: Record<string, { text: string; tone: AvatarTone }> = {
-  我: { text: '我', tone: 'blue' },
-  [BRAND.mom]: { text: '妈', tone: 'amber' },
-  [BRAND.counselor]: { text: '辅', tone: 'green' },
-  班长: { text: '班', tone: 'blue' },
-  同学: { text: '同', tone: 'slate' },
-  '群成员 A': { text: 'A', tone: 'green' },
-  '群成员 B': { text: 'B', tone: 'slate' },
-  // 第一关「刷单返利」
-  '自称“学姐”的林某': { text: '姐', tone: 'violet' },
-  '群主·任务派单员': { text: '群', tone: 'blue' },
-  // 第二关「冒充客服退款」
-  '淘宝·客服': { text: '客', tone: 'rose' },
-  '淘宝·官方客服': { text: '官', tone: 'green' },
-}
-
-/** 取某个发送者的头像；未知发送者回退到首字 + 灰调。 */
-export function avatarFor(name: string): { text: string; tone: AvatarTone } {
-  const hit = SENDER_AVATARS[name]
-  if (hit) return hit
-  return { text: name.slice(0, 1) || '?', tone: 'slate' }
-}
 
 /**
  * 每关初始模拟余额都是 800 元（并列剧本，不是同一笔钱连续消耗）。

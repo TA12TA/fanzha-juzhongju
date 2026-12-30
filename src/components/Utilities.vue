@@ -10,14 +10,7 @@ import OverlaySheet from './OverlaySheet.vue'
 import { playSound } from '@/app/sound'
 const props = defineProps<{ state: GameState }>()
 const emit = defineEmits<{ update: [patch: Partial<Personal>]; buy: [offer: Offer]; album: [] }>()
-const items = [
-  ['时钟', '#1d2638', 'M12 2A10 10 0 1 1 11.99 2'],
-  ['日历', '#fff', 'M3 6H21V4H3Z'],
-  ['备忘录', '#eea21a', 'M5 6H19M5 12H19M5 18H15'],
-  ['相机', '#506074', 'M2 7H7L9 4H15L17 7H22V21H2ZM12 10A4 4 0 1 0 12.01 10'],
-  ['应用商店', '#1784fc', 'M5 19L14 3M10 3L19 19M3 15H21'],
-  ['计算器', '#fc7626', 'M4 8H10M7 5V11M14 8H20M5 15L9 19M5 19L9 15M14 16H20M14 19H20'],
-] as const
+const items = ['时钟','日历','备忘录','相机','应用商店','计算器'] as const
 const tool = ref('')
 const note = ref('')
 const date = ref(new Date().toLocaleDateString('sv-SE',{timeZone:BEIJING_TIME_ZONE}))
@@ -140,21 +133,23 @@ defineExpose({
 })
 </script>
 <template>
-  <li v-for="[name, color, path] in items.slice(0, data.installed ? 6 : 5)" :key="name">
+  <li v-for="name in items.slice(0, data.installed ? 6 : 5)" :key="name">
     <button
       :inert="(!!tool) || undefined" class="utility"
       @click="tool = name; note = ''"
     >
-      <svg
+      <span class="utility-art">
+      <img :src="iconFile(name)" loading="lazy" decoding="async" alt=""/>
+      <svg v-if="name==='日历'||name==='时钟'" aria-hidden="true"
         viewBox="-4 -4 32 32"
-        :style="{ background: color }"
+        
         stroke-width="1.9"
         stroke-linecap="round"
         fill="none"
         stroke="white"
       >
-        <image v-if="!['日历','时钟'].includes(name)" :href="iconFile(name)" x="-4" y="-4" width="32" height="32"/>
-        <path v-else :d="path" :stroke="name === '日历' ? '#ef4035' : 'white'" />
+
+        
         <g v-if="name === '时钟'">
           <path
             d="M12 12V6"
@@ -175,6 +170,7 @@ defineExpose({
           {{ localClock.getUTCDate() }}
         </text>
       </svg>
+      </span>
       {{ name }}
     </button>
   </li>
@@ -319,7 +315,9 @@ defineExpose({
   font-size: 12px;
   color: inherit;
 }
-.utility svg {
+.utility-art img,.utility-art svg {display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.utility-art {
+  overflow:hidden;position:relative;display:block;
   width: min(58px, 15vw);
   aspect-ratio: 1;
   border-radius: 23%;

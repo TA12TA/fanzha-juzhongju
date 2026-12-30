@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { playSound } from '@/app/sound'
 
@@ -93,12 +94,8 @@ onBeforeUnmount(() => {
     >
       <header class="af__head">
         <span class="af__shield" aria-hidden="true">
-          <!-- 自绘盾牌，不使用任何官方徽标 -->
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
-            <path d="M12 3.2 5 6v5.4c0 4 2.9 7.6 7 9 4.1-1.4 7-5 7-9V6l-7-2.8Z" stroke-linejoin="round" />
-            <path d="M12 8.6v4.2" stroke-linecap="round" />
-            <circle cx="12" cy="15.6" r="0.9" fill="currentColor" stroke="none" />
-          </svg>
+          
+          <ActionImage name="shield" :size="18" />
         </span>
         <span class="af__app">{{ title }}</span>
       </header>

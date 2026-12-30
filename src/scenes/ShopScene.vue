@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
+import { iconFile } from "@/data/icons"
 import { goods } from '@/data/catalog'
 import { remaining } from '@/game/orders'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -191,10 +193,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
 
     <div v-if="tab === 'home'" :inert="(!!active) || undefined" class="shop__body">
       <form class="shop__search" @submit.prevent="locateProducts">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <circle cx="10.8" cy="10.8" r="6.4" />
-          <path d="m16 16 4.4 4.4" stroke-linecap="round" />
-        </svg>
+        <ActionImage name="search" :size="20" />
         <input ref="searchInput" v-model="query" type="search" placeholder="搜一搜想要的东西" aria-label="搜索商品" />
         <button v-if="query" type="button" class="shop__clear" aria-label="清空搜索" @click="clearQuery">
           ✕
@@ -204,8 +203,8 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
 
       <nav class="shop-quick" aria-label="快捷服务">
         <button v-for="(name,i) in ['运动鞋','耳机','杯具','背包','台灯','水壶','收藏','足迹','查订单','购物车']" :key="name" @click="shortcut(i)">
-          <img v-if="products[i]" :src="products[i]!.image" alt=""/>
-          <svg v-else viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path :d="['M22 35 9 22C0 10 15 3 22 14 30 3 44 11 35 22Z','M8 18A15 15 0 1 1 10 31 M6 10v10h10 M22 13v10l7 5','M10 6h24v32l-6-4-6 4-6-4-6 4ZM15 15h14M15 22h10','M4 8h6l5 20h18l5-14H12M17 34h4M28 34h4'][i-6]"/></svg>
+          <img loading="lazy" decoding="async" v-if="products[i]" :src="products[i]!.image" alt=""/>
+          <img decoding="async" loading="lazy" v-else :src="iconFile(['fav','history','bag','cart'][i-6]!)" alt=""/>
           {{name}}
         </button>
       </nav>
@@ -574,7 +573,7 @@ onBeforeUnmount(() => globalThis.removeEventListener('keydown', closeOnEscape))
   color: var(--c-text-soft);
 }
 
-.shop__search svg {
+.shop__search .action-image {
   flex: none;
   width: 19px;
   height: 19px;

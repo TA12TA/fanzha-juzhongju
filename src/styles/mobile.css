@@ -36,7 +36,6 @@ html:not([data-theme-mode=night]) #app .phone__frame {
  & .torch-key {left:36px}
  & .camera-key {right:36px}
  & .lock-key[aria-pressed=true] {background:var(--white);color:var(--ink)}
- & .lock-key svg {width:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
  & .lockcard {top:38%;bottom:auto;left:12px;right:12px;width:auto;margin:0;border-radius:var(--r4);padding:16px;background:var(--c-wall-surface);backdrop-filter:blur(24px);font-size:14px}
  & .lockcard b {font-size:15px}
  & .home__scroll {gap:28px;padding:16px 16px 0}
@@ -44,7 +43,7 @@ html:not([data-theme-mode=night]) #app .phone__frame {
  & .home .widget {border-radius:var(--r4);padding:16px;min-height:116px}
  & .home .apps {grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 0;margin:0;padding:0}
  & .home :is(.app,.utility,.folder-btn) {padding:0;gap:6px;position:relative;overflow:visible;font-size:12px;line-height:16px}
- & .home :is(.app__glyph,.shortcut,.service,.utility>svg,.folder-btn>span) {width:60px;height:60px;min-width:60px;flex:none;border-radius:16px;box-shadow:0 3px 8px var(--tone-15234024)}
+ & .home :is(.app__glyph,.shortcut,.service,.utility>.utility-art,.folder-btn>span) {width:60px;height:60px;min-width:60px;flex:none;border-radius:16px;box-shadow:0 3px 8px var(--tone-15234024)}
  & .home .app__label {font-size:12px;line-height:16px;text-shadow:0 1px 4px var(--tone-0002)}
  & .home .dock {height:84px;padding:12px 4px;margin:0 12px 12px;border-radius:28px;backdrop-filter:blur(32px);border:none}
  & .dock__list {display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0}
@@ -218,7 +217,6 @@ html:not([data-theme-mode=night]) #app .phone__frame {
  & .banner__body {font-size:14px;line-height:1.45}
  & .banner__icon {width:38px;height:38px;border-radius:10px}
  & .incoming h2 {font-size:28px}
- & .incoming h2::before {content:"";display:block;width:96px;height:96px;border-radius:50%;margin:0 auto 24px;background:radial-gradient(circle at 50% 36%,var(--tone-white) 17%,var(--tone-transparent) 18%),radial-gradient(ellipse 36px 40px at 50% 94%,var(--tone-white) 94%,var(--tone-transparent) 96%),var(--glass)}
  & .settings .tiles button:disabled {opacity:.75}
 }
 
@@ -313,3 +311,27 @@ html:not([data-theme-mode=night]) #app .phone__frame {
 #app .phone__frame .home .widget {height:clamp(120px,calc(100dvh - 684px),192px)}
 #app .phone__frame .home>.switch {position:relative;z-index:1;display:grid;place-items:center;padding:0;margin:0 auto;height:44px;flex:none}
 #app .phone__frame .home>.switch span {height:28px}
+
+/* The artwork is a local bitmap. Keep the clipping boundary inside the badge host. */
+#app .phone__frame {
+ & .identity-picture {display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;border-radius:inherit}
+ & .home .folder-btn>span {padding:0;display:block}
+ & .home .folder-btn>span img {width:100%;height:100%;object-fit:cover}
+ & .wallet-icon {border-radius:8px}
+ & .profile-portrait,& .caller-photo {width:72px;height:72px;border-radius:16px;object-fit:cover;display:block;margin:0 auto 12px}
+ & .caller-photo {height:96px;width:96px;border-radius:50%;margin-bottom:24px}
+ & .wx-tab-icon {width:23px;height:23px;object-fit:contain;filter:brightness(.18)}
+ & .wx-tabs [aria-current=page] .wx-tab-icon {filter:brightness(0) saturate(100%) invert(54%) sepia(87%) saturate(1053%) hue-rotate(103deg) brightness(93%)}
+ & .moment-portrait {width:40px;height:40px;object-fit:cover;border-radius:6px;float:left;margin-right:12px}
+ & .rail__avatar {padding:0}
+ & :is(.recent__avatar,.thread__avatar,.call__avatar,.sharelist__avatar,.rail__avatar,.comment__avatar,.person span,.banner__icon) {background:none}
+ & .attachments button:has(img) {display:grid;justify-items:center;gap:6px}
+ & .attachments button img {width:56px;height:56px;object-fit:cover;border-radius:12px}
+}
+[data-theme=night] #app .phone__frame .wx-tabs button:not([aria-current=page]) .wx-tab-icon {filter:none}
+
+#app .phone__frame .row-icon {width:28px;height:28px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:8px}
+#app .phone__frame .dial-symbol{color:var(--wx)}
+#app .phone__frame .directory .filegrid button img {
+  width:44px; height:44px; aspect-ratio:1; object-fit:cover; border-radius:12px;
+}

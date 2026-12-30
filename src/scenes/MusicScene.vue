@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
 import { computed,ref,watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { MUSIC_CREDIT, MUSIC_PLAYLISTS, MUSIC_TRACKS, type MusicTrack } from '@/data/music'
@@ -95,16 +96,11 @@ function onSeek(event: Event): void {
     <div class="music__body">
       <section class="hero" :style="{ '--track-color': current.colors[0] }">
         <div class="hero__copy">
-          <h2 class="hero__title">{{ current.title }}</h2>
+          <h2 class="hero__title"><ActionImage name="note" :size="18" /> {{ current.title }}</h2>
           <p class="hero__sub">{{ current.artist }} · {{ current.album }}</p>
           <button type="button" class="hero__play" @click="onTogglePlay">
-            <svg v-if="playing" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-              <rect x="7" y="5" width="3.5" height="14" rx="1" />
-              <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
-            </svg>
-            <svg v-else viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l10-6.5Z" />
-            </svg>
+            <ActionImage v-if="playing" name="pause" :size="15" />
+            <ActionImage v-else name="play" :size="15" />
             {{ playing ? '暂停' : '播放' }}
           </button>
         </div>
@@ -160,9 +156,7 @@ function onSeek(event: Event): void {
               <span class="playlist__title">{{ playlist.title }}</span>
               <span class="playlist__sub">{{ playlist.subtitle }}</span>
               <span class="playlist__play" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                  <path d="M8 5.5v13l10-6.5Z" />
-                </svg>
+                <ActionImage name="play" :size="12" />
               </span>
             </button>
           </li>
@@ -183,25 +177,14 @@ function onSeek(event: Event): void {
         </div>
         <div class="player__controls">
           <button type="button" class="player__btn" aria-label="上一首" @click="onPrevious">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 5v14" />
-              <path d="M18 6.5 9.5 12 18 17.5Z" fill="currentColor" stroke="none" />
-            </svg>
+            <ActionImage name="prev" :size="20" />
           </button>
           <button type="button" class="player__btn player__btn--main" :aria-label="playing ? '暂停' : '播放'" @click="onTogglePlay">
-            <svg v-if="playing" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-              <rect x="7" y="5" width="3.5" height="14" rx="1" />
-              <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
-            </svg>
-            <svg v-else viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l10-6.5Z" />
-            </svg>
+            <ActionImage v-if="playing" name="pause" :size="22" />
+            <ActionImage v-else name="play" :size="22" />
           </button>
           <button type="button" class="player__btn" aria-label="下一首" @click="onNext">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 5v14" />
-              <path d="M6 6.5 14.5 12 6 17.5Z" fill="currentColor" stroke="none" />
-            </svg>
+            <ActionImage name="next" :size="20" />
           </button>
         </div>
       </div>
@@ -227,13 +210,7 @@ function onSeek(event: Event): void {
           aria-label="随机播放"
           @click="toggleShuffle"
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 7h3.5c4.5 0 6.5 10 11 10H21" />
-            <path d="M18 4.5 21 7l-3 2.5" />
-            <path d="M3 17h3.5c1.7 0 3-1.4 4.2-3.1" />
-            <path d="M13.3 10.1C14.5 8.4 15.8 7 17.5 7H21" />
-            <path d="M18 4.5 21 7l-3 2.5" />
-          </svg>
+          <ActionImage name="shuffle" :size="16" />
         </button>
         <button
           type="button"
@@ -243,12 +220,7 @@ function onSeek(event: Event): void {
           :aria-label="`循环模式：${repeatLabel}`"
           @click="cycleRepeat"
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M17 3.5 20.5 7 17 10.5" />
-            <path d="M3.5 12V9.5A2.5 2.5 0 0 1 6 7h14" />
-            <path d="M7 20.5 3.5 17 7 13.5" />
-            <path d="M20.5 12v2.5a2.5 2.5 0 0 1-2.5 2.5H4" />
-          </svg>
+          <ActionImage name="loop" :size="16" />
           <span v-if="musicState.repeat === 'one'" class="player__mode-badge" aria-hidden="true">1</span>
         </button>
         <button
@@ -259,14 +231,8 @@ function onSeek(event: Event): void {
           :aria-label="musicState.muted ? '取消静音' : '静音'"
           @click="toggleMute"
         >
-          <svg v-if="musicState.muted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 9.5v5h3l5 4v-13l-5 4Z" />
-            <path d="m17 9 4 6M21 9l-4 6" />
-          </svg>
-          <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 9.5v5h3l5 4v-13l-5 4Z" />
-            <path d="M16 9.5c1 .8 1.5 1.8 1.5 2.5S17 13.7 16 14.5" />
-          </svg>
+          <ActionImage v-if="musicState.muted" name="mute" :size="16" />
+          <ActionImage v-else name="sound" :size="16" />
         </button>
         <span v-if="musicState.loading" class="player__status" role="status">正在加载</span>
         <span v-else-if="musicState.error" class="player__status player__status--error" role="status">

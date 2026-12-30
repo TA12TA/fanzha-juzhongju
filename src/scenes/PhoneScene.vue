@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ActionImage from "@/components/ActionImage.vue"
+import { portrait } from "@/data/icons"
 import { inject } from 'vue'
 import {callsKey,service,duration} from '@/app/calls'
 import {caption,speaker as setSpeaker} from '@/app/phoneAudio'
@@ -73,17 +75,14 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
     <AppHeader :inert="!!call || undefined"  :title="contact?.name || (book?'联系人':'电话')" show-back @back="emit('back')" />
 
     <div v-if="contact" :inert="!!call || undefined" class="phone__body">
-<h2>{{contact.name}}</h2><p>{{contact.number}}</p><button class="local-tab" :disabled="blocked" @click="callRecent(contact)">拨打电话</button>
+<img decoding="async" loading="lazy" class="profile-portrait" alt="" :src="portrait(contact.name)"/><h2>{{contact.name}}</h2><p>{{contact.number}}</p><button class="local-tab" :disabled="blocked" @click="callRecent(contact)">拨打电话</button>
 <h3>通话记录</h3><p v-for="r in records.filter(r=>r.number===contact?.number)" :key="r.id">{{r.time}} · {{r.direction==='out'?'呼出':'来电'}}</p>
 </div><div v-else :inert="!!call || undefined" class="phone__body">
       <template v-if="!book"><div class="dial">
         <span class="dial__hint">{{ matchedName || '输入号码' }}</span>
         <span class="dial__number">{{ number || '——' }}</span>
         <button v-if="number" type="button" class="dial__back" aria-label="删除一位" @click="backspace">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 6H9l-5 6 5 6h11Z" />
-            <path d="m13 9 5 6m0-6-5 6" />
-          </svg>
+          <ActionImage name="erase" :size="20" />
         </button>
       </div>
 
@@ -102,9 +101,7 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
       </div>
 
       <button type="button" class="dialbtn" :disabled="blocked || !number" aria-label="拨号" @click="dial">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
-          <path d="M6.6 10.8c1.4 3.1 3.5 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1 .4 2 .6 3 .6.6 0 1 .4 1 1v3c0 .6-.4 1-1 1C10.6 20.6 3.4 13.4 3.4 4.5c0-.6.4-1 1-1h3c.6 0 1 .4 1 1 0 1 .2 2 .6 3 .1.4 0 .8-.2 1.1Z" />
-        </svg>
+        <ActionImage name="call" :size="28" />
       </button>
 
       </template><section class="recents" aria-label="最近通话">
@@ -114,14 +111,14 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
           <li class="callrow" v-for="record in (book?RECENT_CALLS.filter(r=>(r.name+r.number).includes(search)):filtered)" :key="record.id">
             <button type="button" :disabled="blocked" class="recent" :aria-label="(book?'查看':'呼叫')+record.name" @click="book?contact=record:callRecent(record)">
               <span class="recent__avatar" :class="`recent__avatar--${record.direction}`" aria-hidden="true">
-                {{ record.name.slice(0, 1) }}
+                <img decoding="async" loading="lazy" class="identity-picture" :src="portrait(record.name)" alt="" />
               </span>
               <span class="recent__main">
                 <span class="recent__name">{{ record.name }}</span>
                 <span v-if="!book" class="recent__meta">{{record.direction==='missed'?'未接 · ':record.direction==='in'?'来电 · ':''}}{{ record.time }} · {{ record.number }}</span>
               </span>
-              <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#18ae60" d="M3 3H8L10 8L7 11Q9 15 14 17L17 14L22 16V21C12 23 1 12 3 3Z"/></svg>
-            </button><button v-if="!book" class="contact-info" :aria-label="'详情 '+record.name" @click="contact=record">ⓘ</button>
+              <ActionImage class="dial-symbol" name="call" :size="22" />
+            </button><button v-if="!book" class="contact-info" :aria-label="'详情 '+record.name" @click="contact=record"><ActionImage name="info" :size="24" /></button>
           </li>
         </ul>
       </section>
@@ -132,7 +129,7 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
       <p class="call__status">{{caption || "正在呼叫"}}</p>
 
       <div class="call__identity">
-        <div class="call__avatar" aria-hidden="true">{{ call.name.slice(0, 1) }}</div>
+        <div class="call__avatar" aria-hidden="true"><img decoding="async" loading="lazy" class="identity-picture" :src="portrait(call.name)" alt="" /></div>
         <h2 class="call__name">{{ call.name }}</h2>
         <p class="call__number">{{ call.number }}</p>
       </div>
@@ -156,20 +153,14 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
             aria-label="免提"
             @click="toggleSpeaker"
           >
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 9h3l4-3v12l-4-3H4Z" />
-              <path d="M15 9.5a4 4 0 0 1 0 5" />
-              <path d="M17.5 7a7 7 0 0 1 0 10" />
-            </svg>
+            <ActionImage name="sound" :size="24" />
           </button>
           <span class="call__actionlabel" aria-hidden="true">{{ speaker ? '免提已开' : '免提' }}</span>
         </div>
 
         <div class="call__action">
           <button type="button" class="call__end" aria-label="挂断" @click="hangUp">
-            <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
-              <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .27-.11.52-.29.7l-2.48 2.48a.956.956 0 0 1-.7.29c-.28 0-.53-.11-.71-.29-.79-.73-1.68-1.36-2.66-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9Z" />
-            </svg>
+            <ActionImage name="hang" :size="30" />
           </button>
           <span class="call__actionlabel" aria-hidden="true">挂断</span>
         </div>
@@ -500,7 +491,7 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
   border-color: var(--tone-d9371bc6);
 }
 
-.call__tool svg {
+.call__tool .action-image {
   display: block;
   width: 24px;
   height: 24px;
@@ -532,7 +523,7 @@ const filtered=computed(()=>records.value.filter(r=>(r.name+r.number).replace(/[
   background: var(--tone-c63d32);
 }
 
-.call__end svg {
+.call__end .action-image {
   display: block;
   width: 30px;
   height: 30px;

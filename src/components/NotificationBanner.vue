@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { iconFile } from "@/data/icons"
 import type { NotificationKind } from '@/app/notifications'
 
 /**
@@ -38,32 +39,7 @@ const emit = defineEmits<{
     aria-live="polite"
   >
     <button type="button" class="banner__main" @click="emit('open')">
-      <span class="banner__icon" aria-hidden="true">
-        <!-- 预警：盾牌；消息：对话气泡。均为自绘 SVG，不使用任何官方徽标 -->
-        <svg
-          v-if="kind === 'antifraud'"
-          viewBox="0 0 24 24"
-          width="20"
-          height="20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <path d="M12 3.2 5 6v5.4c0 4 2.9 7.6 7 9 4.1-1.4 7-5 7-9V6l-7-2.8Z" stroke-linejoin="round" />
-          <path d="M9.3 12.2l2 2 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <svg
-          v-else
-          viewBox="0 0 24 24"
-          width="20"
-          height="20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-        >
-          <path d="M4 6.5h16v10H9l-4 3.5v-3.5H4Z" stroke-linejoin="round" />
-        </svg>
-      </span>
+      <span class="banner__icon" aria-hidden="true"><img decoding="async" loading="lazy" class="identity-picture" :src="iconFile(kind==='antifraud'?'manual':title.includes('支付宝')?'wallet':title.includes('短信')?'sms':'chat')" alt="" /></span>
 
       <span class="banner__text">
         <span class="banner__title">{{ title }}</span>

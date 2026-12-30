@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {iconFile} from "@/data/icons"
 import { formatBeijingTime,deviceStamp } from '@/app/clock'
 import {device,online} from "@/app/device"
 import { fare,serviceTime } from '@/game/rail'
@@ -142,7 +143,7 @@ watch(
 <template>
   <section :data-provider="app" class="booking" :style="{ '--brand': cfg.accent }">
     <header>
-      <button aria-label="返回" @click="back() || emit('back')">‹</button>{{ app
+      <button aria-label="返回" @click="back() || emit('back')">‹</button><img class="row-icon" :src="iconFile(app)" loading="lazy" decoding="async" alt=""/>{{ app
       }}<span>{{ cfg.icon }}</span>
     </header>
     <main :key="screen">

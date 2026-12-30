@@ -144,7 +144,7 @@ header button {
   color: var(--tone-white);
   font-weight: 600;
 }
-.directory :deep(img) {
+.directory :deep(img:not(.dir-icon)) {
   width: 100%;
   border-radius: 10px;
   object-fit: cover;

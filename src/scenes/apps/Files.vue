@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { iconFile } from "@/data/icons"
 import { computed, ref } from 'vue'
 import { useApp } from './context'
 import { posts } from '@/data/directory'
@@ -81,10 +82,7 @@ defineExpose({ back })
       ><h2>浏览</h2><small>我的手机　{{files.length}} 个项目</small>
       <div class="filegrid">
         <button v-for="g in groups" :key="g" @click="folder = g">
-          <svg viewBox="0 0 32 32">
-            <path fill="#56b6ff" d="M1 5H13L16 9H31V27H1Z" />
-            <path fill="#2480f7" d="M1 12H31V27H1Z" /></svg
-          >{{ g }}
+          <img decoding="async" loading="lazy" :src="iconFile(g==='文档'?'docsFolder':g==='票据'?'receipt':g==='日程'?'日历':'fav')" alt="" width="44" height="44"/>{{ g }}
         </button>
       </div>
       <h3>最近项目</h3><p v-if="!files.length">尚无文件</p>
@@ -105,7 +103,7 @@ defineExpose({ back })
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
 }
-.filegrid svg {
+.filegrid img {
   width: 46px;
   height: 46px;
   display: block;
